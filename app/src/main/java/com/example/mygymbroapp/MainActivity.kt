@@ -1,206 +1,217 @@
-package com.example.mygymbroapp
+    package com.example.mygymbroapp
 
-import android.os.Bundle
-import android.net.Uri
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.navigation.NavType
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
-import com.example.mygymbroapp.ui.theme.MyGymBroAppTheme
+    import android.os.Bundle
+    import androidx.activity.ComponentActivity
+    import androidx.activity.compose.setContent
+    import androidx.compose.foundation.layout.Arrangement
+    import androidx.compose.foundation.layout.Column
+    import androidx.compose.foundation.layout.Row
+    import androidx.compose.foundation.layout.fillMaxWidth
+    import androidx.compose.foundation.layout.padding
+    import androidx.compose.material3.Button
+    import androidx.compose.material3.ButtonDefaults
+    import androidx.compose.material3.MaterialTheme
+    import androidx.compose.material3.Text
+    import androidx.compose.material3.TextField
+    import androidx.compose.runtime.Composable
+    import androidx.compose.runtime.LaunchedEffect
+    import androidx.compose.runtime.getValue
+    import androidx.compose.runtime.mutableStateListOf
+    import androidx.compose.runtime.mutableStateOf
+    import androidx.compose.runtime.remember
+    import androidx.compose.runtime.setValue
+    import androidx.compose.ui.Modifier
+    import androidx.compose.ui.tooling.preview.Preview
+    import androidx.compose.ui.unit.dp
+    import androidx.navigation.compose.NavHost
+    import androidx.navigation.compose.composable
+    import androidx.navigation.compose.rememberNavController
+    import com.example.mygymbroapp.ui.theme.MyGymBroAppTheme
 
-data class SetData(
-    val weight: Float,
-    val reps: Int
-)
+    data class SetData(
+        val weight: Float,
+        val reps: Int
+    )
 
-data class WorkoutData(
-    val exercise: String,
-    val sets: List<SetData>
-)
+    data class WorkoutData(
+        val exercise: String,
+        val sets: List<SetData>
+    )
 
-class MainActivity : ComponentActivity() {
+    class MainActivity : ComponentActivity() {
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        override fun onCreate(savedInstanceState: Bundle?) {
+            super.onCreate(savedInstanceState)
 
-        setContent {
-            MyGymBroAppTheme {
+            setContent {
+                MyGymBroAppTheme {
+                    val navController = rememberNavController()
+                    var workoutData by remember { mutableStateOf<WorkoutData?>(null) }
 
-                val navController = rememberNavController()
+                    NavHost(
+                        navController = navController,
+                        startDestination = "setup"
+                    ) {
+                        composable("setup") {
+                            SetupScreen(
+                                onStartTraining = { workout ->
+                                    workoutData = workout
+                                    navController.navigate("training")
+                                }
+                            )
+                        }
 
-                NavHost(
-                    navController = navController,
-                    startDestination = "setup"
-                ) {
-
-                    composable("setup") {
-                        SetupScreen(navController)
+                        composable("training") {
+                            workoutData?.let { workout ->
+                                TrainingScreen(workout = workout)
+                            }
+                        }
                     }
-
-                    composable(
-                        route = "workout/{exerciseName}/{series}",
-                        arguments = listOf(
-                            navArgument("exerciseName") { type = NavType.StringType },
-                            navArgument("series") { type = NavType.IntType }
-                        )
-                    ) { backStackEntry ->
-                        WorkoutScreen(
-                            exerciseName = backStackEntry.arguments?.getString("exerciseName").orEmpty(),
-                            series = backStackEntry.arguments?.getInt("series") ?: 0
-                        )
-                    }
-
                 }
             }
         }
     }
-}
 
-@Composable
-fun WorkoutScreen(exerciseName: String, series: Int) {
+    @Composable
+    fun SetupScreen(
+        onStartTraining: (WorkoutData) -> Unit
+    ) {
+        var exerciseName by remember { mutableStateOf("") }
+        var series by remember { mutableStateOf(1) }
+        val weights = remember { mutableStateListOf<String>() }
+        val repetitions = remember { mutableStateListOf<String>() }
 
-    val weights = remember(series) { mutableStateListOf(*Array(series) { "" }) }
-    val repetitions = remember(series) { mutableStateListOf(*Array(series) { "" }) }
+        LaunchedEffect(series) {
 
-    Column {
+            while (weights.size < series) {
+                weights.add("")
+                repetitions.add("")
+            }
 
-        Text("Ejercicio: $exerciseName")
-        Text("Series: $series")
-
-        for (index in 0 until series) {
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-
-                Text("Serie ${index + 1}")
-
-                TextField(
-                    value = weights[index],
-                    onValueChange = { weights[index] = it },
-                    label = { Text("Peso") },
-                    modifier = Modifier.weight(1f)
-                )
-
-                TextField(
-                    value = repetitions[index],
-                    onValueChange = { repetitions[index] = it },
-                    label = { Text("Repeticiones") },
-                    modifier = Modifier.weight(1f)
-                )
+            while (weights.size > series) {
+                weights.removeAt(weights.lastIndex)
+                repetitions.removeAt(repetitions.lastIndex)
             }
         }
 
-        Button(
-            onClick = {
-
-                val sets = mutableListOf<SetData>()
-
-                for (i in 0 until series) {
-
-                    val weight = weights[i].toFloatOrNull() ?: 0f
-                    val reps = repetitions[i].toIntOrNull() ?: 0
-
-                    sets.add(SetData(weight, reps))
-                }
-
-                val workout = WorkoutData(
-                    exercise = exerciseName,
-                    sets = sets
-                )
-
-                println(workout)
-
-            },
-            modifier = Modifier.fillMaxWidth()
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Guardar entrenamiento")
-        }
+            Text("Gym Bro Tracker")
 
-    }
-}
+            Text("\u00BFQu\u00E9 ejercicio est\u00E1s haciendo?")
 
+            TextField(
+                value = exerciseName,
+                onValueChange = { exerciseName = it },
+                modifier = Modifier.fillMaxWidth()
+            )
 
+            Text("\u00BFCu\u00E1ntas series?")
 
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (i in 1..6) {
+                    Button(
+                        onClick = { series = i },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor =
+                                if (series == i) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.secondary
+                                }
+                        )
+                    ) {
+                        Text("$i")
+                    }
+                }
+            }
 
-@Composable
-fun SetupScreen(navController: NavHostController) {
+            Text("Series seleccionadas: $series")
 
-    var exerciseName by remember { mutableStateOf("") }
-    var series by remember { mutableStateOf(1) }
+            if (weights.size < series) {
+                repeat(series - weights.size) {
+                    weights.add("")
+                    repetitions.add("")
+                }
+            }
 
-    Column {
+            for (index in 0 until series) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("Serie ${index + 1}")
 
-        Text("Gym Bro Tracker")
-
-        Text("¿Qué ejercicio estás haciendo?")
-
-        TextField(
-            value = exerciseName,
-            onValueChange = { exerciseName = it }
-        )
-
-        Text("¿Cuántas series?")
-
-        Row {
-            for (i in 1..6) {
-                Button(
-                    onClick = { series = i },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor =
-                            if (series == i)
-                                MaterialTheme.colorScheme.primary
-                            else
-                                MaterialTheme.colorScheme.secondary
+                    TextField(
+                        value = weights[index],
+                        onValueChange = { weights[index] = it },
+                        label = { Text("Peso") },
+                        modifier = Modifier.weight(1f)
                     )
-                ) {
-                    Text("$i")
+
+                    TextField(
+                        value = repetitions[index],
+                        onValueChange = { repetitions[index] = it },
+                        label = { Text("Repeticiones") },
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
-        }
 
-        Text("Series seleccionadas: $series")
-        Button(
-            onClick = {
-                val encodedExerciseName = Uri.encode(exerciseName)
-                navController.navigate("workout/$encodedExerciseName/$series")
+            Button(
+                onClick = {
+                    val workout = WorkoutData(
+                        exercise = exerciseName,
+                        sets = List(series) { index ->
+                            SetData(
+                                weight = weights[index].toFloatOrNull() ?: 0f,
+                                reps = repetitions[index].toIntOrNull() ?: 0
+                            )
+                        }
+                    )
+                    onStartTraining(workout)
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Comenzar entrenamiento")
             }
-        ) {
-            Text("Comenzar entrenamiento")
         }
     }
-}
 
-@Preview(showBackground = true)
-@Composable
-fun SetupPreview() {
+    @Composable
+    fun TrainingScreen(workout: WorkoutData) {
+        var currentSetIndex by remember { mutableStateOf(0) }
+        val currentSet = workout.sets.getOrNull(currentSetIndex)
 
-    val navController = rememberNavController()
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("Ejercicio: ${workout.exercise}")
+            Text("Serie actual: ${currentSetIndex + 1} / ${workout.sets.size}")
+            Text("Peso objetivo: ${currentSet?.weight ?: 0f}")
+            Text("Repeticiones objetivo: ${currentSet?.reps ?: 0}")
 
-    MyGymBroAppTheme {
-        SetupScreen(navController)
+            Button(
+                onClick = {
+                    if (currentSetIndex < workout.sets.lastIndex) {
+                        currentSetIndex += 1
+                    }
+                }
+            ) {
+                Text("Iniciar descanso")
+            }
+        }
     }
-}
+
+    @Preview(showBackground = true)
+    @Composable
+    fun SetupPreview() {
+        MyGymBroAppTheme {
+            SetupScreen(
+                onStartTraining = {}
+            )
+        }
+    }
