@@ -1,6 +1,7 @@
 package com.example.mygymbroapp
 
 import android.os.Bundle
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
@@ -16,10 +17,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavType
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.mygymbroapp.ui.theme.MyGymBroAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -41,8 +44,17 @@ class MainActivity : ComponentActivity() {
                         SetupScreen(navController)
                     }
 
-                    composable("workout") {
-                        WorkoutScreen()
+                    composable(
+                        route = "workout/{exerciseName}/{series}",
+                        arguments = listOf(
+                            navArgument("exerciseName") { type = NavType.StringType },
+                            navArgument("series") { type = NavType.IntType }
+                        )
+                    ) { backStackEntry ->
+                        WorkoutScreen(
+                            exerciseName = backStackEntry.arguments?.getString("exerciseName").orEmpty(),
+                            series = backStackEntry.arguments?.getInt("series") ?: 0
+                        )
                     }
 
                 }
@@ -52,9 +64,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun WorkoutScreen() {
+fun WorkoutScreen(exerciseName: String, series: Int) {
     Column {
-        Text("Pantalla de entrenamiento")
+        Text("Ejercicio: $exerciseName")
+        Text("Series: $series")
     }
 }
 
@@ -96,6 +109,14 @@ fun SetupScreen(navController: NavHostController) {
         }
 
         Text("Series seleccionadas: $series")
+        Button(
+            onClick = {
+                val encodedExerciseName = Uri.encode(exerciseName)
+                navController.navigate("workout/$encodedExerciseName/$series")
+            }
+        ) {
+            Text("Comenzar entrenamiento")
+        }
     }
 }
 
