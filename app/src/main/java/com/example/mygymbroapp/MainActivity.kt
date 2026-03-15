@@ -27,6 +27,18 @@
     import androidx.navigation.compose.composable
     import androidx.navigation.compose.rememberNavController
     import com.example.mygymbroapp.ui.theme.MyGymBroAppTheme
+    import androidx.compose.foundation.layout.size
+    import androidx.compose.foundation.background
+    import androidx.compose.foundation.Canvas
+    import androidx.compose.foundation.layout.Box
+    import androidx.compose.foundation.layout.fillMaxSize
+    import androidx.compose.foundation.layout.size
+    import androidx.compose.ui.Alignment
+    import androidx.compose.ui.graphics.Color
+    import androidx.compose.ui.graphics.StrokeCap
+    import androidx.compose.ui.graphics.drawscope.Stroke
+    import androidx.compose.runtime.*
+    import kotlinx.coroutines.delay
 
     data class SetData(
         val weight: Float,
@@ -52,6 +64,7 @@
                         navController = navController,
                         startDestination = "setup"
                     ) {
+
                         composable("setup") {
                             SetupScreen(
                                 onStartTraining = { workout ->
@@ -63,15 +76,27 @@
 
                         composable("training") {
                             workoutData?.let { workout ->
-                                TrainingScreen(workout = workout)
+                                TrainingScreen(
+                                    workout = workout,
+                                    navController = navController
+                                )
                             }
+                        }
+
+                        composable("rest") {
+
+                            RestScreen(
+                                restSeconds = 180
+                            ) {
+                                navController.popBackStack()
+                            }
+
                         }
                     }
                 }
             }
         }
     }
-
     @Composable
     fun SetupScreen(
         onStartTraining: (WorkoutData) -> Unit
@@ -181,37 +206,140 @@
     }
 
     @Composable
-    fun TrainingScreen(workout: WorkoutData) {
+    fun TrainingScreen(
+        workout: WorkoutData,
+        navController: androidx.navigation.NavController
+    ) {
+
         var currentSetIndex by remember { mutableStateOf(0) }
+        var restMinutes by remember { mutableStateOf(3) }
+
         val currentSet = workout.sets.getOrNull(currentSetIndex)
 
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
+
             Text("Ejercicio: ${workout.exercise}")
+
+            // CIRCULOS DE PROGRESO
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+
+                for (i in 0 until workout.sets.size) {
+
+                    val color =
+                        when {
+                            i < currentSetIndex -> MaterialTheme.colorScheme.primary
+                            i == currentSetIndex -> androidx.compose.ui.graphics.Color.Green
+                            else -> androidx.compose.ui.graphics.Color.LightGray
+                        }
+
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .background(color, androidx.compose.foundation.shape.CircleShape)
+                    )
+                }
+            }
+
             Text("Serie actual: ${currentSetIndex + 1} / ${workout.sets.size}")
+
             Text("Peso objetivo: ${currentSet?.weight ?: 0f}")
             Text("Repeticiones objetivo: ${currentSet?.reps ?: 0}")
 
-            Button(
-                onClick = {
-                    if (currentSetIndex < workout.sets.lastIndex) {
-                        currentSetIndex += 1
+            Text("Descanso")
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+
+                for (i in 1..5) {
+
+                    Button(
+                        onClick = { restMinutes = i },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor =
+                                if (restMinutes == i)
+                                    MaterialTheme.colorScheme.primary
+                                else
+                                    MaterialTheme.colorScheme.secondary
+                        )
+                    ) {
+                        Text("${i}m")
                     }
                 }
-            ) {
-                Text("Iniciar descanso")
             }
+
+            Button(
+                onClick = {
+                    navController.navigate("rest")
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Iniciar descanso (${restMinutes}m)")
+            }
+
         }
     }
-
-    @Preview(showBackground = true)
     @Composable
-    fun SetupPreview() {
-        MyGymBroAppTheme {
-            SetupScreen(
-                onStartTraining = {}
-            )
+    fun RestScreen(
+        restSeconds: Int,
+        onRestFinished: () -> Unit
+    ) {
+
+        var timeLeft by remember { mutableStateOf(restSeconds) }
+
+        val progress = timeLeft.toFloat() / restSeconds
+
+        LaunchedEffect(Unit) {
+
+            while (timeLeft > 0) {
+                delay(1000)
+                timeLeft--
+            }
+
+            onRestFinished()
+        }
+
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+
+            Box(
+                contentAlignment = Alignment.Center
+            ) {
+
+                Canvas(
+                    modifier = Modifier.size(260.dp)
+                ) {
+
+                    val stroke = 18.dp.toPx()
+
+                    drawCircle(
+                        color = Color.DarkGray,
+                        style = Stroke(stroke)
+                    )
+
+                    drawArc(
+                        color = Color(0xFF39FF14),
+                        startAngle = -90f,
+                        sweepAngle = 360 * progress,
+                        useCenter = false,
+                        style = Stroke(
+                            stroke,
+                            cap = StrokeCap.Round
+                        )
+                    )
+                }
+
+                Text(
+                    text = "${timeLeft / 60}:${(timeLeft % 60).toString().padStart(2,'0')}",
+                    style = MaterialTheme.typography.headlineLarge
+                )
+            }
         }
     }
