@@ -30,6 +30,16 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.mygymbroapp.ui.theme.MyGymBroAppTheme
 
+data class SetData(
+    val weight: Float,
+    val reps: Int
+)
+
+data class WorkoutData(
+    val exercise: String,
+    val sets: List<SetData>
+)
+
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -70,18 +80,22 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun WorkoutScreen(exerciseName: String, series: Int) {
+
     val weights = remember(series) { mutableStateListOf(*Array(series) { "" }) }
     val repetitions = remember(series) { mutableStateListOf(*Array(series) { "" }) }
 
     Column {
+
         Text("Ejercicio: $exerciseName")
         Text("Series: $series")
 
         for (index in 0 until series) {
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+
                 Text("Serie ${index + 1}")
 
                 TextField(
@@ -99,8 +113,37 @@ fun WorkoutScreen(exerciseName: String, series: Int) {
                 )
             }
         }
+
+        Button(
+            onClick = {
+
+                val sets = mutableListOf<SetData>()
+
+                for (i in 0 until series) {
+
+                    val weight = weights[i].toFloatOrNull() ?: 0f
+                    val reps = repetitions[i].toIntOrNull() ?: 0
+
+                    sets.add(SetData(weight, reps))
+                }
+
+                val workout = WorkoutData(
+                    exercise = exerciseName,
+                    sets = sets
+                )
+
+                println(workout)
+
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Guardar entrenamiento")
+        }
+
     }
 }
+
+
 
 
 @Composable
