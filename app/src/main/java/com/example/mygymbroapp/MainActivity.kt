@@ -4,8 +4,10 @@ import android.os.Bundle
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -15,8 +17,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavType
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -65,9 +70,35 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun WorkoutScreen(exerciseName: String, series: Int) {
+    val weights = remember(series) { mutableStateListOf(*Array(series) { "" }) }
+    val repetitions = remember(series) { mutableStateListOf(*Array(series) { "" }) }
+
     Column {
         Text("Ejercicio: $exerciseName")
         Text("Series: $series")
+
+        for (index in 0 until series) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("Serie ${index + 1}")
+
+                TextField(
+                    value = weights[index],
+                    onValueChange = { weights[index] = it },
+                    label = { Text("Peso") },
+                    modifier = Modifier.weight(1f)
+                )
+
+                TextField(
+                    value = repetitions[index],
+                    onValueChange = { repetitions[index] = it },
+                    label = { Text("Repeticiones") },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
     }
 }
 
