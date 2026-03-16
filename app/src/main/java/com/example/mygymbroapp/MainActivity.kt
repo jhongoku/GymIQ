@@ -40,16 +40,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.runtime.*
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Spacer
+import com.example.mygymbroapp.model.SetData
+import com.example.mygymbroapp.model.WorkoutData
 
-data class SetData(
-    val weight: Float,
-    val reps: Int
-)
 
-data class WorkoutData(
-    val exercise: String,
-    val sets: List<SetData>
-)
 
 class MainActivity : ComponentActivity() {
 
@@ -74,6 +68,7 @@ class MainActivity : ComponentActivity() {
                         SetupScreen(
                             onStartTraining = { workout ->
                                 workoutData = workout
+                                currentSetIndex = 0
                                 navController.navigate("training")
                             }
                         )
