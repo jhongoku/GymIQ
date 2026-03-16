@@ -39,6 +39,7 @@
     import androidx.compose.ui.graphics.drawscope.Stroke
     import androidx.compose.runtime.*
     import kotlinx.coroutines.delay
+    import androidx.compose.foundation.layout.Spacer
 
     data class SetData(
         val weight: Float,
@@ -89,20 +90,25 @@
                             }
                         }
 
-                        composable("rest") {
+                        composable("rest/{seconds}") { backStackEntry ->
+
+                            val seconds = backStackEntry.arguments
+                                ?.getString("seconds")
+                                ?.toIntOrNull() ?: 180
 
                             RestScreen(
-                                restSeconds = 180
+                                restSeconds = seconds
                             ) {
                                 navController.popBackStack()
                             }
+                        }
 
                         }
                     }
                 }
             }
         }
-    }
+
     @Composable
     fun SetupScreen(
         onStartTraining: (WorkoutData) -> Unit
@@ -286,7 +292,8 @@
                         onNextSet()
                     }
 
-                    navController.navigate("rest")
+                    val seconds = restMinutes * 60
+                    navController.navigate("rest/$seconds")
 
                 },
                 modifier = Modifier.fillMaxWidth()
@@ -320,37 +327,51 @@
             contentAlignment = Alignment.Center
         ) {
 
-            Box(
-                contentAlignment = Alignment.Center
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
 
-                Canvas(
-                    modifier = Modifier.size(260.dp)
+                Box(
+                    contentAlignment = Alignment.Center
                 ) {
 
-                    val stroke = 18.dp.toPx()
+                    Canvas(
+                        modifier = Modifier.size(260.dp)
+                    ) {
 
-                    drawCircle(
-                        color = Color.DarkGray,
-                        style = Stroke(stroke)
-                    )
+                        val stroke = 18.dp.toPx()
 
-                    drawArc(
-                        color = Color(0xFF39FF14),
-                        startAngle = -90f,
-                        sweepAngle = 360 * progress,
-                        useCenter = false,
-                        style = Stroke(
-                            stroke,
-                            cap = StrokeCap.Round
+                        drawCircle(
+                            color = Color.DarkGray,
+                            style = Stroke(stroke)
                         )
+
+                        drawArc(
+                            color = Color(0xFF39FF14),
+                            startAngle = -90f,
+                            sweepAngle = 360 * progress,
+                            useCenter = false,
+                            style = Stroke(
+                                stroke,
+                                cap = StrokeCap.Round
+                            )
+                        )
+                    }
+
+                    Text(
+                        text = "${timeLeft / 60}:${(timeLeft % 60).toString().padStart(2,'0')}",
+                        style = MaterialTheme.typography.headlineLarge
                     )
                 }
 
-                Text(
-                    text = "${timeLeft / 60}:${(timeLeft % 60).toString().padStart(2,'0')}",
-                    style = MaterialTheme.typography.headlineLarge
-                )
+                Spacer(modifier = Modifier.size(40.dp))
+
+                Button(
+                    onClick = { onRestFinished() }
+                ) {
+                    Text("Terminar descanso")
+                }
+
             }
         }
     }
