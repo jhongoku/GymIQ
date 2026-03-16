@@ -57,8 +57,12 @@
 
             setContent {
                 MyGymBroAppTheme {
+
                     val navController = rememberNavController()
+
                     var workoutData by remember { mutableStateOf<WorkoutData?>(null) }
+
+                    var currentSetIndex by remember { mutableStateOf(0) }
 
                     NavHost(
                         navController = navController,
@@ -78,7 +82,9 @@
                             workoutData?.let { workout ->
                                 TrainingScreen(
                                     workout = workout,
-                                    navController = navController
+                                    navController = navController,
+                                    currentSetIndex = currentSetIndex,
+                                    onNextSet = { currentSetIndex++ }
                                 )
                             }
                         }
@@ -208,10 +214,10 @@
     @Composable
     fun TrainingScreen(
         workout: WorkoutData,
-        navController: androidx.navigation.NavController
+        navController: androidx.navigation.NavController,
+        currentSetIndex: Int,
+        onNextSet: () -> Unit
     ) {
-
-        var currentSetIndex by remember { mutableStateOf(0) }
         var restMinutes by remember { mutableStateOf(3) }
 
         val currentSet = workout.sets.getOrNull(currentSetIndex)
@@ -275,13 +281,18 @@
 
             Button(
                 onClick = {
+
+                    if (currentSetIndex < workout.sets.lastIndex) {
+                        onNextSet()
+                    }
+
                     navController.navigate("rest")
+
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Iniciar descanso (${restMinutes}m)")
             }
-
         }
     }
     @Composable
