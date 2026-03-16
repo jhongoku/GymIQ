@@ -42,6 +42,7 @@ import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Spacer
 import com.example.mygymbroapp.model.SetData
 import com.example.mygymbroapp.model.WorkoutData
+import com.example.mygymbroapp.ui.screens.SetupScreen
 
 
 
@@ -113,113 +114,7 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-        @Composable
-        fun SetupScreen(
-            onStartTraining: (WorkoutData) -> Unit
-        ) {
-            var exerciseName by remember { mutableStateOf("") }
-            var series by remember { mutableStateOf(1) }
-            val weights = remember { mutableStateListOf<String>() }
-            val repetitions = remember { mutableStateListOf<String>() }
 
-            LaunchedEffect(series) {
-
-                while (weights.size < series) {
-                    weights.add("")
-                    repetitions.add("")
-                }
-
-                while (weights.size > series) {
-                    weights.removeAt(weights.lastIndex)
-                    repetitions.removeAt(repetitions.lastIndex)
-                }
-            }
-
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text("Gym Bro Tracker")
-
-                Text("\u00BFQu\u00E9 ejercicio est\u00E1s haciendo?")
-
-                TextField(
-                    value = exerciseName,
-                    onValueChange = { exerciseName = it },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Text("\u00BFCu\u00E1ntas series?")
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (i in 1..6) {
-                        Button(
-                            onClick = { series = i },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor =
-                                    if (series == i) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.secondary
-                                    }
-                            )
-                        ) {
-                            Text("$i")
-                        }
-                    }
-                }
-
-                Text("Series seleccionadas: $series")
-
-                if (weights.size < series) {
-                    repeat(series - weights.size) {
-                        weights.add("")
-                        repetitions.add("")
-                    }
-                }
-
-                for (index in 0 until series) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text("Serie ${index + 1}")
-
-                        TextField(
-                            value = weights[index],
-                            onValueChange = { weights[index] = it },
-                            label = { Text("Peso") },
-                            modifier = Modifier.weight(1f)
-                        )
-
-                        TextField(
-                            value = repetitions[index],
-                            onValueChange = { repetitions[index] = it },
-                            label = { Text("Repeticiones") },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-
-                Button(
-                    onClick = {
-                        val workout = WorkoutData(
-                            exercise = exerciseName,
-                            sets = List(series) { index ->
-                                SetData(
-                                    weight = weights[index].toFloatOrNull() ?: 0f,
-                                    reps = repetitions[index].toIntOrNull() ?: 0
-                                )
-                            }
-                        )
-                        onStartTraining(workout)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Comenzar entrenamiento")
-                }
-            }
-        }
 
         @Composable
         fun TrainingScreen(
