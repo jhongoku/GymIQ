@@ -13,6 +13,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import android.content.Context
+import android.os.VibrationEffect
+import android.os.Vibrator
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun RestScreen(
@@ -21,6 +25,8 @@ fun RestScreen(
 ) {
 
     var timeLeft by remember { mutableStateOf(restSeconds) }
+    val context = LocalContext.current
+    val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
 
     val progress = timeLeft.toFloat() / restSeconds
 
@@ -31,7 +37,12 @@ fun RestScreen(
             timeLeft--
         }
 
-        onRestFinished()
+        vibrator.vibrate(
+            VibrationEffect.createOneShot(
+                700,
+                VibrationEffect.DEFAULT_AMPLITUDE
+            )
+        )
     }
 
     Box(
