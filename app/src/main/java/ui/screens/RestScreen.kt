@@ -1,0 +1,91 @@
+package com.example.mygymbroapp.ui.screens
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+
+@Composable
+fun RestScreen(
+    restSeconds: Int,
+    onRestFinished: () -> Unit
+) {
+
+    var timeLeft by remember { mutableStateOf(restSeconds) }
+
+    val progress = timeLeft.toFloat() / restSeconds
+
+    LaunchedEffect(Unit) {
+
+        while (timeLeft > 0) {
+            delay(1000)
+            timeLeft--
+        }
+
+        onRestFinished()
+    }
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+
+            Box(
+                contentAlignment = Alignment.Center
+            ) {
+
+                Canvas(
+                    modifier = Modifier.size(260.dp)
+                ) {
+
+                    val stroke = 18.dp.toPx()
+
+                    drawCircle(
+                        color = Color.DarkGray,
+                        style = Stroke(stroke)
+                    )
+
+                    drawArc(
+                        color = Color(0xFF39FF14),
+                        startAngle = -90f,
+                        sweepAngle = 360 * progress,
+                        useCenter = false,
+                        style = Stroke(
+                            stroke,
+                            cap = StrokeCap.Round
+                        )
+                    )
+                }
+
+                Text(
+                    text = "${timeLeft / 60}:${
+                        (timeLeft % 60).toString().padStart(2, '0')
+                    }",
+                    style = MaterialTheme.typography.headlineLarge
+                )
+            }
+
+            Spacer(modifier = Modifier.size(40.dp))
+
+            Button(
+                onClick = { onRestFinished() }
+            ) {
+                Text("Terminar descanso")
+            }
+
+        }
+    }
+}

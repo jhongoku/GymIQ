@@ -44,6 +44,8 @@ import com.example.mygymbroapp.model.SetData
 import com.example.mygymbroapp.model.WorkoutData
 import com.example.mygymbroapp.ui.screens.SetupScreen
 import com.example.mygymbroapp.ui.screens.TrainingScreen
+import com.example.mygymbroapp.ui.screens.RestScreen
+import com.example.mygymbroapp.ui.screens.FinishScreen
 
 
 
@@ -115,124 +117,7 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+}
 
 
-        @Composable
-        fun RestScreen(
-            restSeconds: Int,
-            onRestFinished: () -> Unit
-        ) {
 
-            var timeLeft by remember { mutableStateOf(restSeconds) }
-
-            val progress = timeLeft.toFloat() / restSeconds
-
-            LaunchedEffect(Unit) {
-
-                while (timeLeft > 0) {
-                    delay(1000)
-                    timeLeft--
-                }
-
-                onRestFinished()
-            }
-
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-
-                    Box(
-                        contentAlignment = Alignment.Center
-                    ) {
-
-                        Canvas(
-                            modifier = Modifier.size(260.dp)
-                        ) {
-
-                            val stroke = 18.dp.toPx()
-
-                            drawCircle(
-                                color = Color.DarkGray,
-                                style = Stroke(stroke)
-                            )
-
-                            drawArc(
-                                color = Color(0xFF39FF14),
-                                startAngle = -90f,
-                                sweepAngle = 360 * progress,
-                                useCenter = false,
-                                style = Stroke(
-                                    stroke,
-                                    cap = StrokeCap.Round
-                                )
-                            )
-                        }
-
-                        Text(
-                            text = "${timeLeft / 60}:${
-                                (timeLeft % 60).toString().padStart(2, '0')
-                            }",
-                            style = MaterialTheme.typography.headlineLarge
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.size(40.dp))
-
-                    Button(
-                        onClick = { onRestFinished() }
-                    ) {
-                        Text("Terminar descanso")
-                    }
-
-                }
-            }
-        }
-
-        @Composable
-        fun FinishScreen(
-            navController: androidx.navigation.NavController
-        ) {
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-
-                Text(
-                    text = "Entrenamiento completado 💪",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-
-                Spacer(modifier = Modifier.size(30.dp))
-
-                Button(
-                    onClick = {
-                        navController.navigate("setup")
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Ingresar nuevo ejercicio")
-                }
-
-                Spacer(modifier = Modifier.size(16.dp))
-
-                Button(
-                    onClick = {
-                        navController.popBackStack("setup", false)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Terminar entrenamiento")
-                }
-
-            }
-        }
-    }
