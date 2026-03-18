@@ -16,13 +16,18 @@ import androidx.compose.ui.unit.dp
 import com.example.mygymbroapp.model.SetData
 import com.example.mygymbroapp.model.WorkoutData
 import androidx.compose.foundation.layout.Spacer
+import com.example.mygymbroapp.model.WeeklyPlan
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 
 @Composable
 fun SetupScreen(
+    weeklyPlan: WeeklyPlan,
     onStartTraining: (WorkoutData) -> Unit
 ) {
 
     var exerciseName by remember { mutableStateOf("") }
+    var selectedDay by remember { mutableStateOf(0) }
     var series by remember { mutableStateOf(1) }
 
     val weights = remember { mutableStateListOf<String>() }
@@ -40,11 +45,66 @@ fun SetupScreen(
             repetitions.removeAt(repetitions.lastIndex)
         }
     }
+    LaunchedEffect(selectedDay) {
+
+        val dayPlan = weeklyPlan.days[selectedDay]
+
+        if (dayPlan.exercises.isNotEmpty()) {
+
+            val lastExercise = dayPlan.exercises.last()
+
+            exerciseName = lastExercise.name
+
+            weights.clear()
+            repetitions.clear()
+
+            lastExercise.sets.forEach {
+                weights.add(it.weight.toString())
+                repetitions.add(it.reps.toString())
+            }
+
+            series = lastExercise.sets.size
+
+        } else {
+            exerciseName = ""
+            weights.clear()
+            repetitions.clear()
+            series = 1
+        }
+    }
 
     Column(
         modifier = Modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        Text("Selecciona el día")
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+
+            for (i in 0..7) {
+
+                Button(
+                    onClick = { selectedDay = i },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor =
+                            if (selectedDay == i)
+                                MaterialTheme.colorScheme.primary
+                            else
+                                MaterialTheme.colorScheme.secondary
+                    )
+                ) {
+                    Text(
+                        if (i == 7) "Descanso"
+                        else "Día ${i + 1}"
+                    )
+                }
+            }
+        }
 
         Text("Gym Bro Tracker")
 
@@ -60,7 +120,7 @@ fun SetupScreen(
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 
-            for (i in 1..6) {
+            for (i in 1..7) {
 
                 Button(
                     onClick = { series = i },

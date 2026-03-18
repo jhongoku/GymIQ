@@ -70,8 +70,9 @@ class MainActivity : ComponentActivity() {
                     startDestination = "setup"
                 ) {
 
-                    composable("setup") {
+                    composable(route = "setup") {
                         SetupScreen(
+                            weeklyPlan = weeklyPlan,
                             onStartTraining = { workout ->
                                 workoutData = workout
                                 currentSetIndex = 0
