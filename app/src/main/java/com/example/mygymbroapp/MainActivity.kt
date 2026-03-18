@@ -46,6 +46,7 @@ import com.example.mygymbroapp.ui.screens.SetupScreen
 import com.example.mygymbroapp.ui.screens.TrainingScreen
 import com.example.mygymbroapp.ui.screens.RestScreen
 import com.example.mygymbroapp.ui.screens.FinishScreen
+import com.example.mygymbroapp.model.WeeklyPlan
 
 
 
@@ -62,6 +63,7 @@ class MainActivity : ComponentActivity() {
                 var workoutData by remember { mutableStateOf<WorkoutData?>(null) }
 
                 var currentSetIndex by remember { mutableStateOf(0) }
+                val weeklyPlan = remember { WeeklyPlan() }
 
                 NavHost(
                     navController = navController,
