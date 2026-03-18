@@ -17,6 +17,8 @@ import android.content.Context
 import android.os.VibrationEffect
 import android.os.Vibrator
 import androidx.compose.ui.platform.LocalContext
+import android.media.AudioManager
+import android.media.ToneGenerator
 
 @Composable
 fun RestScreen(
@@ -27,6 +29,7 @@ fun RestScreen(
     var timeLeft by remember { mutableStateOf(restSeconds) }
     val context = LocalContext.current
     val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+    val toneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 100)
 
     val progress = timeLeft.toFloat() / restSeconds
 
@@ -37,12 +40,18 @@ fun RestScreen(
             timeLeft--
         }
 
-        vibrator.vibrate(
-            VibrationEffect.createOneShot(
-                700,
-                VibrationEffect.DEFAULT_AMPLITUDE
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            vibrator.vibrate(
+                VibrationEffect.createOneShot(
+                    700,
+                    VibrationEffect.DEFAULT_AMPLITUDE
+                )
             )
-        )
+        } else {
+            @Suppress("DEPRECATION")
+            vibrator.vibrate(700)
+        }
+        toneGenerator.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 500)
     }
 
     Box(
