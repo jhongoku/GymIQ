@@ -15,3 +15,12 @@ data class WeeklyPlan(
         DayPlan(day = dayIndex)
     }
 )
+data class WeekEvent(
+    val type: EventType,
+    val exercises: MutableList<Exercise> = mutableListOf()
+)
+
+enum class EventType {
+    TRAINING,
+    REST
+}

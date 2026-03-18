@@ -19,10 +19,14 @@ import androidx.compose.foundation.layout.Spacer
 import com.example.mygymbroapp.model.WeeklyPlan
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import com.example.mygymbroapp.model.WeekEvent
+import com.example.mygymbroapp.model.EventType
+import com.example.mygymbroapp.model.Exercise
 
 @Composable
 fun SetupScreen(
     weeklyPlan: WeeklyPlan,
+    timeline: MutableList<WeekEvent>,
     onStartTraining: (WorkoutData) -> Unit
 ) {
 
@@ -115,12 +119,43 @@ fun SetupScreen(
         }
 
         Text("Gym Bro Tracker")
+        if (timeline.isNotEmpty()) {
+
+            Text("Resumen semanal:")
+
+            timeline.forEachIndexed { index, event ->
+
+                if (event.type == EventType.REST) {
+                    Text("Día ${index + 1}: Descanso")
+                } else {
+                    Text("Día ${index + 1}:")
+                    event.exercises.forEach {
+                        Text("- ${it.name}")
+                    }
+                }
+            }
+        }
+        val currentDayPlan = if (selectedDay != 7) {
+            weeklyPlan.days[selectedDay]
+        } else null
+
+        if (currentDayPlan != null && currentDayPlan.exercises.isNotEmpty()) {
+
+            Text("Ejercicios del día:")
+
+            currentDayPlan.exercises.forEach {
+                Text("- ${it.name}")
+            }
+        }
 
         Text("¿Qué ejercicio estás haciendo?")
 
         TextField(
-            value = exerciseName,
-            onValueChange = { exerciseName = it },
+            value = if (selectedDay == 7) "Descanso" else exerciseName,
+            onValueChange = {
+                if (selectedDay != 7) exerciseName = it
+            },
+            enabled = selectedDay != 7,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -182,7 +217,12 @@ fun SetupScreen(
         Button(
             onClick = {
 
-                if (selectedDay == 7) return@Button
+                if (selectedDay == 7) {
+                    timeline.add(
+                        WeekEvent(type = EventType.REST)
+                    )
+                    return@Button
+                }
 
                 val workout = WorkoutData(
                     exercise = exerciseName,
@@ -194,8 +234,19 @@ fun SetupScreen(
                     }
                 )
 
-                onStartTraining(workout)
+                timeline.add(
+                    WeekEvent(
+                        type = EventType.TRAINING,
+                        exercises = mutableListOf(
+                            Exercise(
+                                name = exerciseName,
+                                sets = workout.sets
+                            )
+                        )
+                    )
+                )
 
+                onStartTraining(workout)
             },
             modifier = Modifier.fillMaxWidth()
         ) {

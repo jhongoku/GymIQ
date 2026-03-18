@@ -47,6 +47,9 @@ import com.example.mygymbroapp.ui.screens.TrainingScreen
 import com.example.mygymbroapp.ui.screens.RestScreen
 import com.example.mygymbroapp.ui.screens.FinishScreen
 import com.example.mygymbroapp.model.WeeklyPlan
+import com.example.mygymbroapp.model.WeekEvent
+import com.example.mygymbroapp.model.EventType
+import androidx.compose.runtime.mutableStateListOf
 
 
 
@@ -64,6 +67,7 @@ class MainActivity : ComponentActivity() {
 
                 var currentSetIndex by remember { mutableStateOf(0) }
                 val weeklyPlan = remember { WeeklyPlan() }
+                val timeline = remember { mutableStateListOf<WeekEvent>() }
 
                 NavHost(
                     navController = navController,
@@ -73,6 +77,7 @@ class MainActivity : ComponentActivity() {
                     composable(route = "setup") {
                         SetupScreen(
                             weeklyPlan = weeklyPlan,
+                            timeline = timeline,
                             onStartTraining = { workout ->
                                 workoutData = workout
                                 currentSetIndex = 0
