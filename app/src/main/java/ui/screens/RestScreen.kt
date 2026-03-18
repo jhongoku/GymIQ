@@ -28,8 +28,10 @@ fun RestScreen(
 
     var timeLeft by remember { mutableStateOf(restSeconds) }
     val context = LocalContext.current
-    val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-    val toneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 100)
+    val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+    val toneGenerator = remember {
+        ToneGenerator(AudioManager.STREAM_ALARM, 100)
+    }
 
     val progress = timeLeft.toFloat() / restSeconds
 
@@ -40,16 +42,18 @@ fun RestScreen(
             timeLeft--
         }
 
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            vibrator.vibrate(
-                VibrationEffect.createOneShot(
-                    700,
-                    VibrationEffect.DEFAULT_AMPLITUDE
+        vibrator?.let {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                it.vibrate(
+                    VibrationEffect.createOneShot(
+                        700,
+                        VibrationEffect.DEFAULT_AMPLITUDE
+                    )
                 )
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            vibrator.vibrate(700)
+            } else {
+                @Suppress("DEPRECATION")
+                it.vibrate(700)
+            }
         }
         toneGenerator.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 500)
     }
