@@ -47,6 +47,14 @@ fun SetupScreen(
     }
     LaunchedEffect(selectedDay) {
 
+        if (selectedDay == 7) {
+            exerciseName = ""
+            weights.clear()
+            repetitions.clear()
+            series = 1
+            return@LaunchedEffect
+        }
+
         val dayPlan = weeklyPlan.days[selectedDay]
 
         if (dayPlan.exercises.isNotEmpty()) {
@@ -173,6 +181,8 @@ fun SetupScreen(
 
         Button(
             onClick = {
+
+                if (selectedDay == 7) return@Button
 
                 val workout = WorkoutData(
                     exercise = exerciseName,
