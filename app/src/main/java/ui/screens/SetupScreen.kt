@@ -22,6 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import com.example.mygymbroapp.model.WeekEvent
 import com.example.mygymbroapp.model.EventType
 import com.example.mygymbroapp.model.Exercise
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.width
 
 @Composable
 fun SetupScreen(
@@ -123,29 +125,57 @@ fun SetupScreen(
 
             Text("Resumen semanal:")
 
-            Row(
+            val scrollState = rememberScrollState()
+
+            // 🔹 Calcular número máximo de filas
+            val maxRows = timeline.maxOfOrNull { event ->
+                if (event.type == EventType.REST) 1
+                else event.exercises.size
+            } ?: 0
+
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    .horizontalScroll(scrollState)
             ) {
-                timeline.forEachIndexed { index, event ->
 
-                    Column(modifier = Modifier.padding(8.dp)) {
-
+                // 🔹 HEADER
+                Row {
+                    timeline.forEachIndexed { index, event ->
                         Text(
-                            if (event.type == EventType.REST)
+                            text = if (event.type == EventType.REST)
                                 "Descanso"
                             else
-                                "Día ${index + 1}"
+                                "Día ${index + 1}",
+                            modifier = Modifier
+                                .width(120.dp)
+                                .padding(8.dp)
                         )
+                    }
+                }
 
-                        if (event.type == EventType.TRAINING) {
-                            event.exercises.forEach {
-                                Text("- ${it.name}")
+                // 🔹 FILAS (estructura real)
+                for (rowIndex in 0 until maxRows) {
+
+                    Row {
+                        timeline.forEach { event ->
+
+                            val text = when {
+                                event.type == EventType.REST && rowIndex == 0 -> "---"
+
+                                event.type == EventType.TRAINING &&
+                                        rowIndex < event.exercises.size ->
+                                    event.exercises[rowIndex].name
+
+                                else -> ""
                             }
-                        } else {
-                            Text("---")
+
+                            Text(
+                                text = text,
+                                modifier = Modifier
+                                    .width(120.dp)
+                                    .padding(8.dp)
+                            )
                         }
                     }
                 }
