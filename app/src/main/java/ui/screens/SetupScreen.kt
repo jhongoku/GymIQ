@@ -24,6 +24,8 @@ import com.example.mygymbroapp.model.EventType
 import com.example.mygymbroapp.model.Exercise
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Color
 
 @Composable
 fun SetupScreen(
@@ -149,8 +151,10 @@ fun SetupScreen(
                                 "Día ${index + 1}",
                             modifier = Modifier
                                 .width(120.dp)
+                                .border(1.dp, Color.Black) // 👈 más fuerte para header
                                 .padding(8.dp)
                         )
+
                     }
                 }
 
@@ -174,6 +178,7 @@ fun SetupScreen(
                                 text = text,
                                 modifier = Modifier
                                     .width(120.dp)
+                                    .border(1.dp, Color.Gray) // 👈 línea de celda
                                     .padding(8.dp)
                             )
                         }
