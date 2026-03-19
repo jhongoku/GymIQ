@@ -123,18 +123,35 @@ fun SetupScreen(
 
             Text("Resumen semanal:")
 
-            timeline.forEachIndexed { index, event ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                timeline.forEachIndexed { index, event ->
 
-                if (event.type == EventType.REST) {
-                    Text("Día ${index + 1}: Descanso")
-                } else {
-                    Text("Día ${index + 1}:")
-                    event.exercises.forEach {
-                        Text("- ${it.name}")
+                    Column(modifier = Modifier.padding(8.dp)) {
+
+                        Text(
+                            if (event.type == EventType.REST)
+                                "Descanso"
+                            else
+                                "Día ${index + 1}"
+                        )
+
+                        if (event.type == EventType.TRAINING) {
+                            event.exercises.forEach {
+                                Text("- ${it.name}")
+                            }
+                        } else {
+                            Text("---")
+                        }
                     }
                 }
             }
         }
+
         val currentDayPlan = if (selectedDay != 7) {
             weeklyPlan.days[selectedDay]
         } else null
@@ -234,17 +251,31 @@ fun SetupScreen(
                     }
                 )
 
-                timeline.add(
-                    WeekEvent(
-                        type = EventType.TRAINING,
-                        exercises = mutableListOf(
-                            Exercise(
-                                name = exerciseName,
-                                sets = workout.sets
+                val lastEvent = timeline.lastOrNull()
+
+                if (lastEvent != null && lastEvent.type == EventType.TRAINING) {
+
+                    lastEvent.exercises.add(
+                        Exercise(
+                            name = exerciseName,
+                            sets = workout.sets
+                        )
+                    )
+
+                } else {
+
+                    timeline.add(
+                        WeekEvent(
+                            type = EventType.TRAINING,
+                            exercises = mutableListOf(
+                                Exercise(
+                                    name = exerciseName,
+                                    sets = workout.sets
+                                )
                             )
                         )
                     )
-                )
+                }
 
                 onStartTraining(workout)
             },
