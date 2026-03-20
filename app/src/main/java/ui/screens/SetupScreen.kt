@@ -123,13 +123,11 @@ fun SetupScreen(
         }
 
         Text("Gym Bro Tracker")
-        if (timeline.isNotEmpty()) {
 
-            Text("Resumen semanal:")
+        if (timeline.isNotEmpty()) {
 
             val scrollState = rememberScrollState()
 
-            // 🔹 Calcular número máximo de filas
             val maxRows = timeline.maxOfOrNull { event ->
                 if (event.type == EventType.REST) 1
                 else event.exercises.size
@@ -141,36 +139,23 @@ fun SetupScreen(
                     .horizontalScroll(scrollState)
             ) {
 
-                // 🔹 HEADER
+                // HEADER
                 Row {
                     timeline.forEachIndexed { index, event ->
-                        Text(
-                            text = if (event.type == EventType.REST)
-                                "Descanso"
-                            else
-                                "Día ${index + 1}",
-                            modifier = Modifier
-                                .width(120.dp)
-                                .border(1.dp, Color.Black) // 👈 más fuerte para header
-                                .padding(8.dp)
-                        )
-
+                        // ...
                     }
                 }
 
-                // 🔹 FILAS (estructura real)
+                // ✅ EL FOR VA AQUÍ DENTRO
                 for (rowIndex in 0 until maxRows) {
 
                     Row {
                         timeline.forEach { event ->
-
                             val text = when {
                                 event.type == EventType.REST && rowIndex == 0 -> "---"
-
                                 event.type == EventType.TRAINING &&
                                         rowIndex < event.exercises.size ->
                                     event.exercises[rowIndex].name
-
                                 else -> ""
                             }
 
@@ -178,7 +163,7 @@ fun SetupScreen(
                                 text = text,
                                 modifier = Modifier
                                     .width(120.dp)
-                                    .border(1.dp, Color.Gray) // 👈 línea de celda
+                                    .border(1.dp, Color.Gray)
                                     .padding(8.dp)
                             )
                         }
@@ -187,136 +172,156 @@ fun SetupScreen(
             }
         }
 
-        val currentDayPlan = if (selectedDay != 7) {
-            weeklyPlan.days[selectedDay]
-        } else null
+            val currentDayPlan = if (selectedDay != 7) {
+                weeklyPlan.days[selectedDay]
+            } else null
 
-        if (currentDayPlan != null && currentDayPlan.exercises.isNotEmpty()) {
+            if (currentDayPlan != null && currentDayPlan.exercises.isNotEmpty()) {
 
-            Text("Ejercicios del día:")
+                Text("Ejercicios del día:")
 
-            currentDayPlan.exercises.forEach {
-                Text("- ${it.name}")
-            }
-        }
-
-        Text("¿Qué ejercicio estás haciendo?")
-
-        TextField(
-            value = if (selectedDay == 7) "Descanso" else exerciseName,
-            onValueChange = {
-                if (selectedDay != 7) exerciseName = it
-            },
-            enabled = selectedDay != 7,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Text("¿Cuántas series?")
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-
-            for (i in 1..7) {
-
-                Button(
-                    onClick = { series = i },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor =
-                            if (series == i)
-                                MaterialTheme.colorScheme.primary
-                            else
-                                MaterialTheme.colorScheme.secondary
-                    )
-                ) {
-                    Text("$i")
+                currentDayPlan.exercises.forEach {
+                    Text("- ${it.name}")
                 }
             }
-        }
 
-        Text("Series seleccionadas: $series")
+            Text("¿Qué ejercicio estás haciendo?")
 
-        if (weights.size < series) {
-            repeat(series - weights.size) {
-                weights.add("")
-                repetitions.add("")
-            }
-        }
+            TextField(
+                value = if (selectedDay == 7) "Descanso" else exerciseName,
+                onValueChange = {
+                    if (selectedDay != 7) exerciseName = it
+                },
+                enabled = selectedDay != 7,
+                modifier = Modifier.fillMaxWidth()
+            )
 
-        for (index in 0 until series) {
+            Text("¿Cuántas series?")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+                for (i in 1..7) {
 
-                Text("Serie ${index + 1}")
-
-                TextField(
-                    value = weights[index],
-                    onValueChange = { weights[index] = it },
-                    label = { Text("Peso") },
-                    modifier = Modifier.weight(1f)
-                )
-
-                TextField(
-                    value = repetitions[index],
-                    onValueChange = { repetitions[index] = it },
-                    label = { Text("Repeticiones") },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-
-        Button(
-            onClick = {
-
-                if (selectedDay == 7) {
-                    timeline.add(
-                        WeekEvent(type = EventType.REST)
-                    )
-                    return@Button
-                }
-
-                val workout = WorkoutData(
-                    exercise = exerciseName,
-                    sets = List(series) { index ->
-                        SetData(
-                            weight = weights[index].toFloatOrNull() ?: 0f,
-                            reps = repetitions[index].toIntOrNull() ?: 0
+                    Button(
+                        onClick = { series = i },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor =
+                                if (series == i)
+                                    MaterialTheme.colorScheme.primary
+                                else
+                                    MaterialTheme.colorScheme.secondary
                         )
+                    ) {
+                        Text("$i")
                     }
-                )
+                }
+            }
 
-                val lastEvent = timeline.lastOrNull()
+            Text("Series seleccionadas: $series")
 
-                if (lastEvent != null && lastEvent.type == EventType.TRAINING) {
+// Asegurar tamaño de listas
+            if (weights.size < series) {
+                repeat(series - weights.size) {
+                    weights.add("")
+                    repetitions.add("")
+                }
+            }
 
-                    lastEvent.exercises.add(
-                        Exercise(
-                            name = exerciseName,
-                            sets = workout.sets
-                        )
+// Inputs dinámicos
+            for (index in 0 until series) {
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+
+                    Text("Serie ${index + 1}")
+
+                    TextField(
+                        value = weights.getOrNull(index) ?: "",
+                        onValueChange = {
+                            if (index < weights.size) {
+                                weights[index] = it
+                            }
+                        },
+                        label = { Text("Peso") },
+                        modifier = Modifier.weight(1f)
                     )
 
-                } else {
+                    TextField(
+                        value = repetitions.getOrNull(index) ?: "",
+                        onValueChange = {
+                            if (index < repetitions.size) {
+                                repetitions[index] = it
+                            }
+                        },
+                        label = { Text("Repeticiones") },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
 
-                    timeline.add(
-                        WeekEvent(
-                            type = EventType.TRAINING,
-                            exercises = mutableListOf(
+            Button(
+                onClick = {
+
+                    if (selectedDay == 7) {
+
+                        timeline.add(
+                            WeekEvent(
+                                dayIndex = selectedDay,
+                                type = EventType.REST
+                            )
+                        )
+
+                        timeline.sortBy { it.dayIndex }
+
+                    } else {
+
+                        val workout = WorkoutData(
+                            exercise = exerciseName,
+                            sets = List(series) { index ->
+                                SetData(
+                                    weight = weights[index].toFloatOrNull() ?: 0f,
+                                    reps = repetitions[index].toIntOrNull() ?: 0
+                                )
+                            }
+                        )
+
+                        val existingEvent = timeline.find { it.dayIndex == selectedDay }
+
+                        if (existingEvent != null && existingEvent.type == EventType.TRAINING) {
+
+                            existingEvent.exercises.add(
                                 Exercise(
                                     name = exerciseName,
                                     sets = workout.sets
                                 )
                             )
-                        )
-                    )
-                }
 
-                onStartTraining(workout)
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Comenzar entrenamiento")
+                        } else {
+
+                            timeline.add(
+                                WeekEvent(
+                                    dayIndex = selectedDay,
+                                    type = EventType.TRAINING,
+                                    exercises = mutableListOf(
+                                        Exercise(
+                                            name = exerciseName,
+                                            sets = workout.sets
+                                        )
+                                    )
+                                )
+                            )
+                        }
+
+                        timeline.sortBy { it.dayIndex }
+
+                        onStartTraining(workout)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Comenzar entrenamiento")
+            }
         }
     }
-}
+

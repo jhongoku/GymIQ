@@ -16,6 +16,7 @@ data class WeeklyPlan(
     }
 )
 data class WeekEvent(
+    val dayIndex: Int, // 👈 NUEVO (CLAVE)
     val type: EventType,
     val exercises: MutableList<Exercise> = mutableListOf()
 )
