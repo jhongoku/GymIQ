@@ -288,30 +288,18 @@ fun SetupScreen(
 
                         val existingEvent = timeline.find { it.dayIndex == selectedDay }
 
-                        if (existingEvent != null && existingEvent.type == EventType.TRAINING) {
-
-                            existingEvent.exercises.add(
-                                Exercise(
-                                    name = exerciseName,
-                                    sets = workout.sets
-                                )
-                            )
-
-                        } else {
-
-                            timeline.add(
-                                WeekEvent(
-                                    dayIndex = selectedDay,
-                                    type = EventType.TRAINING,
-                                    exercises = mutableListOf(
-                                        Exercise(
-                                            name = exerciseName,
-                                            sets = workout.sets
-                                        )
+                        timeline.add(
+                            WeekEvent(
+                                dayIndex = selectedDay,
+                                type = EventType.TRAINING,
+                                exercises = mutableListOf(
+                                    Exercise(
+                                        name = exerciseName,
+                                        sets = workout.sets
                                     )
                                 )
                             )
-                        }
+                        )
 
                         timeline.sortBy { it.dayIndex }
 
