@@ -22,10 +22,11 @@ import androidx.compose.foundation.rememberScrollState
 import com.example.mygymbroapp.model.WeekEvent
 import com.example.mygymbroapp.model.EventType
 import com.example.mygymbroapp.model.Exercise
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.verticalScroll
 
 @Composable
 fun SetupScreen(
@@ -37,6 +38,7 @@ fun SetupScreen(
     var exerciseName by remember { mutableStateOf("") }
     var selectedDay by remember { mutableStateOf(0) }
     var series by remember { mutableStateOf(1) }
+    var insertIndex by remember { mutableStateOf(-1) }
 
     val weights = remember { mutableStateListOf<String>() }
     val repetitions = remember { mutableStateListOf<String>() }
@@ -90,7 +92,9 @@ fun SetupScreen(
     }
 
     Column(
-        modifier = Modifier.padding(16.dp),
+        modifier = Modifier
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("Selecciona el día")
@@ -102,7 +106,7 @@ fun SetupScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
 
-            for (i in 0..7) {
+            for (i in 0..6) {
 
                 Button(
                     onClick = { selectedDay = i },
@@ -114,64 +118,77 @@ fun SetupScreen(
                                 MaterialTheme.colorScheme.secondary
                     )
                 ) {
-                    Text(
-                        if (i == 7) "Descanso"
-                        else "Día ${i + 1}"
-                    )
+                    Text("Día ${i + 1}")
                 }
             }
         }
-
         Text("Gym Bro Tracker")
 
         if (timeline.isNotEmpty()) {
 
             val scrollState = rememberScrollState()
 
-            val maxRows = timeline.maxOfOrNull { event ->
-                if (event.type == EventType.REST) 1
-                else event.exercises.size
-            } ?: 0
-
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(scrollState)
             ) {
 
-                // HEADER
-                Row {
-                    timeline.forEachIndexed { index, event ->
-                        // ...
-                    }
-                }
+                timeline.forEachIndexed { index, event ->
 
-                // ✅ EL FOR VA AQUÍ DENTRO
-                for (rowIndex in 0 until maxRows) {
+                    Column(
+                        modifier = Modifier
+                            .width(160.dp)
+                            .border(1.dp, Color.Gray)
+                            .padding(6.dp)
+                    ) {
 
-                    Row {
-                        timeline.forEach { event ->
-                            val text = when {
-                                event.type == EventType.REST && rowIndex == 0 -> "---"
-                                event.type == EventType.TRAINING &&
-                                        rowIndex < event.exercises.size ->
-                                    event.exercises[rowIndex].name
-                                else -> ""
+                        val title = "Día ${event.dayIndex + 1}"
+                        Text(text = title)
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        if (event.type == EventType.TRAINING) {
+
+                            Row {
+                                Text("Ejercicio", modifier = Modifier.weight(1f))
+                                Text("Peso", modifier = Modifier.weight(1f))
+                                Text("Reps", modifier = Modifier.weight(1f))
                             }
 
-                            Text(
-                                text = text,
-                                modifier = Modifier
-                                    .width(120.dp)
-                                    .border(1.dp, Color.Gray)
-                                    .padding(8.dp)
-                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            event.exercises.forEach { exercise ->
+
+                                val isRest = exercise.name.lowercase() == "descanso"
+
+                                if (isRest) {
+                                    Text("Descanso")
+                                } else {
+
+                                    exercise.sets.forEachIndexed { i, set ->
+
+                                        Row {
+
+                                            if (i == 0) {
+                                                Text(exercise.name, Modifier.weight(1f))
+                                            } else {
+                                                Text("", Modifier.weight(1f))
+                                            }
+
+                                            Text(set.weight.toString(), Modifier.weight(1f))
+                                            Text(set.reps.toString(), Modifier.weight(1f))
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                }
+                            }
                         }
                     }
                 }
             }
         }
-
             val currentDayPlan = if (selectedDay != 7) {
                 weeklyPlan.days[selectedDay]
             } else null
@@ -263,48 +280,76 @@ fun SetupScreen(
             Button(
                 onClick = {
 
-                    if (selectedDay == 7) {
+                    val isRest = exerciseName.lowercase() == "descanso"
 
-                        timeline.add(
-                            WeekEvent(
-                                dayIndex = selectedDay,
-                                type = EventType.REST
+                    val workout = WorkoutData(
+                        exercise = exerciseName,
+                        sets = List(series) { index ->
+                            SetData(
+                                weight = weights[index].toFloatOrNull() ?: 0f,
+                                reps = repetitions[index].toIntOrNull() ?: 0
                             )
-                        )
+                        }
+                    )
 
-                        timeline.sortBy { it.dayIndex }
+                    val existingEventIndex = timeline.indexOfFirst {
+                        it.dayIndex == selectedDay
+                    }
+
+                    val existingEvent = if (existingEventIndex != -1) {
+                        timeline[existingEventIndex]
+                    } else null
+
+                    if (existingEvent != null) {
+
+                        if (isRest) {
+                            existingEvent.exercises.clear()
+                            existingEvent.exercises.add(
+                                Exercise(
+                                    name = "Descanso",
+                                    sets = emptyList()
+                                )
+                            )
+                        } else {
+                            existingEvent.exercises.add(
+                                Exercise(
+                                    name = exerciseName,
+                                    sets = workout.sets
+                                )
+                            )
+                        }
 
                     } else {
 
-                        val workout = WorkoutData(
-                            exercise = exerciseName,
-                            sets = List(series) { index ->
-                                SetData(
-                                    weight = weights[index].toFloatOrNull() ?: 0f,
-                                    reps = repetitions[index].toIntOrNull() ?: 0
+                        val newEvent = WeekEvent(
+                            dayIndex = selectedDay,
+                            type = EventType.TRAINING,
+                            exercises = if (isRest) {
+                                mutableListOf(
+                                    Exercise(
+                                        name = "Descanso",
+                                        sets = emptyList()
+                                    )
                                 )
-                            }
-                        )
-
-                        val existingEvent = timeline.find { it.dayIndex == selectedDay }
-
-                        timeline.add(
-                            WeekEvent(
-                                dayIndex = selectedDay,
-                                type = EventType.TRAINING,
-                                exercises = mutableListOf(
+                            } else {
+                                mutableListOf(
                                     Exercise(
                                         name = exerciseName,
                                         sets = workout.sets
                                     )
                                 )
-                            )
+                            }
                         )
 
-                        timeline.sortBy { it.dayIndex }
-
-                        onStartTraining(workout)
+                        if (insertIndex >= 0) {
+                            timeline.add(insertIndex, newEvent)
+                            insertIndex = -1
+                        } else {
+                            timeline.add(newEvent)
+                        }
                     }
+
+                    onStartTraining(workout)
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -312,4 +357,3 @@ fun SetupScreen(
             }
         }
     }
-
