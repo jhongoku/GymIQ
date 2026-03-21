@@ -42,6 +42,7 @@ fun SetupScreen(
 
     val weights = remember { mutableStateListOf<String>() }
     val repetitions = remember { mutableStateListOf<String>() }
+    val isRest = exerciseName.lowercase() == "descanso"
 
     LaunchedEffect(series) {
 
@@ -254,24 +255,26 @@ fun SetupScreen(
                     Text("Serie ${index + 1}")
 
                     TextField(
-                        value = weights.getOrNull(index) ?: "",
+                        value = if (isRest) "" else weights.getOrNull(index) ?: "",
                         onValueChange = {
-                            if (index < weights.size) {
+                            if (!isRest && index < weights.size) {
                                 weights[index] = it
                             }
                         },
                         label = { Text("Peso") },
+                        enabled = !isRest,
                         modifier = Modifier.weight(1f)
                     )
 
                     TextField(
-                        value = repetitions.getOrNull(index) ?: "",
+                        value = if (isRest) "" else repetitions.getOrNull(index) ?: "",
                         onValueChange = {
-                            if (index < repetitions.size) {
+                            if (!isRest && index < repetitions.size) {
                                 repetitions[index] = it
                             }
                         },
                         label = { Text("Repeticiones") },
+                        enabled = !isRest,
                         modifier = Modifier.weight(1f)
                     )
                 }
