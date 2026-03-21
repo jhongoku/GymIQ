@@ -27,6 +27,7 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
 
 @Composable
 fun SetupScreen(
@@ -164,7 +165,17 @@ fun SetupScreen(
                                 val isRest = exercise.name.lowercase() == "descanso"
 
                                 if (isRest) {
-                                    Text("Descanso")
+                                    Text(
+                                        text = "Descanso",
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                exerciseName = "descanso"
+                                                series = 1
+                                                weights.clear()
+                                                repetitions.clear()
+                                            }
+                                    )
                                 } else {
 
                                     exercise.sets.forEachIndexed { i, set ->
@@ -172,7 +183,25 @@ fun SetupScreen(
                                         Row {
 
                                             if (i == 0) {
-                                                Text(exercise.name, Modifier.weight(1f))
+                                                Text(
+                                                    text = exercise.name,
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .clickable {
+
+                                                            exerciseName = exercise.name
+
+                                                            series = exercise.sets.size
+
+                                                            weights.clear()
+                                                            repetitions.clear()
+
+                                                            exercise.sets.forEach {
+                                                                weights.add(it.weight.toString())
+                                                                repetitions.add(it.reps.toString())
+                                                            }
+                                                        }
+                                                )
                                             } else {
                                                 Text("", Modifier.weight(1f))
                                             }
@@ -214,7 +243,14 @@ fun SetupScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+        if (isRest) {
+
+            Text("Día de descanso")
+
+        } else {
+
             Text("¿Cuántas series?")
+
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 
                 for (i in 1..7) {
@@ -236,7 +272,6 @@ fun SetupScreen(
 
             Text("Series seleccionadas: $series")
 
-// Asegurar tamaño de listas
             if (weights.size < series) {
                 repeat(series - weights.size) {
                     weights.add("")
@@ -244,7 +279,6 @@ fun SetupScreen(
                 }
             }
 
-// Inputs dinámicos
             for (index in 0 until series) {
 
                 Row(
@@ -255,30 +289,29 @@ fun SetupScreen(
                     Text("Serie ${index + 1}")
 
                     TextField(
-                        value = if (isRest) "" else weights.getOrNull(index) ?: "",
+                        value = weights.getOrNull(index) ?: "",
                         onValueChange = {
-                            if (!isRest && index < weights.size) {
+                            if (index < weights.size) {
                                 weights[index] = it
                             }
                         },
                         label = { Text("Peso") },
-                        enabled = !isRest,
                         modifier = Modifier.weight(1f)
                     )
 
                     TextField(
-                        value = if (isRest) "" else repetitions.getOrNull(index) ?: "",
+                        value = repetitions.getOrNull(index) ?: "",
                         onValueChange = {
-                            if (!isRest && index < repetitions.size) {
+                            if (index < repetitions.size) {
                                 repetitions[index] = it
                             }
                         },
                         label = { Text("Repeticiones") },
-                        enabled = !isRest,
                         modifier = Modifier.weight(1f)
                     )
                 }
             }
+        }
 
             Button(
                 onClick = {
