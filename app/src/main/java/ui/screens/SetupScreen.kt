@@ -30,11 +30,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
+import com.example.mygymbroapp.GymViewModel
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SetupScreen(
     weeklyPlan: WeeklyPlan,
-    timeline: MutableList<WeekEvent>,
+    viewModel: GymViewModel,
     onStartTraining: (WorkoutData) -> Unit
 ) {
 
@@ -129,17 +130,17 @@ fun SetupScreen(
         }
         Text("Gym Bro Tracker")
 
-        if (timeline.isNotEmpty()) {
+        if (viewModel.timeline.isNotEmpty()) {
             deleteRequest?.let { (eventIndex, exerciseIndex) ->
 
-                val event = timeline.getOrNull(eventIndex)
+                val event = viewModel.timeline.getOrNull(eventIndex)
 
                 if (event != null && exerciseIndex < event.exercises.size) {
 
                     val newExercises = event.exercises.toMutableList()
                     newExercises.removeAt(exerciseIndex)
 
-                    timeline[eventIndex] = event.copy(exercises = newExercises)
+                    viewModel.timeline[eventIndex] = event.copy(exercises = newExercises)
                 }
 
                 deleteRequest = null
@@ -153,7 +154,7 @@ fun SetupScreen(
                     .horizontalScroll(scrollState)
             ) {
 
-                timeline.forEachIndexed { index, event ->
+                viewModel.timeline.forEachIndexed { index, event ->
 
                     Column(
                         modifier = Modifier
@@ -354,71 +355,15 @@ fun SetupScreen(
                     }
                 )
 
-                val existingEventIndex = timeline.indexOfFirst {
-                    it.dayIndex == selectedDay
-                }
+                viewModel.addOrUpdateEvent(
+                    selectedDay = selectedDay,
+                    exerciseName = exerciseName,
+                    workoutSets = workout.sets,
+                    insertIndex = insertIndex,
+                    isRest = isRest
+                )
 
-                val existingEvent = if (existingEventIndex != -1) {
-                    timeline[existingEventIndex]
-                } else null
-
-                if (existingEvent != null) {
-
-                    if (isRest) {
-                        existingEvent.exercises.clear()
-                        existingEvent.exercises.add(
-                            Exercise(
-                                name = "Descanso",
-                                sets = emptyList()
-                            )
-                        )
-                    } else {
-
-                        val newExercise = Exercise(
-                            name = exerciseName,
-                            sets = workout.sets
-                        )
-
-                        if (insertIndex >= 0 && insertIndex < existingEvent.exercises.size) {
-
-                            existingEvent.exercises[insertIndex] = newExercise
-                            insertIndex = -1
-
-                        } else {
-
-                            existingEvent.exercises.add(newExercise)
-                        }
-                    }
-
-                } else {
-
-                    val newEvent = WeekEvent(
-                        dayIndex = selectedDay,
-                        type = EventType.TRAINING,
-                        exercises = if (isRest) {
-                            mutableListOf(
-                                Exercise(
-                                    name = "Descanso",
-                                    sets = emptyList()
-                                )
-                            )
-                        } else {
-                            mutableListOf(
-                                Exercise(
-                                    name = exerciseName,
-                                    sets = workout.sets
-                                )
-                            )
-                        }
-                    )
-
-                    if (insertIndex >= 0) {
-                        timeline.add(insertIndex, newEvent)
-                        insertIndex = -1
-                    } else {
-                        timeline.add(newEvent)
-                    }
-                }
+                insertIndex = -1
 
                 onStartTraining(workout)
             },

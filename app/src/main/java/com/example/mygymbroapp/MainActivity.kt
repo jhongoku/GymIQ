@@ -62,12 +62,13 @@ class MainActivity : ComponentActivity() {
             MyGymBroAppTheme {
 
                 val navController = rememberNavController()
+                val viewModel: GymViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 
                 var workoutData by remember { mutableStateOf<WorkoutData?>(null) }
 
                 var currentSetIndex by remember { mutableStateOf(0) }
                 val weeklyPlan = remember { WeeklyPlan() }
-                val timeline = remember { mutableStateListOf<WeekEvent>() }
+
 
                 NavHost(
                     navController = navController,
@@ -77,7 +78,7 @@ class MainActivity : ComponentActivity() {
                     composable(route = "setup") {
                         SetupScreen(
                             weeklyPlan = weeklyPlan,
-                            timeline = timeline,
+                            viewModel = viewModel,
                             onStartTraining = { workout ->
                                 workoutData = workout
                                 currentSetIndex = 0
