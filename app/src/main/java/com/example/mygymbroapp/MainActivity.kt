@@ -82,8 +82,14 @@ class MainActivity : ComponentActivity() {
                                 navController.navigate("setup")
                             },
                             onStartTraining = {
-                                if (workoutData != null) {
-                                    navController.navigate("training")
+                                viewModel.currentWorkout?.let {
+                                    viewModel.resetTrainingState()
+                                    currentSetIndex = 0
+
+                                    // 🔥 FORZAR reinicio completo del flujo
+                                    navController.navigate("training") {
+                                        popUpTo("home") { inclusive = false }
+                                    }
                                 }
                             }
                         )
@@ -94,7 +100,7 @@ class MainActivity : ComponentActivity() {
                             weeklyPlan = weeklyPlan,
                             viewModel = viewModel,
                             onStartTraining = { workout ->
-                                workoutData = workout
+                                viewModel.setWorkout(workout)
                                 currentSetIndex = 0
                                 navController.navigate("training")
                             }
@@ -102,7 +108,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable("training") {
-                        workoutData?.let { workout ->
+                        viewModel.currentWorkout?.let { workout ->
                             TrainingScreen(
                                 workout = workout,
                                 navController = navController,
@@ -122,11 +128,15 @@ class MainActivity : ComponentActivity() {
                             restSeconds = seconds
                         ) {
 
-                            if (currentSetIndex < workoutData!!.sets.lastIndex) {
-                                currentSetIndex++
-                                navController.popBackStack()
-                            } else {
-                                navController.navigate("finish")
+                            viewModel.currentWorkout?.let { workout ->
+
+                                if (currentSetIndex < workout.sets.lastIndex) {
+                                    currentSetIndex++
+                                    navController.popBackStack()
+                                } else {
+                                    navController.navigate("finish")
+                                }
+
                             }
 
                         }

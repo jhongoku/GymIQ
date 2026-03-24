@@ -6,6 +6,11 @@ import com.example.mygymbroapp.model.DayPlan
 import com.example.mygymbroapp.model.WeekEvent
 import com.example.mygymbroapp.model.*
 import com.example.mygymbroapp.R
+import androidx.compose.runtime.mutableStateOf
+import com.example.mygymbroapp.model.WorkoutData
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
 
 class GymViewModel : ViewModel() {
 
@@ -15,6 +20,46 @@ class GymViewModel : ViewModel() {
     )
 
     var timeline = mutableStateListOf<WeekEvent>()
+        private set
+    var currentWorkout: WorkoutData? by mutableStateOf(null)
+        private set
+    var selectedDay: Int by mutableStateOf(0)
+        private set
+
+    var currentExerciseIndex: Int by mutableStateOf(0)
+        private set
+
+    fun getCurrentExercise(): WorkoutData? {
+        return currentWorkout
+    }
+    fun moveToNextSet(): Boolean {
+
+        val workout = currentWorkout ?: return false
+
+        return if (currentSetIndexVM < workout.sets.lastIndex) {
+            currentSetIndexVM++
+            true
+        } else {
+            false
+        }
+    }
+    fun moveToNextExercise(): Boolean {
+        // ⚠️ Por ahora no manejamos múltiples ejercicios
+        return false
+    }
+    fun advanceWorkout(): Boolean {
+
+        // intenta avanzar set
+        if (moveToNextSet()) return true
+
+        // si no puede, intenta cambiar ejercicio
+        if (moveToNextExercise()) return true
+
+        // si no hay más, terminó
+        return false
+    }
+
+    var currentSetIndexVM: Int by mutableStateOf(0)
         private set
 
     fun addOrUpdateEvent(
@@ -85,5 +130,14 @@ class GymViewModel : ViewModel() {
                 timeline.add(newEvent)
             }
         }
+    }
+
+    fun setWorkout(workout: WorkoutData) {
+        currentWorkout = workout
+    }
+
+    fun resetTrainingState() {
+        currentExerciseIndex = 0
+        currentSetIndexVM = 0
     }
 }
