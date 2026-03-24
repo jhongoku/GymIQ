@@ -8,6 +8,11 @@ import com.example.mygymbroapp.model.*
 
 class GymViewModel : ViewModel() {
 
+    val appConfig = AppConfig(
+        appName = "GymBroApp",
+        logoRes = android.R.drawable.sym_def_app_icon
+    )
+
     var timeline = mutableStateListOf<WeekEvent>()
         private set
 
