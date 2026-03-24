@@ -43,7 +43,9 @@ fun FinishScreen(
 
         Button(
             onClick = {
-                navController.popBackStack("setup", false)
+                navController.navigate("home") {
+                    popUpTo("home") { inclusive = true }
+                }
             },
             modifier = Modifier.fillMaxWidth()
         ) {

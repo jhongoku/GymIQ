@@ -5,12 +5,13 @@ import androidx.lifecycle.ViewModel
 import com.example.mygymbroapp.model.DayPlan
 import com.example.mygymbroapp.model.WeekEvent
 import com.example.mygymbroapp.model.*
+import com.example.mygymbroapp.R
 
 class GymViewModel : ViewModel() {
 
     val appConfig = AppConfig(
         appName = "GymBroApp",
-        logoRes = android.R.drawable.sym_def_app_icon
+        logoRes = R.drawable.ic_launcher_foreground
     )
 
     var timeline = mutableStateListOf<WeekEvent>()

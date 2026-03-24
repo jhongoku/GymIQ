@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.Spacer
 import com.example.mygymbroapp.model.SetData
 import com.example.mygymbroapp.model.WorkoutData
 import com.example.mygymbroapp.ui.screens.SetupScreen
+import com.example.mygymbroapp.ui.screens.HomeScreen
 import com.example.mygymbroapp.ui.screens.TrainingScreen
 import com.example.mygymbroapp.ui.screens.RestScreen
 import com.example.mygymbroapp.ui.screens.FinishScreen
@@ -72,8 +73,21 @@ class MainActivity : ComponentActivity() {
 
                 NavHost(
                     navController = navController,
-                    startDestination = "setup"
+                    startDestination = "home"
                 ) {
+                    composable("home") {
+                        HomeScreen(
+                            viewModel = viewModel,
+                            onStartSetup = {
+                                navController.navigate("setup")
+                            },
+                            onStartTraining = {
+                                if (workoutData != null) {
+                                    navController.navigate("training")
+                                }
+                            }
+                        )
+                    }
 
                     composable(route = "setup") {
                         SetupScreen(
