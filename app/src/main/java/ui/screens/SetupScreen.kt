@@ -115,7 +115,10 @@ fun SetupScreen(
             for (i in 0..6) {
 
                 Button(
-                    onClick = { selectedDay = i },
+                    onClick = {
+                        selectedDay = i
+                        viewModel.selectedDay = i
+                    },
                     colors = ButtonDefaults.buttonColors(
                         containerColor =
                             if (selectedDay == i)
@@ -141,6 +144,7 @@ fun SetupScreen(
                     newExercises.removeAt(exerciseIndex)
 
                     viewModel.timeline[eventIndex] = event.copy(exercises = newExercises)
+                    insertIndex = -1
                 }
 
                 deleteRequest = null
@@ -345,27 +349,38 @@ fun SetupScreen(
 
                 val isRest = exerciseName.lowercase() == "descanso"
 
-                val workout = WorkoutData(
-                    exercise = exerciseName,
-                    sets = List(series) { index ->
-                        SetData(
-                            weight = weights[index].toFloatOrNull() ?: 0f,
-                            reps = repetitions[index].toIntOrNull() ?: 0
-                        )
-                    }
-                )
+                // 🔥 SOLO guardar si hay texto
+                if (exerciseName.isNotBlank() || isRest) {
 
-                viewModel.addOrUpdateEvent(
-                    selectedDay = selectedDay,
-                    exerciseName = exerciseName,
-                    workoutSets = workout.sets,
-                    insertIndex = insertIndex,
-                    isRest = isRest
-                )
+                    val workout = WorkoutData(
+                        exercise = exerciseName,
+                        sets = List(series) { index ->
+                            SetData(
+                                weight = weights[index].toFloatOrNull() ?: 0f,
+                                reps = repetitions[index].toIntOrNull() ?: 0
+                            )
+                        }
+                    )
 
-                insertIndex = -1
+                    viewModel.addOrUpdateEvent(
+                        selectedDay = selectedDay,
+                        exerciseName = exerciseName,
+                        workoutSets = workout.sets,
+                        insertIndex = insertIndex,
+                        isRest = isRest
+                    )
 
-                onStartTraining(workout)
+                    insertIndex = -1
+
+                    exerciseName = ""
+                    weights.clear()
+                    repetitions.clear()
+                }
+
+                // 🔥 SIEMPRE iniciar entrenamiento
+                viewModel.startWorkoutFromEvent(selectedDay)
+
+                onStartTraining(WorkoutData("", emptyList()))
             },
             modifier = Modifier.fillMaxWidth()
         ) {

@@ -82,14 +82,11 @@ class MainActivity : ComponentActivity() {
                                 navController.navigate("setup")
                             },
                             onStartTraining = {
-                                viewModel.currentWorkout?.let {
-                                    viewModel.resetTrainingState()
-                                    currentSetIndex = 0
 
-                                    // 🔥 FORZAR reinicio completo del flujo
-                                    navController.navigate("training") {
-                                        popUpTo("home") { inclusive = false }
-                                    }
+                                viewModel.startWorkoutFromEvent(viewModel.selectedDay)
+
+                                navController.navigate("training") {
+                                    popUpTo("home") { inclusive = false }
                                 }
                             }
                         )
@@ -100,8 +97,12 @@ class MainActivity : ComponentActivity() {
                             weeklyPlan = weeklyPlan,
                             viewModel = viewModel,
                             onStartTraining = { workout ->
+
                                 viewModel.setWorkout(workout)
-                                currentSetIndex = 0
+
+                                // 🔥 NUEVO: activar sistema moderno
+                                viewModel.startWorkoutFromEvent(viewModel.selectedDay)
+
                                 navController.navigate("training")
                             }
                         )
@@ -110,10 +111,8 @@ class MainActivity : ComponentActivity() {
                     composable("training") {
                         viewModel.currentWorkout?.let { workout ->
                             TrainingScreen(
-                                workout = workout,
-                                navController = navController,
-                                currentSetIndex = currentSetIndex,
-                                onNextSet = { currentSetIndex++ }
+                                viewModel = viewModel,
+                                navController = navController
                             )
                         }
                     }
@@ -128,15 +127,12 @@ class MainActivity : ComponentActivity() {
                             restSeconds = seconds
                         ) {
 
-                            viewModel.currentWorkout?.let { workout ->
+                            val hasNext = viewModel.moveToNextStep()
 
-                                if (currentSetIndex < workout.sets.lastIndex) {
-                                    currentSetIndex++
-                                    navController.popBackStack()
-                                } else {
-                                    navController.navigate("finish")
-                                }
-
+                            if (hasNext) {
+                                navController.popBackStack()
+                            } else {
+                                navController.navigate("finish")
                             }
 
                         }

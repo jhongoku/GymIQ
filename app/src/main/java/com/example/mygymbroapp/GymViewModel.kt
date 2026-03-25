@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import com.example.mygymbroapp.model.WorkoutData
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.example.mygymbroapp.model.ActiveWorkout
 
 
 class GymViewModel : ViewModel() {
@@ -23,8 +24,10 @@ class GymViewModel : ViewModel() {
         private set
     var currentWorkout: WorkoutData? by mutableStateOf(null)
         private set
-    var selectedDay: Int by mutableStateOf(0)
+    var activeWorkout: ActiveWorkout? by mutableStateOf(null)
         private set
+    var selectedDay: Int by mutableStateOf(0)
+
 
     var currentExerciseIndex: Int by mutableStateOf(0)
         private set
@@ -90,14 +93,26 @@ class GymViewModel : ViewModel() {
                 )
             } else {
 
+                // 🚫 FILTRAR EJERCICIOS VACÍOS
+                if (exerciseName.isBlank() && !isRest) return
+
                 val newExercise = Exercise(
                     name = exerciseName,
-                    sets = workoutSets
+                    sets = workoutSets.filter { it.reps > 0 || it.weight > 0f }
                 )
 
-                if (insertIndex >= 0 && insertIndex < existingEvent.exercises.size) {
-                    existingEvent.exercises[insertIndex] = newExercise
+                if (insertIndex >= 0) {
+
+                    if (insertIndex < existingEvent.exercises.size) {
+                        // ✅ reemplazar correctamente
+                        existingEvent.exercises[insertIndex] = newExercise
+                    } else {
+                        // ⚠️ evitar duplicados forzando último índice válido
+                        existingEvent.exercises.add(newExercise)
+                    }
+
                 } else {
+                    // ✅ nuevo ejercicio real
                     existingEvent.exercises.add(newExercise)
                 }
             }
@@ -139,5 +154,58 @@ class GymViewModel : ViewModel() {
     fun resetTrainingState() {
         currentExerciseIndex = 0
         currentSetIndexVM = 0
+    }
+    fun startWorkoutFromEvent(dayIndex: Int) {
+
+        val event = timeline.find { it.dayIndex == dayIndex }
+
+        if (event == null || event.exercises.isEmpty()) {
+            activeWorkout = null
+            return
+        }
+
+        activeWorkout = ActiveWorkout(
+            exercises = event.exercises,
+            currentExerciseIndex = 0,
+            currentSetIndex = 0
+        )
+
+        if (event.type == EventType.REST) {
+            activeWorkout = null
+            return
+        }
+
+        activeWorkout = ActiveWorkout(
+            exercises = event.exercises,
+            currentExerciseIndex = 0,
+            currentSetIndex = 0
+        )
+    }
+
+    fun moveToNextStep(): Boolean {
+
+        val workout = activeWorkout ?: return false
+
+        val currentExercise = workout.exercises.getOrNull(workout.currentExerciseIndex)
+            ?: return false
+
+        return if (workout.currentSetIndex < currentExercise.sets.lastIndex) {
+
+            activeWorkout = workout.copy(
+                currentSetIndex = workout.currentSetIndex + 1
+            )
+            true
+
+        } else if (workout.currentExerciseIndex < workout.exercises.lastIndex) {
+
+            activeWorkout = workout.copy(
+                currentExerciseIndex = workout.currentExerciseIndex + 1,
+                currentSetIndex = 0
+            )
+            true
+
+        } else {
+            false
+        }
     }
 }
