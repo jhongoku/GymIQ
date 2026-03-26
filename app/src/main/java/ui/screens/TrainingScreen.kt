@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.mygymbroapp.model.WorkoutData
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Spacer
 
 @Composable
 fun TrainingScreen(
@@ -47,40 +48,60 @@ fun TrainingScreen(
         modifier = Modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-
-        // 🔥 LISTA DE EJERCICIOS
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        // 🔥 TABLA DE EJERCICIOS (PRO)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFFEFEFEF))
+                .padding(8.dp)
         ) {
+
+            // HEADER
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Ejercicio", modifier = Modifier.weight(1f))
+                Text("Series", modifier = Modifier.weight(1f))
+                Text("Reps", modifier = Modifier.weight(1f))
+                Text("Peso", modifier = Modifier.weight(1f))
+            }
+
+            Spacer(modifier = Modifier.size(6.dp))
+
+            // FILAS
             activeWorkout.exercises.forEachIndexed { index, exercise ->
 
-                val color =
+                val isCompleted = index < activeWorkout.currentExerciseIndex
+                val isCurrent = index == activeWorkout.currentExerciseIndex
+
+                val rowColor =
                     when {
-                        index < activeWorkout.currentExerciseIndex ->
-                            MaterialTheme.colorScheme.primary
-
-                        index == activeWorkout.currentExerciseIndex ->
-                            Color.Green
-
-                        else -> Color.LightGray
+                        isCompleted -> Color.LightGray
+                        isCurrent -> Color(0xFF4CAF50) // verde
+                        else -> Color.White
                     }
 
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(horizontal = 4.dp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(rowColor)
+                        .padding(6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
 
-                    Box(
-                        modifier = Modifier
-                            .size(20.dp)
-                            .background(color, CircleShape)
-                    )
+                    Text(exercise.name, modifier = Modifier.weight(1f))
 
-                    Text(
-                        text = exercise.name,
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    val setsCount = exercise.sets.size
+                    val reps = exercise.sets.firstOrNull()?.reps ?: 0
+                    val weight = exercise.sets.firstOrNull()?.weight ?: 0f
+
+                    Text("$setsCount", modifier = Modifier.weight(1f))
+                    Text("$reps", modifier = Modifier.weight(1f))
+                    Text("$weight", modifier = Modifier.weight(1f))
                 }
+
+                Spacer(modifier = Modifier.size(4.dp))
             }
         }
 
@@ -96,28 +117,6 @@ fun TrainingScreen(
             Text("Ejercicio: ${currentExercise?.name ?: ""}")
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-
-            currentExercise?.sets?.forEachIndexed { index, _ ->
-
-                val color =
-                    when {
-                        index < activeWorkout.currentSetIndex ->
-                            MaterialTheme.colorScheme.primary
-
-                        index == activeWorkout.currentSetIndex ->
-                            Color.Green
-
-                        else -> Color.LightGray
-                    }
-
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .background(color, CircleShape)
-                )
-            }
-        }
         if (!isRest) {
 
         Text(
