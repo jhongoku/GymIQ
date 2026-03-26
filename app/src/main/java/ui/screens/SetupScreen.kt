@@ -31,6 +31,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import com.example.mygymbroapp.GymViewModel
+import androidx.compose.ui.text.style.TextOverflow
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SetupScreen(
@@ -162,7 +163,7 @@ fun SetupScreen(
 
                     Column(
                         modifier = Modifier
-                            .width(160.dp)
+                            .width(300.dp) // 🔥 CLAVE
                             .border(1.dp, Color.Gray)
                             .padding(6.dp)
                     ) {
@@ -174,13 +175,17 @@ fun SetupScreen(
 
                         if (event.type == EventType.TRAINING) {
 
-                            Row {
-                                Text("Ejercicio", modifier = Modifier.weight(1f))
+
+                            Spacer(modifier = Modifier.height(4.dp))
+                            // 🔥 HEADER GLOBAL (SOLO UNA VEZ)
+                            Row(modifier = Modifier.fillMaxWidth()) {
+                                Text("Ejercicio", modifier = Modifier.weight(2.5f))
                                 Text("Peso", modifier = Modifier.weight(1f))
+                                Text("", modifier = Modifier.weight(0.5f))
                                 Text("Reps", modifier = Modifier.weight(1f))
                             }
 
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(6.dp))
 
                             event.exercises.forEachIndexed { exerciseIndex, exercise ->
 
@@ -200,46 +205,71 @@ fun SetupScreen(
                                     )
                                 } else {
 
-                                    exercise.sets.forEachIndexed { i, set ->
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .combinedClickable(
+                                                onClick = {
 
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .combinedClickable(
-                                                    onClick = {
+                                                    exerciseName = exercise.name
 
-                                                        exerciseName = exercise.name
+                                                    series = exercise.sets.size
 
-                                                        series = exercise.sets.size
+                                                    weights.clear()
+                                                    repetitions.clear()
 
-                                                        weights.clear()
-                                                        repetitions.clear()
-
-                                                        exercise.sets.forEach {
-                                                            weights.add(it.weight.toString())
-                                                            repetitions.add(it.reps.toString())
-                                                        }
-
-                                                        insertIndex = exerciseIndex
-                                                    },
-                                                    onLongClick = {
-                                                        deleteRequest = Pair(index, exerciseIndex)
+                                                    exercise.sets.forEach {
+                                                        weights.add(it.weight.toString())
+                                                        repetitions.add(it.reps.toString())
                                                     }
-                                                )
-                                        ) {
 
-                                            if (i == 0) {
+                                                    insertIndex = exerciseIndex
+                                                },
+                                                onLongClick = {
+                                                    deleteRequest = Pair(index, exerciseIndex)
+                                                }
+                                            )
+                                            .padding(6.dp)
+                                    ) {
+
+
+                                        Spacer(modifier = Modifier.height(4.dp))
+
+                                        exercise.sets.forEachIndexed { i, set ->
+
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+
+                                                if (i == 0) {
+                                                    Text(
+                                                        text = "💪 ${exercise.name}",
+                                                        modifier = Modifier.weight(2f),
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                } else {
+                                                    Spacer(modifier = Modifier.weight(2f))
+                                                }
+
                                                 Text(
-                                                    text = exercise.name,
+                                                    text = "${set.weight}",
                                                     modifier = Modifier.weight(1f)
                                                 )
-                                            } else {
-                                                Text("", Modifier.weight(1f))
-                                            }
 
-                                            Text(set.weight.toString(), Modifier.weight(1f))
-                                            Text(set.reps.toString(), Modifier.weight(1f))
+                                                Text(
+                                                    text = " x ",
+                                                    modifier = Modifier.weight(0.5f)
+                                                )
+
+                                                Text(
+                                                    text = "${set.reps}",
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                            }
                                         }
+
+                                        Spacer(modifier = Modifier.height(6.dp))
                                     }
 
                                     Spacer(modifier = Modifier.height(6.dp))
@@ -344,20 +374,20 @@ fun SetupScreen(
             }
         }
 
+        // 🔥 BOTÓN 1: AGREGAR EJERCICIO
         Button(
             onClick = {
 
                 val isRest = exerciseName.lowercase() == "descanso"
 
-                // 🔥 SOLO guardar si hay texto
                 if (exerciseName.isNotBlank() || isRest) {
 
                     val workout = WorkoutData(
                         exercise = exerciseName,
                         sets = List(series) { index ->
                             SetData(
-                                weight = weights[index].toFloatOrNull() ?: 0f,
-                                reps = repetitions[index].toIntOrNull() ?: 0
+                                weight = weights.getOrNull(index)?.toFloatOrNull() ?: 0f,
+                                reps = repetitions.getOrNull(index)?.toIntOrNull() ?: 0
                             )
                         }
                     )
@@ -370,14 +400,25 @@ fun SetupScreen(
                         isRest = isRest
                     )
 
+                    // 🔥 RESET FORMULARIO
                     insertIndex = -1
-
                     exerciseName = ""
+                    series = 1
                     weights.clear()
                     repetitions.clear()
                 }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Agregar ejercicio")
+        }
 
-                // 🔥 SIEMPRE iniciar entrenamiento
+        Spacer(modifier = Modifier.height(8.dp))
+
+// 🔥 BOTÓN 2: COMENZAR ENTRENAMIENTO
+        Button(
+            onClick = {
+
                 viewModel.startWorkoutFromEvent(selectedDay)
 
                 onStartTraining(WorkoutData("", emptyList()))

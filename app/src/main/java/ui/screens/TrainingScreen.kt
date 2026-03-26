@@ -21,6 +21,8 @@ import androidx.navigation.NavController
 import com.example.mygymbroapp.model.WorkoutData
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
 
 @Composable
 fun TrainingScreen(
@@ -48,6 +50,46 @@ fun TrainingScreen(
         modifier = Modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
+
+        // 🔥 SELECTOR DE DÍAS (PRO)
+        Text(
+            text = "¿Qué día entrenas hoy?",
+            style = MaterialTheme.typography.titleMedium
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+
+            for (day in 0..6) {
+
+                val isSelected = viewModel.selectedDay == day
+
+                val isCompleted = viewModel.timeline.any {
+                    it.dayIndex == day && it.exercises.isNotEmpty()
+                }
+
+                val color = when {
+                    isSelected -> Color(0xFF4CAF50)
+                    isCompleted -> Color.LightGray
+                    else -> Color.White
+                }
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(30.dp)
+                        .background(color)
+                        .clickable {
+                            viewModel.selectedDay = day
+                            viewModel.startWorkoutFromEvent(day)
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("${day + 1}")
+                }
+            }
+        }
         // 🔥 TABLA DE EJERCICIOS (PRO)
         Column(
             modifier = Modifier
@@ -90,7 +132,22 @@ fun TrainingScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
 
-                    Text(exercise.name, modifier = Modifier.weight(1f))
+                    val progressText =
+                        when {
+                            index < activeWorkout.currentExerciseIndex ->
+                                "${exercise.sets.size}/${exercise.sets.size}"
+
+                            index == activeWorkout.currentExerciseIndex ->
+                                "${activeWorkout.currentSetIndex}/${exercise.sets.size}"
+
+                            else ->
+                                "0/${exercise.sets.size}"
+                        }
+
+                    Text(
+                        text = "${exercise.name} ($progressText)",
+                        modifier = Modifier.weight(1f)
+                    )
 
                     val setsCount = exercise.sets.size
                     val reps = exercise.sets.firstOrNull()?.reps ?: 0
