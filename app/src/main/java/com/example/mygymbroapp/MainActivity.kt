@@ -51,6 +51,7 @@ import com.example.mygymbroapp.model.WeeklyPlan
 import com.example.mygymbroapp.model.WeekEvent
 import com.example.mygymbroapp.model.EventType
 import androidx.compose.runtime.mutableStateListOf
+import com.example.mygymbroapp.ui.screens.ComparisonScreen
 
 
 
@@ -140,6 +141,9 @@ class MainActivity : ComponentActivity() {
 
                     composable("finish") {
                         FinishScreen(navController)
+                    }
+                    composable("comparison") {
+                        ComparisonScreen(viewModel)
                     }
                 }
 

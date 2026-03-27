@@ -60,5 +60,15 @@ fun HomeScreen(
         ) {
             Text("Entrenar hoy")
         }
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = {
+                onStartSetup() // temporal (luego lo cambiamos)
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Ver progreso")
+        }
     }
 }

@@ -22,6 +22,8 @@ class GymViewModel : ViewModel() {
 
     var timeline = mutableStateListOf<WeekEvent>()
         private set
+    var workoutHistory = mutableStateListOf<CompletedWorkout>()
+        private set
     var currentWorkout: WorkoutData? by mutableStateOf(null)
         private set
     var activeWorkout: ActiveWorkout? by mutableStateOf(null)
@@ -205,7 +207,58 @@ class GymViewModel : ViewModel() {
             true
 
         } else {
+
+            // 🔥 GUARDAR ENTRENAMIENTO COMPLETADO
+            val workout = activeWorkout
+
+            if (workout != null) {
+                workoutHistory.add(
+                    CompletedWorkout(
+                        dayIndex = selectedDay,
+                        exercises = workout.exercises
+                    )
+                )
+                println("HISTORIAL SIZE: ${workoutHistory.size}")
+                println(getComparisonData(selectedDay))
+            }
+
             false
         }
     }
+    fun getComparisonData(day: Int): List<ComparisonPoint> {
+
+        return workoutHistory
+            .filter { it.dayIndex == day }
+            .sortedBy { it.timestamp }
+            .takeLast(4)
+            .map { workout ->
+
+                var maxWeight = 0f
+                var maxReps = 0
+
+                workout.exercises.forEach { exercise ->
+
+                    val isRest = exercise.name.lowercase() == "descanso"
+                    if (isRest) return@forEach
+
+                    exercise.sets.forEach { set ->
+
+                        if (set.weight > maxWeight) {
+                            maxWeight = set.weight
+                        }
+
+                        if (set.reps > maxReps) {
+                            maxReps = set.reps
+                        }
+                    }
+                }
+
+                ComparisonPoint(
+                    date = workout.timestamp,
+                    maxWeight = maxWeight,
+                    maxReps = maxReps
+                )
+            }
+    }
+
 }
