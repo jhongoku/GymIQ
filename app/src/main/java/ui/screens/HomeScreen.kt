@@ -16,7 +16,8 @@ import com.example.mygymbroapp.GymViewModel
 fun HomeScreen(
     viewModel: GymViewModel = viewModel(),
     onStartSetup: () -> Unit,
-    onStartTraining: () -> Unit
+    onStartTraining: () -> Unit,
+    onViewProgress: () -> Unit // 🔥 NUEVO
 ) {
 
     val config = viewModel.appConfig
@@ -64,7 +65,7 @@ fun HomeScreen(
 
         Button(
             onClick = {
-                onStartSetup() // temporal (luego lo cambiamos)
+                onViewProgress()
             },
             modifier = Modifier.fillMaxWidth()
         ) {

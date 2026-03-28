@@ -80,15 +80,17 @@ class MainActivity : ComponentActivity() {
                         HomeScreen(
                             viewModel = viewModel,
                             onStartSetup = {
-                                navController.navigate("setup")
+                                navController.navigate("setup") // ✅ CORRECTO
                             },
                             onStartTraining = {
-
                                 viewModel.startWorkoutFromEvent(viewModel.selectedDay)
 
                                 navController.navigate("training") {
                                     popUpTo("home") { inclusive = false }
                                 }
+                            },
+                            onViewProgress = {
+                                navController.navigate("comparison")
                             }
                         )
                     }

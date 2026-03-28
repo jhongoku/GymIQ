@@ -215,7 +215,13 @@ class GymViewModel : ViewModel() {
                 workoutHistory.add(
                     CompletedWorkout(
                         dayIndex = selectedDay,
-                        exercises = workout.exercises
+                        exercises = workout.exercises.map { exercise ->
+                            exercise.copy(
+                                sets = exercise.sets.map { set ->
+                                    set.copy()
+                                }
+                            )
+                        }
                     )
                 )
                 println("HISTORIAL SIZE: ${workoutHistory.size}")
