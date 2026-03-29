@@ -275,125 +275,181 @@ fun ComparisonScreen(
                 Text("Selecciona ejercicios para ver la gráfica")
             }
 
-            Canvas(
+            Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(260.dp)
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .horizontalScroll(rememberScrollState())
             ) {
 
-                val maxWeight = selectedData.maxOfOrNull { it.second } ?: 0f
-                // 🔥 AJUSTAR ESCALA BONITA (redondear)
-                val displayMax = ((maxWeight / 10).toInt() + 1) * 10
+                // 🔥 GRÁFICA PESO
+                Canvas(
+                    modifier = Modifier
+                        .width(300.dp)
+                        .height(260.dp)
+                ) {
 
-                val stepSize = 10f // 🔥 escala de 10 en 10
+                    val maxWeight = selectedData.maxOfOrNull { it.second } ?: 0f
+                    val stepSize = 10f
+                    val displayMaxRounded = ((maxWeight / stepSize).toInt() + 1) * stepSize
+                    val steps = (displayMaxRounded / stepSize).toInt()
 
-                val displayMaxRounded = ((maxWeight / stepSize).toInt() + 1) * stepSize
+                    val spacing = size.width / (selectedData.size.coerceAtLeast(2))
+                    val leftPadding = 80f
+                    val topPadding = 40f
+                    val bottomPadding = 100f
 
-                val steps = (displayMaxRounded / stepSize).toInt()
-                val spacing = size.width / (selectedData.size.coerceAtLeast(2))
-                val leftPadding = 80f
-                val topPadding = 40f
-                val bottomPadding = 100f
+                    val chartHeight = size.height - topPadding - bottomPadding
 
-// 🔥 NUEVO BLOQUE (PEGAR AQUÍ EXACTO)
-                val chartHeight = size.height - topPadding - bottomPadding
+                    fun getY(value: Float): Float {
+                        return topPadding + chartHeight - (value / displayMaxRounded) * chartHeight
+                    }
 
-                fun getY(value: Float): Float {
-                    return topPadding + chartHeight - (value / displayMaxRounded) * chartHeight
-                }
-
-                // 🔥 DIBUJAR EJE Y
-                // 🟢 EJE Y (línea vertical)
-                drawLine(
-                    color = Color.Gray,
-                    start = Offset(leftPadding, topPadding),
-                    end = Offset(leftPadding, size.height - bottomPadding),
-                    strokeWidth = 3f
-                )
-                for (i in 0..steps) {
-
-                    val value = i * stepSize
-                    val y = size.height * 0.8f - (value / displayMax) * (size.height * 0.8f) + 40f
-
-                    // línea horizontal suave
+                    // eje Y
                     drawLine(
-                        color = Color.LightGray,
-                        start = Offset(leftPadding, y),
-                        end = Offset(size.width, y),
-                        strokeWidth = 2f
+                        color = Color.Gray,
+                        start = Offset(leftPadding, topPadding),
+                        end = Offset(leftPadding, size.height - bottomPadding),
+                        strokeWidth = 3f
                     )
 
-                    // texto (peso)
-                    drawIntoCanvas {
-
-                        val paint = Paint().apply {
-                            textAlign = Paint.Align.LEFT
-                            textSize = 30f
-                            color = android.graphics.Color.BLACK
-                        }
-
-                        it.nativeCanvas.drawText(
-                            "$value",
-                            20f,
-                            y - 12f,
-                            paint   // 🔥 ESTE ES EL QUE FALTABA
-                        )
-                    }
-                }
-
-                selectedData.forEachIndexed { index, point ->
-
-                    val x = leftPadding + spacing * index + spacing / 2
-                    val y = getY(point.second)
-
-                    // 🔵 punto
-                    drawCircle(
-                        color = Color(0xFF4CAF50),
-                        radius = 12f,
-                        center = Offset(x, y)
-                    )
-
-                    // 🔤 texto encima del punto
-                    drawIntoCanvas {
-
-                        val paint = Paint().apply {
-                            textAlign = Paint.Align.CENTER
-                            textSize = 36f
-                        }
-
-                        // 🔹 Texto superior (D1, D2, D3)
-                        it.nativeCanvas.drawText(
-                            "D${index + 1}",
-                            x,
-                            size.height - 35,
-                            paint
-                        )
-
-                        // 🔹 Texto inferior (fecha)
-                        it.nativeCanvas.drawText(
-                            formatDate(point.first),
-                            x,
-                            size.height - 10,
-                            paint
-                        )
-                    }
-
-                    // 📈 línea
-                    if (index > 0) {
-
-                        val prev = selectedData[index - 1]
-
-                        val prevX = leftPadding + spacing * (index - 1) + spacing / 2
-                        val prevY = getY(prev.second)
+                    for (i in 0..steps) {
+                        val value = i * stepSize
+                        val y = getY(value)
 
                         drawLine(
-                            color = Color(0xFF4CAF50),
-                            start = Offset(prevX, prevY),
-                            end = Offset(x, y),
-                            strokeWidth = 8f
+                            color = Color.LightGray,
+                            start = Offset(leftPadding, y),
+                            end = Offset(size.width, y),
+                            strokeWidth = 2f
                         )
+
+                        drawIntoCanvas {
+                            val paint = Paint().apply {
+                                textAlign = Paint.Align.LEFT
+                                textSize = 30f
+                            }
+
+                            it.nativeCanvas.drawText("$value", 20f, y - 12f, paint)
+                        }
                     }
+
+                    selectedData.forEachIndexed { index, point ->
+
+                        val x = leftPadding + spacing * index + spacing / 2
+                        val y = getY(point.second)
+
+                        drawCircle(Color(0xFF4CAF50), 12f, Offset(x, y))
+
+                        if (index > 0) {
+
+                            val prev = selectedData[index - 1]
+                            val prevX = leftPadding + spacing * (index - 1) + spacing / 2
+                            val prevY = getY(prev.second)
+
+                            drawLine(Color(0xFF4CAF50), Offset(prevX, prevY), Offset(x, y), 8f)
+                        }
+                        drawIntoCanvas {
+                            val paint = Paint().apply {
+                                textAlign = Paint.Align.CENTER
+                                textSize = 28f
+                            }
+
+                            val label = "D${selectedDay + 1} ${formatDate(point.first)}"
+
+                            it.nativeCanvas.drawText(
+                                label,
+                                x,
+                                size.height - bottomPadding + 40f,
+                                paint
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(16.dp))
+
+                // 🔥 GRÁFICA REPS
+                Canvas(
+                    modifier = Modifier
+                        .width(300.dp)
+                        .height(260.dp)
+                ) {
+
+                    val maxReps = selectedData.maxOfOrNull { it.third } ?: 0
+                    val stepSize = 2f
+                    val displayMaxRounded = ((maxReps / stepSize).toInt() + 1) * stepSize
+                    val steps = (displayMaxRounded / stepSize).toInt()
+
+                    val spacing = size.width / (selectedData.size.coerceAtLeast(2))
+                    val leftPadding = 80f
+                    val topPadding = 40f
+                    val bottomPadding = 100f
+
+                    val chartHeight = size.height - topPadding - bottomPadding
+
+                    fun getY(value: Float): Float {
+                        return topPadding + chartHeight - (value / displayMaxRounded) * chartHeight
+                    }
+
+                    drawLine(
+                        color = Color.Gray,
+                        start = Offset(leftPadding, topPadding),
+                        end = Offset(leftPadding, size.height - bottomPadding),
+                        strokeWidth = 3f
+                    )
+
+                    for (i in 0..steps) {
+                        val value = i * stepSize
+                        val y = getY(value)
+
+                        drawLine(
+                            color = Color.LightGray,
+                            start = Offset(leftPadding, y),
+                            end = Offset(size.width, y),
+                            strokeWidth = 2f
+                        )
+
+                        drawIntoCanvas {
+                            val paint = Paint().apply {
+                                textAlign = Paint.Align.LEFT
+                                textSize = 30f
+                            }
+
+                            it.nativeCanvas.drawText("$value", 20f, y - 12f, paint)
+                        }
+                    }
+
+                    selectedData.forEachIndexed { index, point ->
+
+                        val x = leftPadding + spacing * index + spacing / 2
+                        val y = getY(point.third.toFloat())
+
+                        drawCircle(Color.Blue, 12f, Offset(x, y))
+
+                        if (index > 0) {
+                            val prev = selectedData[index - 1]
+                            val prevX = leftPadding + spacing * (index - 1) + spacing / 2
+                            val prevY = getY(prev.third.toFloat())
+
+                            drawLine(Color.Blue, Offset(prevX, prevY), Offset(x, y), 8f)
+                        }
+                        // 🔥 EJE X (FECHAS)
+                        drawIntoCanvas {
+                            val paint = Paint().apply {
+                                textAlign = Paint.Align.CENTER
+                                textSize = 28f
+                            }
+
+                            val label = "D${selectedDay + 1} ${formatDate(point.first)}"
+
+                            it.nativeCanvas.drawText(
+                                label,
+                                x,
+                                size.height - bottomPadding + 40f,
+                                paint
+                            )
+                        }
+                    }
+
                 }
             }
 
