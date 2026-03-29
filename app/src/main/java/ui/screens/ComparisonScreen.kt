@@ -18,6 +18,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 fun formatDate(timestamp: Long): String {
     val sdf = java.text.SimpleDateFormat("dd/MM", java.util.Locale.getDefault())
     return sdf.format(java.util.Date(timestamp))
@@ -39,6 +42,7 @@ fun ComparisonScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
 
@@ -138,7 +142,7 @@ fun ComparisonScreen(
 
                     Column(
                         modifier = Modifier
-                            .width(180.dp)
+                            .width(270.dp)
                             .padding(8.dp)
                     ) {
 
@@ -150,10 +154,37 @@ fun ComparisonScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
 
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            Text("Ejercicio", modifier = Modifier.weight(2f))
-                            Text("Peso", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                            Text("Reps", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 4.dp)
+                        ) {
+
+                            // espacio del radio button
+                            Spacer(modifier = Modifier.width(60.dp))
+
+                            Text(
+                                text = "Ejercicio",
+                                modifier = Modifier.weight(3f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Clip
+                            )
+
+                            Text(
+                                text = "Peso",
+                                modifier = Modifier.weight(1.2f),
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Clip
+                            )
+
+                            Text(
+                                text = "Reps",
+                                modifier = Modifier.weight(1.2f),
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Clip
+                            )
                         }
 
                         Spacer(modifier = Modifier.height(6.dp))
@@ -189,21 +220,27 @@ fun ComparisonScreen(
                                     .background(
                                         if (isSelected) Color(0xFFE3F2FD) else Color.Transparent
                                     )
-                                    .padding(6.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                    .padding(6.dp)
                             ) {
 
-                                RadioButton(
-                                    selected = selectedExercises[colIndex] == exercise.name,
-                                    onClick = {
-                                        val current = selectedExercises[colIndex]
+                                // 🔘 Selector (columna fija)
+                                Box(
+                                    modifier = Modifier.width(40.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    RadioButton(
+                                        selected = selectedExercises[colIndex] == exercise.name,
+                                        onClick = {
+                                            val current = selectedExercises[colIndex]
 
-                                        selectedExercises[colIndex] =
-                                            if (current == exercise.name) null
-                                            else exercise.name
-                                    }
-                                )
+                                            selectedExercises[colIndex] =
+                                                if (current == exercise.name) null
+                                                else exercise.name
+                                        }
+                                    )
+                                }
 
+                                // 🏋️ Ejercicio
                                 Text(
                                     text = exercise.name,
                                     modifier = Modifier.weight(3f),
@@ -211,16 +248,17 @@ fun ComparisonScreen(
                                     overflow = TextOverflow.Ellipsis
                                 )
 
+                                // ⚖️ Peso
                                 Text(
                                     text = "${maxWeight.toInt()}",
-                                    modifier = Modifier.weight(1f),
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 1
+                                    modifier = Modifier.weight(1.2f),
+                                    textAlign = TextAlign.Center
                                 )
 
+                                // 🔢 Reps
                                 Text(
                                     text = "${maxReps}",
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1.2f),
                                     textAlign = TextAlign.Center
                                 )
                             }
@@ -248,20 +286,40 @@ fun ComparisonScreen(
                 // 🔥 AJUSTAR ESCALA BONITA (redondear)
                 val displayMax = ((maxWeight / 10).toInt() + 1) * 10
 
-                val steps = 5
-                val stepValue = displayMax / steps
+                val stepSize = 10f // 🔥 escala de 10 en 10
+
+                val displayMaxRounded = ((maxWeight / stepSize).toInt() + 1) * stepSize
+
+                val steps = (displayMaxRounded / stepSize).toInt()
                 val spacing = size.width / (selectedData.size.coerceAtLeast(2))
+                val leftPadding = 80f
+                val topPadding = 40f
+                val bottomPadding = 100f
+
+// 🔥 NUEVO BLOQUE (PEGAR AQUÍ EXACTO)
+                val chartHeight = size.height - topPadding - bottomPadding
+
+                fun getY(value: Float): Float {
+                    return topPadding + chartHeight - (value / displayMaxRounded) * chartHeight
+                }
 
                 // 🔥 DIBUJAR EJE Y
+                // 🟢 EJE Y (línea vertical)
+                drawLine(
+                    color = Color.Gray,
+                    start = Offset(leftPadding, topPadding),
+                    end = Offset(leftPadding, size.height - bottomPadding),
+                    strokeWidth = 3f
+                )
                 for (i in 0..steps) {
 
-                    val value = i * stepValue
+                    val value = i * stepSize
                     val y = size.height * 0.8f - (value / displayMax) * (size.height * 0.8f) + 40f
 
                     // línea horizontal suave
                     drawLine(
                         color = Color.LightGray,
-                        start = Offset(0f, y),
+                        start = Offset(leftPadding, y),
                         end = Offset(size.width, y),
                         strokeWidth = 2f
                     )
@@ -277,8 +335,8 @@ fun ComparisonScreen(
 
                         it.nativeCanvas.drawText(
                             "$value",
-                            10f,
-                            y - 5f,
+                            20f,
+                            y - 12f,
                             paint   // 🔥 ESTE ES EL QUE FALTABA
                         )
                     }
@@ -286,9 +344,8 @@ fun ComparisonScreen(
 
                 selectedData.forEachIndexed { index, point ->
 
-                    val x = spacing * index + spacing / 2
-                    val chartHeight = size.height * 0.8f
-                    val y = chartHeight - (point.second / maxWeight) * chartHeight + 40f
+                    val x = leftPadding + spacing * index + spacing / 2
+                    val y = getY(point.second)
 
                     // 🔵 punto
                     drawCircle(
@@ -327,8 +384,8 @@ fun ComparisonScreen(
 
                         val prev = selectedData[index - 1]
 
-                        val prevX = spacing * (index - 1) + spacing / 2
-                        val prevY = chartHeight - (prev.second / maxWeight) * chartHeight + 40f
+                        val prevX = leftPadding + spacing * (index - 1) + spacing / 2
+                        val prevY = getY(prev.second)
 
                         drawLine(
                             color = Color(0xFF4CAF50),
@@ -352,3 +409,4 @@ fun ComparisonScreen(
         }
 
     }
+
