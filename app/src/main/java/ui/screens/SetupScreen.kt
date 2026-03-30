@@ -367,7 +367,7 @@ fun SetupScreen(
                                 repetitions[index] = it
                             }
                         },
-                        label = { Text("Repeticiones") },
+                        label = { Text("Reps") },
                         modifier = Modifier.weight(1f)
                     )
                 }

@@ -231,6 +231,16 @@ class GymViewModel : ViewModel() {
             false
         }
     }
+    // 🔥 INICIAR DESDE EJERCICIO SELECCIONADO (FASE 3)
+    fun startFromExercise(index: Int) {
+
+        val workout = activeWorkout ?: return
+
+        activeWorkout = workout.copy(
+            currentExerciseIndex = index,
+            currentSetIndex = 0
+        )
+    }
     fun getComparisonData(day: Int): List<ComparisonPoint> {
 
         return workoutHistory

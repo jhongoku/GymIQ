@@ -23,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 
 @Composable
 fun TrainingScreen(
@@ -46,10 +48,34 @@ fun TrainingScreen(
 
     var restMinutes by remember { mutableStateOf(3) }
 
+// 🔥 NUEVO ESTADO (FASE 1)
+    var isEditMode by remember { mutableStateOf(false) }
+    // 🔥 SELECCIÓN DE INICIO (FASE 2)
+    var selectedStartIndex by remember { mutableStateOf<Int?>(null) }
+    // 🔥 LISTA TEMPORAL PARA REORDENAR
+    var tempExercises by remember {
+        mutableStateOf(activeWorkout.exercises.toMutableList())
+    }
+    var showStartConfirmDialog by remember { mutableStateOf(false) }
+
+
     Column(
-        modifier = Modifier.padding(16.dp),
+        modifier = Modifier
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(20.dp)
+
     ) {
+        // 🔥 BOTÓN AJUSTAR ENTRENAMIENTO (FASE 1)
+        Button(
+            onClick = { isEditMode = !isEditMode },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                if (isEditMode) "Salir de ajuste"
+                else "Ajustar entrenamiento"
+            )
+        }
 
         // 🔥 SELECTOR DE DÍAS (PRO)
         Text(
@@ -127,7 +153,15 @@ fun TrainingScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(rowColor)
+                        .background(
+                            when {
+                                selectedStartIndex == index -> Color(0xFFFFF59D) // amarillo selección
+                                else -> rowColor
+                            }
+                        )
+                        .clickable(enabled = isEditMode) {
+                            selectedStartIndex = index
+                        }
                         .padding(6.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -156,9 +190,56 @@ fun TrainingScreen(
                     Text("$setsCount", modifier = Modifier.weight(1f))
                     Text("$reps", modifier = Modifier.weight(1f))
                     Text("$weight", modifier = Modifier.weight(1f))
+                    if (isEditMode) {
+
+                        Column {
+
+                            Button(
+                                onClick = {
+                                    if (index > 0) {
+                                        val newList = tempExercises.toMutableList()
+                                        val temp = newList[index]
+                                        newList[index] = newList[index - 1]
+                                        newList[index - 1] = temp
+                                        tempExercises = newList
+                                    }
+                                }
+                            ) {
+                                Text("⬆️")
+                            }
+
+                            Button(
+                                onClick = {
+                                    if (index < tempExercises.lastIndex) {
+                                        val newList = tempExercises.toMutableList()
+                                        val temp = newList[index]
+                                        newList[index] = newList[index + 1]
+                                        newList[index + 1] = temp
+                                        tempExercises = newList
+                                    }
+                                }
+                            ) {
+                                Text("⬇️")
+                            }
+                        }
+                    }
                 }
 
                 Spacer(modifier = Modifier.size(4.dp))
+            }
+            // 🔥 BOTÓN INICIAR DESDE AQUÍ (FASE 2)
+            if (isEditMode && selectedStartIndex != null) {
+
+                Button(
+                    onClick = {
+                        showStartConfirmDialog = true
+
+                        // ⚠️ FASE 3: aquí irá la lógica real
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Iniciar desde aquí")
+                }
             }
         }
 
@@ -220,4 +301,45 @@ fun TrainingScreen(
             ) {
                 Text("Iniciar descanso (${restMinutes}m)")
             }
-        }        }    }
+        }
+
+        // 🔥 DIÁLOGO DE CONFIRMACIÓN (FASE 3)
+        if (showStartConfirmDialog && selectedStartIndex != null) {
+
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = {
+                    showStartConfirmDialog = false
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            viewModel.startFromExercise(selectedStartIndex!!)
+
+                            isEditMode = false
+                            selectedStartIndex = null
+                            showStartConfirmDialog = false
+                        }
+                    ) {
+                        Text("Confirmar")
+                    }
+                },
+                dismissButton = {
+                    Button(
+                        onClick = {
+                            showStartConfirmDialog = false
+                        }
+                    ) {
+                        Text("Cancelar")
+                    }
+                },
+                title = {
+                    Text("Iniciar desde este ejercicio")
+                },
+                text = {
+                    Text("Vas a cambiar el punto de inicio del entrenamiento. ¿Deseas continuar?")
+                }
+            )
+        }
+
+    }
+}
