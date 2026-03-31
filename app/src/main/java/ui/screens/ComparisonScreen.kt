@@ -32,86 +32,174 @@ enum class Trend {
 data class AnalysisResult(
     val weightTrend: Trend,
     val repsTrend: Trend,
-    val message: String
+    val message: String,
+    val score: Int,
+    val level: String,
+    val insight: String
 )
 
 fun analyzeProgress(data: List<Triple<Long, Float, Int>>): AnalysisResult {
 
     if (data.size < 2) {
-        return AnalysisResult(Trend.SAME, Trend.SAME, "No hay suficientes datos")
+        return AnalysisResult(
+            Trend.SAME,
+            Trend.SAME,
+            "No hay suficientes datos",
+            0,
+            "Sin datos",
+            "Entrena al menos dos veces para obtener análisis inteligente."
+        )
     }
 
-    val first = data.first()
-    val last = data.last()
+    // 🔥 ANÁLISIS MULTI-SESIÓN
 
+    val weights = data.map { it.second }
+    val reps = data.map { it.third }
+
+// 📊 PROMEDIOS
+    val avgWeight = weights.average()
+    val avgReps = reps.average()
+
+// 📈 DIFERENCIA TOTAL
+    val weightDiff = weights.last() - weights.first()
+    val repsDiff = reps.last() - reps.first()
+
+// 📉 DETECCIÓN DE TENDENCIA REAL
     val weightTrend = when {
-        last.second > first.second -> Trend.UP
-        last.second < first.second -> Trend.DOWN
+        weightDiff > 0 -> Trend.UP
+        weightDiff < 0 -> Trend.DOWN
         else -> Trend.SAME
     }
 
     val repsTrend = when {
-        last.third > first.third -> Trend.UP
-        last.third < first.third -> Trend.DOWN
+        repsDiff > 0 -> Trend.UP
+        repsDiff < 0 -> Trend.DOWN
         else -> Trend.SAME
     }
 
+// 🔁 CONSISTENCIA (si sube o baja constantemente)
+    // 🔁 CONSISTENCIA REAL (peso + reps)
+    val isWeightIncreasing = weights.zipWithNext().all { it.second >= it.first }
+    val isWeightDecreasing = weights.zipWithNext().all { it.second <= it.first }
+
+    val isRepsIncreasing = reps.zipWithNext().all { it.second >= it.first }
+    val isRepsDecreasing = reps.zipWithNext().all { it.second <= it.first }
+
+// 💀 DETECCIÓN CLAVE
+    val isRealProgress = isWeightIncreasing && (isRepsIncreasing || reps.last() >= reps.first())
+    val isFatigue = isWeightDecreasing && isRepsDecreasing
+    val isOverload = isWeightIncreasing && isRepsDecreasing
+
+// 🧠 MENSAJES INTELIGENTES
     val message = when {
 
-        // 🔥 PROGRESO PERFECTO
-        weightTrend == Trend.UP && repsTrend == Trend.UP ->
-            "Estás progresando de forma excelente, aumentaste peso y repeticiones.\n" +
-                    "Esto indica una mejora real en fuerza y capacidad muscular.\n" +
-                    "Mantén este ritmo, pero controla la técnica en cada serie."
+        // ⚠️ PRIORIDAD 1 — SOBRECARGA (CRÍTICO)
+        isOverload ->
+            "Estás aumentando peso pero perdiendo repeticiones.\n" +
+                    "Esto indica una sobrecarga progresiva.\n" +
+                    "Reduce ligeramente el peso y estabiliza antes de seguir subiendo."
 
-        // 💪 FUERZA
-        weightTrend == Trend.UP && repsTrend == Trend.SAME ->
-            "Estás aumentando el peso correctamente, lo cual es una buena señal de fuerza.\n" +
-                    "Mantener las repeticiones con más carga ya es progreso.\n" +
-                    "Intenta subir reps progresivamente sin sacrificar ejecución."
+        // 🚨 PRIORIDAD 2 — FATIGA
+        isFatigue ->
+            "Tu rendimiento está disminuyendo de forma progresiva.\n" +
+                    "Esto indica fatiga acumulada.\n" +
+                    "Considera descansar o reducir la intensidad temporalmente."
 
-        // 📈 RESISTENCIA
-        weightTrend == Trend.SAME && repsTrend == Trend.UP ->
-            "Estás mejorando tus repeticiones, lo que indica mayor resistencia muscular.\n" +
-                    "Tu cuerpo se está adaptando bien al ejercicio actual.\n" +
-                    "Es un buen momento para comenzar a subir ligeramente el peso."
+        // 💀 PRIORIDAD 3 — PROGRESO REAL
+        isRealProgress ->
+            "Estás progresando de forma consistente en las últimas sesiones.\n" +
+                    "Tu fuerza está aumentando de manera sólida.\n" +
+                    "Sigue así, este es el mejor tipo de progreso."
 
-        // ⚠️ SOBRECARGA
-        weightTrend == Trend.UP && repsTrend == Trend.DOWN ->
-            "Subiste el peso, pero perdiste repeticiones en el proceso.\n" +
-                    "Esto puede indicar que estás cargando más de lo que puedes controlar.\n" +
-                    "Reduce ligeramente el peso y busca estabilidad antes de seguir subiendo."
+        // 🚨 ESTANCAMIENTO
+        weightTrend == Trend.SAME && repsTrend == Trend.SAME && data.size >= 3 ->
+            "No hay cambios en múltiples sesiones.\n" +
+                    "Esto indica estancamiento.\n" +
+                    "Es momento de variar carga o repeticiones."
 
-        // 🔄 AJUSTE
-        weightTrend == Trend.DOWN && repsTrend == Trend.UP ->
-            "Bajaste el peso y lograste aumentar las repeticiones.\n" +
-                    "Esto suele indicar un ajuste positivo en técnica o control.\n" +
-                    "Aprovecha esta base para volver a subir peso progresivamente."
+        // 💪 PROGRESO GENERAL
+        weightTrend == Trend.UP || repsTrend == Trend.UP ->
+            "Hay señales de mejora en tu rendimiento.\n" +
+                    "Sigue progresando de forma controlada."
 
-        // 🚨 FATIGA
-        weightTrend == Trend.DOWN && repsTrend == Trend.DOWN ->
-            "Disminuyeron tanto el peso como las repeticiones.\n" +
-                    "Esto puede ser señal de fatiga o falta de recuperación.\n" +
-                    "Considera descansar mejor o reducir intensidad temporalmente."
-
-        // ⚖️ SIN CAMBIOS
-        weightTrend == Trend.SAME && repsTrend == Trend.SAME -> {
-            if (data.size >= 3) {
-                "Llevas varios entrenamientos sin cambios en peso ni repeticiones.\n" +
-                        "Esto indica estancamiento en el progreso.\n" +
-                        "Es momento de aumentar carga o repeticiones de forma controlada."
-            } else {
-                "No hay cambios significativos entre entrenamientos recientes.\n" +
-                        "Esto puede ser normal en fases de adaptación.\n" +
-                        "En el siguiente entrenamiento intenta exigir un poco más."
-            }
-        }
-
-        else -> "Análisis no disponible"
+        else ->
+            "Tu rendimiento se mantiene estable.\n" +
+                    "Intenta aumentar ligeramente la intensidad en tu próxima sesión."
     }
 
-    return AnalysisResult(weightTrend, repsTrend, message)
+    // 🧠 SCORE DE RENDIMIENTO
+    var score = 70
+
+    if (isRealProgress) score += 20
+    if (isFatigue) score -= 25
+    if (isOverload) score -= 15
+
+    if (weightTrend == Trend.UP) score += 5
+    if (repsTrend == Trend.UP) score += 5
+
+// límites
+    if (score > 100) score = 100
+    if (score < 0) score = 0
+
+// 🏷️ NIVEL
+    val level = when {
+        score >= 85 -> "Excelente"
+        score >= 70 -> "Bueno"
+        score >= 55 -> "Regular"
+        else -> "Bajo"
+    }
+    // 🧠 INSIGHTS INTELIGENTES
+    val insight = when {
+
+        isOverload ->
+            "Estás intentando aumentar peso demasiado rápido.\n" +
+                    "Primero consolida repeticiones antes de seguir progresando."
+
+        isFatigue ->
+            "Tu rendimiento indica fatiga acumulada.\n" +
+                    "Podrías beneficiarte de más descanso o una semana ligera."
+
+        isRealProgress ->
+            "Tu progreso es sólido y sostenible.\n" +
+                    "Este es el enfoque correcto para ganar fuerza a largo plazo."
+
+        weightTrend == Trend.SAME && repsTrend == Trend.SAME ->
+            "Tu cuerpo ya se adaptó a este estímulo.\n" +
+                    "Necesitas un nuevo desafío para seguir mejorando."
+
+        else ->
+            "Tu rendimiento es estable.\n" +
+                    "Puedes ajustar ligeramente la intensidad para mejorar."
+    }
+
+    return AnalysisResult(weightTrend, repsTrend, message, score, level, insight)
 }
+
+// 🔥 NUEVA FUNCIÓN (NO TOCAR LO DEMÁS)
+fun calculateWeeklyScore(data: List<Triple<Long, Float, Int>>): Int {
+
+    if (data.isEmpty()) return 0
+
+    val weights = data.map { it.second }
+    val reps = data.map { it.third }
+
+    var score = 70
+
+    val weightDiff = weights.last() - weights.first()
+    val repsDiff = reps.last() - reps.first()
+
+    if (weightDiff > 0) score += 10
+    if (repsDiff > 0) score += 10
+
+    if (weightDiff < 0) score -= 10
+    if (repsDiff < 0) score -= 10
+
+    if (score > 100) score = 100
+    if (score < 0) score = 0
+
+    return score
+}
+
 @Composable
 fun ComparisonScreen(
     viewModel: GymViewModel
@@ -541,18 +629,36 @@ fun ComparisonScreen(
             if (selectedData.size >= 2) {
 
                 val analysis = analyzeProgress(selectedData)
+                val weeklyScore = calculateWeeklyScore(selectedData)
 
                 Spacer(modifier = Modifier.height(24.dp))
 
                 Text(
-                    text = "🧠 Análisis del entrenamiento",
-                    style = MaterialTheme.typography.titleMedium
+                    text = "Rendimiento: ${analysis.score}/100 (${analysis.level})",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+
+                Text(
+                    text = "Evolución semanal: $weeklyScore/100",
+                    style = MaterialTheme.typography.bodyMedium
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = analysis.message
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = "🧠 Insight:",
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = analysis.insight
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
