@@ -728,6 +728,7 @@ fun ComparisonScreen(
 
                 val analysis = analyzeProgress(selectedData)
                 val weeklyScore = calculateWeeklyScore(selectedData)
+                val weeklySummary = viewModel.getWeeklySummary(selectedDay)
 
                 Spacer(modifier = Modifier.height(24.dp))
 
@@ -757,6 +758,18 @@ fun ComparisonScreen(
 
                 Text(
                     text = analysis.insight
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = "📊 Resumen semanal",
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = weeklySummary
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
