@@ -32,6 +32,92 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import com.example.mygymbroapp.GymViewModel
 import androidx.compose.ui.text.style.TextOverflow
+import com.example.mygymbroapp.model.CompletedWorkout
+data class Recommendation(
+    val lastWeight: Float,
+    val lastReps: Int,
+    val suggestedWeight: Float,
+    val suggestedReps: Int
+)
+
+fun getExerciseRecommendation(
+    history: List<CompletedWorkout>,
+    exerciseName: String
+): Recommendation? {
+
+
+
+    if (exerciseName.isBlank()) return null
+
+    val normalizedInput = exerciseName.trim().lowercase()
+
+    val exerciseHistory = history
+        .sortedBy { it.timestamp }
+        .mapNotNull { workout ->
+
+            val exercise = workout.exercises.find {
+                it.name.trim().lowercase().contains(normalizedInput)
+            }
+
+            if (exercise != null) {
+                Pair(workout.timestamp, exercise)
+            } else null
+        }
+
+    if (exerciseHistory.isEmpty()) return null
+
+    val lastExercise = exerciseHistory.last().second
+
+    val maxWeight = lastExercise.sets.maxOfOrNull { it.weight } ?: return null
+    val maxReps = lastExercise.sets.maxOfOrNull { it.reps } ?: return null
+
+    val suggestedWeight = when {
+        maxReps >= 10 -> maxWeight + 2.5f
+        maxReps >= 8 -> maxWeight + 2.5f
+        else -> maxWeight
+    }
+
+    val suggestedReps = when {
+        maxReps < 8 -> maxReps + 2
+        else -> maxReps + 1
+    }
+
+    return Recommendation(
+        lastWeight = maxWeight,
+        lastReps = maxReps,
+        suggestedWeight = suggestedWeight,
+        suggestedReps = suggestedReps
+    )
+}
+fun getAutoRecommendationForDay(
+    history: List<CompletedWorkout>,
+    exercises: List<Exercise>
+): List<Pair<String, Recommendation>> {
+
+    val result = mutableListOf<Pair<String, Recommendation>>()
+
+    exercises.forEach { exercise ->
+
+        val recommendation = getExerciseRecommendation(
+            history,
+            exercise.name
+        )
+
+        // 🔥 SOLO DESDE EL TERCER ENTRENAMIENTO
+        val count = history.count { workout ->
+            workout.exercises.any {
+                it.name.trim().lowercase()
+                    .contains(exercise.name.trim().lowercase())
+            }
+        }
+
+        if (recommendation != null && count >= 3) {
+            result.add(Pair(exercise.name, recommendation))
+        }
+    }
+
+    return result
+}
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SetupScreen(
@@ -211,6 +297,11 @@ fun SetupScreen(
                                             .combinedClickable(
                                                 onClick = {
 
+                                                    // 🔥 CAMBIO DE DÍA AUTOMÁTICO
+                                                    selectedDay = event.dayIndex
+                                                    viewModel.selectedDay = event.dayIndex
+
+                                                    // 🔥 CARGAR DATOS DEL EJERCICIO
                                                     exerciseName = exercise.name
 
                                                     series = exercise.sets.size
@@ -284,6 +375,11 @@ fun SetupScreen(
             weeklyPlan.days[selectedDay]
         } else null
 
+        val autoRecommendations = getAutoRecommendationForDay(
+            viewModel.workoutHistory,
+            currentDayPlan?.exercises ?: emptyList()
+        )
+
         if (currentDayPlan != null && currentDayPlan.exercises.isNotEmpty()) {
 
             Text("Ejercicios del día:")
@@ -292,8 +388,117 @@ fun SetupScreen(
                 Text("- ${it.name}")
             }
         }
+        if (autoRecommendations.isNotEmpty()) {
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = "🧠 Recomendaciones del día",
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            autoRecommendations.forEach { (name, rec) ->
+
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.titleSmall
+                )
+
+                Text(
+                    text = "Último registro: ${rec.lastWeight.toInt()}kg x ${rec.lastReps}"
+                )
+
+                Text(
+                    text = "Sugerido:"
+                )
+
+                Text(
+                    text = "→ ${rec.suggestedWeight.toInt()}kg x ${rec.lastReps}-${rec.suggestedReps}"
+                )
+
+                Text(
+                    text = "→ o ${rec.lastWeight.toInt()}kg x ${rec.suggestedReps}"
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
+
+        // 🔥 RECOMENDACIONES AUTOMÁTICAS DEL DÍA
+        if (autoRecommendations.isNotEmpty()) {
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = "🧠 Recomendaciones del día",
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            autoRecommendations.forEach { (name, rec) ->
+
+                Text(
+                    text = "💪 $name",
+                    style = MaterialTheme.typography.titleSmall
+                )
+
+                Text(
+                    text = "Último registro: ${rec.lastWeight.toInt()}kg x ${rec.lastReps}"
+                )
+
+                Text("Sugerido:")
+
+                Text(
+                    text = "→ ${rec.suggestedWeight.toInt()}kg x ${rec.lastReps}-${rec.suggestedReps}"
+                )
+
+                Text(
+                    text = "→ o ${rec.lastWeight.toInt()}kg x ${rec.suggestedReps}"
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
 
         Text("¿Qué ejercicio estás haciendo?")
+
+        val recommendation = getExerciseRecommendation(
+            viewModel.workoutHistory,
+            exerciseName
+        )
+
+        if (recommendation != null && exerciseName.isNotBlank()) {
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "🧠 Recomendación",
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = "Último registro: ${recommendation.lastWeight.toInt()}kg x ${recommendation.lastReps}"
+            )
+
+            Text(
+                text = "Sugerido:"
+            )
+
+            Text(
+                text = "→ ${recommendation.suggestedWeight.toInt()}kg x ${recommendation.lastReps}-${recommendation.suggestedReps}"
+            )
+
+            Text(
+                text = "→ o ${recommendation.lastWeight.toInt()}kg x ${recommendation.suggestedReps}"
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+        }
 
         TextField(
             value = if (selectedDay == 7) "Descanso" else exerciseName,

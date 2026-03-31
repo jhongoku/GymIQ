@@ -138,7 +138,7 @@ fun TrainingScreen(
             Spacer(modifier = Modifier.size(6.dp))
 
             // FILAS
-            activeWorkout.exercises.forEachIndexed { index, exercise ->
+            tempExercises.forEachIndexed { index, exercise ->
 
                 val isCompleted = index < activeWorkout.currentExerciseIndex
                 val isCurrent = index == activeWorkout.currentExerciseIndex
@@ -313,7 +313,10 @@ fun TrainingScreen(
                 confirmButton = {
                     Button(
                         onClick = {
-                            viewModel.startFromExercise(selectedStartIndex!!)
+                            viewModel.startFromExercise(
+                                selectedStartIndex!!,
+                                tempExercises
+                            )
 
                             isEditMode = false
                             selectedStartIndex = null

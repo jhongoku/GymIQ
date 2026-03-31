@@ -25,7 +25,93 @@ fun formatDate(timestamp: Long): String {
     val sdf = java.text.SimpleDateFormat("dd/MM", java.util.Locale.getDefault())
     return sdf.format(java.util.Date(timestamp))
 }
+enum class Trend {
+    UP, DOWN, SAME
+}
 
+data class AnalysisResult(
+    val weightTrend: Trend,
+    val repsTrend: Trend,
+    val message: String
+)
+
+fun analyzeProgress(data: List<Triple<Long, Float, Int>>): AnalysisResult {
+
+    if (data.size < 2) {
+        return AnalysisResult(Trend.SAME, Trend.SAME, "No hay suficientes datos")
+    }
+
+    val first = data.first()
+    val last = data.last()
+
+    val weightTrend = when {
+        last.second > first.second -> Trend.UP
+        last.second < first.second -> Trend.DOWN
+        else -> Trend.SAME
+    }
+
+    val repsTrend = when {
+        last.third > first.third -> Trend.UP
+        last.third < first.third -> Trend.DOWN
+        else -> Trend.SAME
+    }
+
+    val message = when {
+
+        // 🔥 PROGRESO PERFECTO
+        weightTrend == Trend.UP && repsTrend == Trend.UP ->
+            "Estás progresando de forma excelente, aumentaste peso y repeticiones.\n" +
+                    "Esto indica una mejora real en fuerza y capacidad muscular.\n" +
+                    "Mantén este ritmo, pero controla la técnica en cada serie."
+
+        // 💪 FUERZA
+        weightTrend == Trend.UP && repsTrend == Trend.SAME ->
+            "Estás aumentando el peso correctamente, lo cual es una buena señal de fuerza.\n" +
+                    "Mantener las repeticiones con más carga ya es progreso.\n" +
+                    "Intenta subir reps progresivamente sin sacrificar ejecución."
+
+        // 📈 RESISTENCIA
+        weightTrend == Trend.SAME && repsTrend == Trend.UP ->
+            "Estás mejorando tus repeticiones, lo que indica mayor resistencia muscular.\n" +
+                    "Tu cuerpo se está adaptando bien al ejercicio actual.\n" +
+                    "Es un buen momento para comenzar a subir ligeramente el peso."
+
+        // ⚠️ SOBRECARGA
+        weightTrend == Trend.UP && repsTrend == Trend.DOWN ->
+            "Subiste el peso, pero perdiste repeticiones en el proceso.\n" +
+                    "Esto puede indicar que estás cargando más de lo que puedes controlar.\n" +
+                    "Reduce ligeramente el peso y busca estabilidad antes de seguir subiendo."
+
+        // 🔄 AJUSTE
+        weightTrend == Trend.DOWN && repsTrend == Trend.UP ->
+            "Bajaste el peso y lograste aumentar las repeticiones.\n" +
+                    "Esto suele indicar un ajuste positivo en técnica o control.\n" +
+                    "Aprovecha esta base para volver a subir peso progresivamente."
+
+        // 🚨 FATIGA
+        weightTrend == Trend.DOWN && repsTrend == Trend.DOWN ->
+            "Disminuyeron tanto el peso como las repeticiones.\n" +
+                    "Esto puede ser señal de fatiga o falta de recuperación.\n" +
+                    "Considera descansar mejor o reducir intensidad temporalmente."
+
+        // ⚖️ SIN CAMBIOS
+        weightTrend == Trend.SAME && repsTrend == Trend.SAME -> {
+            if (data.size >= 3) {
+                "Llevas varios entrenamientos sin cambios en peso ni repeticiones.\n" +
+                        "Esto indica estancamiento en el progreso.\n" +
+                        "Es momento de aumentar carga o repeticiones de forma controlada."
+            } else {
+                "No hay cambios significativos entre entrenamientos recientes.\n" +
+                        "Esto puede ser normal en fases de adaptación.\n" +
+                        "En el siguiente entrenamiento intenta exigir un poco más."
+            }
+        }
+
+        else -> "Análisis no disponible"
+    }
+
+    return AnalysisResult(weightTrend, repsTrend, message)
+}
 @Composable
 fun ComparisonScreen(
     viewModel: GymViewModel
@@ -451,6 +537,25 @@ fun ComparisonScreen(
                     }
 
                 }
+            }
+            if (selectedData.size >= 2) {
+
+                val analysis = analyzeProgress(selectedData)
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Text(
+                    text = "🧠 Análisis del entrenamiento",
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = analysis.message
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
             selectedData.forEach {
