@@ -694,6 +694,20 @@ fun ComparisonScreen(
 
                         drawCircle(Color(0xFFFF9800), 10f, Offset(x, y))
 
+                        drawIntoCanvas {
+                            val paint = Paint().apply {
+                                textAlign = Paint.Align.CENTER
+                                textSize = 28f
+                            }
+
+                            it.nativeCanvas.drawText(
+                                "${point.second}",
+                                x,
+                                y - 15f,
+                                paint
+                            )
+                        }
+
                         if (index > 0) {
                             val prev = scoreData[index - 1]
 

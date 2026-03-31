@@ -216,9 +216,38 @@ class GymViewModel : ViewModel() {
                 // 🔥 CALCULAR SCORE DEL ENTRENAMIENTO
                 val comparisonData = getComparisonData(selectedDay)
 
-                val dataForAnalysis = comparisonData.map {
+                val previousData = comparisonData.map {
                     Triple(it.date, it.maxWeight, it.maxReps)
                 }
+
+// 🔥 AGREGAR ENTRENAMIENTO ACTUAL
+                var currentMaxWeight = 0f
+                var currentMaxReps = 0
+
+                workout.exercises.forEach { exercise ->
+
+                    val isRest = exercise.name.lowercase() == "descanso"
+                    if (isRest) return@forEach
+
+                    exercise.sets.forEach { set ->
+
+                        if (set.weight > currentMaxWeight) {
+                            currentMaxWeight = set.weight
+                        }
+
+                        if (set.reps > currentMaxReps) {
+                            currentMaxReps = set.reps
+                        }
+                    }
+                }
+
+                val currentData = Triple(
+                    System.currentTimeMillis(),
+                    currentMaxWeight,
+                    currentMaxReps
+                )
+
+                val dataForAnalysis = previousData + currentData
 
                 val analysisResult = analyzeProgress(dataForAnalysis)
 
