@@ -12,7 +12,8 @@ data class WorkoutData(
 data class CompletedWorkout(
     val dayIndex: Int,
     val exercises: List<Exercise>,
-    val timestamp: Long = System.currentTimeMillis()
+    val timestamp: Long = System.currentTimeMillis(),
+    val score: Int = 0
 )
 data class ComparisonPoint(
     val date: Long,

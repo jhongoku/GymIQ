@@ -207,6 +207,7 @@ fun ComparisonScreen(
 
     val selectedDay = viewModel.selectedDay
     val data = viewModel.getComparisonData(selectedDay)
+    val scoreData = viewModel.getScoreHistory(selectedDay)
 
     // 🔥 ESTADO DE SELECCIÓN POR COLUMNA
     val selectedExercises = remember {
@@ -624,6 +625,89 @@ fun ComparisonScreen(
                         }
                     }
 
+                }
+            }
+            // 🔥 GRÁFICA DE SCORE
+            if (scoreData.size >= 2) {
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Text(
+                    text = "Evolución de rendimiento",
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(250.dp)
+                ) {
+
+                    val maxScore = 100f
+                    val spacing = size.width / (scoreData.size.coerceAtLeast(2))
+
+                    val topPadding = 40f
+                    val bottomPadding = 80f
+                    val chartHeight = size.height - topPadding - bottomPadding
+
+                    fun getY(value: Float): Float {
+                        return topPadding + chartHeight - (value / maxScore) * chartHeight
+                    }
+
+                    // eje Y
+                    drawLine(
+                        color = Color.Gray,
+                        start = Offset(60f, topPadding),
+                        end = Offset(60f, size.height - bottomPadding),
+                        strokeWidth = 3f
+                    )
+
+                    // líneas horizontales (0, 50, 100)
+                    val steps = listOf(0f, 50f, 100f)
+
+                    steps.forEach { value ->
+
+                        val y = getY(value)
+
+                        drawLine(
+                            color = Color.LightGray,
+                            start = Offset(60f, y),
+                            end = Offset(size.width, y),
+                            strokeWidth = 2f
+                        )
+
+                        drawIntoCanvas {
+                            val paint = Paint().apply {
+                                textSize = 30f
+                            }
+                            it.nativeCanvas.drawText("$value", 10f, y - 10f, paint)
+                        }
+                    }
+
+                    // puntos y líneas
+                    scoreData.forEachIndexed { index, point ->
+
+                        val x = 60f + spacing * index + spacing / 2
+                        val y = getY(point.second.toFloat())
+
+                        drawCircle(Color(0xFFFF9800), 10f, Offset(x, y))
+
+                        if (index > 0) {
+                            val prev = scoreData[index - 1]
+
+                            val prevX = 60f + spacing * (index - 1) + spacing / 2
+                            val prevY = getY(prev.second.toFloat())
+
+                            drawLine(
+                                Color(0xFFFF9800),
+                                Offset(prevX, prevY),
+                                Offset(x, y),
+                                6f
+                            )
+                        }
+                    }
                 }
             }
             if (selectedData.size >= 2) {

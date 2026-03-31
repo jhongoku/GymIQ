@@ -11,6 +11,7 @@ import com.example.mygymbroapp.model.WorkoutData
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.example.mygymbroapp.model.ActiveWorkout
+import com.example.mygymbroapp.ui.screens.analyzeProgress
 
 
 class GymViewModel : ViewModel() {
@@ -212,6 +213,16 @@ class GymViewModel : ViewModel() {
             val workout = activeWorkout
 
             if (workout != null) {
+                // 🔥 CALCULAR SCORE DEL ENTRENAMIENTO
+                val comparisonData = getComparisonData(selectedDay)
+
+                val dataForAnalysis = comparisonData.map {
+                    Triple(it.date, it.maxWeight, it.maxReps)
+                }
+
+                val analysisResult = analyzeProgress(dataForAnalysis)
+
+// 🔥 GUARDAR CON SCORE
                 workoutHistory.add(
                     CompletedWorkout(
                         dayIndex = selectedDay,
@@ -221,11 +232,16 @@ class GymViewModel : ViewModel() {
                                     set.copy()
                                 }
                             )
-                        }
+                        },
+                        score = analysisResult.score
                     )
                 )
+
                 println("HISTORIAL SIZE: ${workoutHistory.size}")
                 println(getComparisonData(selectedDay))
+
+// 🔥 NUEVO (AQUÍ EXACTO)
+                println("SCORE HISTORY: ${getScoreHistory(selectedDay)}")
             }
 
             false
@@ -244,6 +260,8 @@ class GymViewModel : ViewModel() {
     }
 
     fun getComparisonData(day: Int): List<ComparisonPoint> {
+
+
 
         return workoutHistory
             .filter { it.dayIndex == day }
@@ -276,6 +294,15 @@ class GymViewModel : ViewModel() {
                     maxWeight = maxWeight,
                     maxReps = maxReps
                 )
+            }
+    }
+    fun getScoreHistory(day: Int): List<Pair<Long, Int>> {
+
+        return workoutHistory
+            .filter { it.dayIndex == day }
+            .sortedBy { it.timestamp }
+            .map { workout ->
+                Pair(workout.timestamp, workout.score)
             }
     }
 
