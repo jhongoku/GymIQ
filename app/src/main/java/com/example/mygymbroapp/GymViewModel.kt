@@ -290,8 +290,6 @@ class GymViewModel : ViewModel() {
 
     fun getComparisonData(day: Int): List<ComparisonPoint> {
 
-
-
         return workoutHistory
             .filter { it.dayIndex == day }
             .sortedBy { it.timestamp }
@@ -325,65 +323,9 @@ class GymViewModel : ViewModel() {
                 )
             }
     }
+
+    // 🔥 HISTORIAL DE SCORE (LIMPIO)
     fun getScoreHistory(day: Int): List<Pair<Long, Int>> {
-        fun getWeeklySummary(day: Int): String {
-            fun getWeeklySummary(day: Int): String {
-
-                val scores = workoutHistory
-                    .filter { it.dayIndex == day }
-                    .sortedBy { it.timestamp }
-                    .map { it.score }
-
-                if (scores.size < 2) {
-                    return "Aún no hay suficientes datos para un resumen semanal."
-                }
-
-                val first = scores.first()
-                val last = scores.last()
-                val diff = last - first
-
-                return when {
-                    diff > 15 ->
-                        "Tu rendimiento ha mejorado significativamente esta semana. Sigue así."
-
-                    diff > 5 ->
-                        "Hay una mejora progresiva en tu rendimiento. Buen trabajo."
-
-                    diff < -10 ->
-                        "Tu rendimiento ha disminuido esta semana. Considera descansar o ajustar carga."
-
-                    else ->
-                        "Tu rendimiento se mantiene estable. Puedes aumentar ligeramente la intensidad."
-                }
-            }
-
-            val scores = workoutHistory
-                .filter { it.dayIndex == day }
-                .sortedBy { it.timestamp }
-                .map { it.score }
-
-            if (scores.size < 2) {
-                return "Aún no hay suficientes datos para un resumen semanal."
-            }
-
-            val first = scores.first()
-            val last = scores.last()
-            val diff = last - first
-
-            return when {
-                diff > 15 ->
-                    "Tu rendimiento ha mejorado significativamente esta semana. Sigue así."
-
-                diff > 5 ->
-                    "Hay una mejora progresiva en tu rendimiento. Buen trabajo."
-
-                diff < -10 ->
-                    "Tu rendimiento ha disminuido esta semana. Considera descansar o ajustar carga."
-
-                else ->
-                    "Tu rendimiento se mantiene estable. Puedes aumentar ligeramente la intensidad."
-            }
-        }
 
         return workoutHistory
             .filter { it.dayIndex == day }
@@ -391,6 +333,37 @@ class GymViewModel : ViewModel() {
             .map { workout ->
                 Pair(workout.timestamp, workout.score)
             }
+    }
+
+    // 🔥 RESUMEN SEMANAL (FUERA, NO ANIDADO)
+    fun getWeeklySummary(day: Int): String {
+
+        val scores = workoutHistory
+            .filter { it.dayIndex == day }
+            .sortedBy { it.timestamp }
+            .map { it.score }
+
+        if (scores.size < 2) {
+            return "Aún no hay suficientes datos para un resumen semanal."
+        }
+
+        val first = scores.first()
+        val last = scores.last()
+        val diff = last - first
+
+        return when {
+            diff > 15 ->
+                "Tu rendimiento ha mejorado significativamente esta semana. Sigue así."
+
+            diff > 5 ->
+                "Hay una mejora progresiva en tu rendimiento. Buen trabajo."
+
+            diff < -10 ->
+                "Tu rendimiento ha disminuido esta semana. Considera descansar o ajustar carga."
+
+            else ->
+                "Tu rendimiento se mantiene estable. Puedes aumentar ligeramente la intensidad."
+        }
     }
 
 }
