@@ -20,162 +20,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
+
 
 fun formatDate(timestamp: Long): String {
     val sdf = java.text.SimpleDateFormat("dd/MM", java.util.Locale.getDefault())
     return sdf.format(java.util.Date(timestamp))
 }
-enum class Trend {
-    UP, DOWN, SAME
-}
-
-data class AnalysisResult(
-    val weightTrend: Trend,
-    val repsTrend: Trend,
-    val message: String,
-    val score: Int,
-    val level: String,
-    val insight: String
-)
-
-fun analyzeProgress(data: List<Triple<Long, Float, Int>>): AnalysisResult {
-
-    if (data.size < 2) {
-        return AnalysisResult(
-            Trend.SAME,
-            Trend.SAME,
-            "No hay suficientes datos",
-            0,
-            "Sin datos",
-            "Entrena al menos dos veces para obtener análisis inteligente."
-        )
-    }
-
-    // 🔥 ANÁLISIS MULTI-SESIÓN
-
-    val weights = data.map { it.second }
-    val reps = data.map { it.third }
-
-// 📊 PROMEDIOS
-    val avgWeight = weights.average()
-    val avgReps = reps.average()
-
-// 📈 DIFERENCIA TOTAL
-    val weightDiff = weights.last() - weights.first()
-    val repsDiff = reps.last() - reps.first()
-
-// 📉 DETECCIÓN DE TENDENCIA REAL
-    val weightTrend = when {
-        weightDiff > 0 -> Trend.UP
-        weightDiff < 0 -> Trend.DOWN
-        else -> Trend.SAME
-    }
-
-    val repsTrend = when {
-        repsDiff > 0 -> Trend.UP
-        repsDiff < 0 -> Trend.DOWN
-        else -> Trend.SAME
-    }
-
-// 🔁 CONSISTENCIA (si sube o baja constantemente)
-    // 🔁 CONSISTENCIA REAL (peso + reps)
-    val isWeightIncreasing = weights.zipWithNext().all { it.second >= it.first }
-    val isWeightDecreasing = weights.zipWithNext().all { it.second <= it.first }
-
-    val isRepsIncreasing = reps.zipWithNext().all { it.second >= it.first }
-    val isRepsDecreasing = reps.zipWithNext().all { it.second <= it.first }
-
-// 💀 DETECCIÓN CLAVE
-    val isRealProgress = isWeightIncreasing && (isRepsIncreasing || reps.last() >= reps.first())
-    val isFatigue = isWeightDecreasing && isRepsDecreasing
-    val isOverload = isWeightIncreasing && isRepsDecreasing
-
-// 🧠 MENSAJES INTELIGENTES
-    val message = when {
-
-        // ⚠️ PRIORIDAD 1 — SOBRECARGA (CRÍTICO)
-        isOverload ->
-            "Estás aumentando peso pero perdiendo repeticiones.\n" +
-                    "Esto indica una sobrecarga progresiva.\n" +
-                    "Reduce ligeramente el peso y estabiliza antes de seguir subiendo."
-
-        // 🚨 PRIORIDAD 2 — FATIGA
-        isFatigue ->
-            "Tu rendimiento está disminuyendo de forma progresiva.\n" +
-                    "Esto indica fatiga acumulada.\n" +
-                    "Considera descansar o reducir la intensidad temporalmente."
-
-        // 💀 PRIORIDAD 3 — PROGRESO REAL
-        isRealProgress ->
-            "Estás progresando de forma consistente en las últimas sesiones.\n" +
-                    "Tu fuerza está aumentando de manera sólida.\n" +
-                    "Sigue así, este es el mejor tipo de progreso."
-
-        // 🚨 ESTANCAMIENTO
-        weightTrend == Trend.SAME && repsTrend == Trend.SAME && data.size >= 3 ->
-            "No hay cambios en múltiples sesiones.\n" +
-                    "Esto indica estancamiento.\n" +
-                    "Es momento de variar carga o repeticiones."
-
-        // 💪 PROGRESO GENERAL
-        weightTrend == Trend.UP || repsTrend == Trend.UP ->
-            "Hay señales de mejora en tu rendimiento.\n" +
-                    "Sigue progresando de forma controlada."
-
-        else ->
-            "Tu rendimiento se mantiene estable.\n" +
-                    "Intenta aumentar ligeramente la intensidad en tu próxima sesión."
-    }
-
-    // 🧠 SCORE DE RENDIMIENTO
-    var score = 70
-
-    if (isRealProgress) score += 20
-    if (isFatigue) score -= 25
-    if (isOverload) score -= 15
-
-    if (weightTrend == Trend.UP) score += 5
-    if (repsTrend == Trend.UP) score += 5
-
-// límites
-    if (score > 100) score = 100
-    if (score < 0) score = 0
-
-// 🏷️ NIVEL
-    val level = when {
-        score >= 85 -> "Excelente"
-        score >= 70 -> "Bueno"
-        score >= 55 -> "Regular"
-        else -> "Bajo"
-    }
-    // 🧠 INSIGHTS INTELIGENTES
-    val insight = when {
-
-        isOverload ->
-            "Estás intentando aumentar peso demasiado rápido.\n" +
-                    "Primero consolida repeticiones antes de seguir progresando."
-
-        isFatigue ->
-            "Tu rendimiento indica fatiga acumulada.\n" +
-                    "Podrías beneficiarte de más descanso o una semana ligera."
-
-        isRealProgress ->
-            "Tu progreso es sólido y sostenible.\n" +
-                    "Este es el enfoque correcto para ganar fuerza a largo plazo."
-
-        weightTrend == Trend.SAME && repsTrend == Trend.SAME ->
-            "Tu cuerpo ya se adaptó a este estímulo.\n" +
-                    "Necesitas un nuevo desafío para seguir mejorando."
-
-        else ->
-            "Tu rendimiento es estable.\n" +
-                    "Puedes ajustar ligeramente la intensidad para mejorar."
-    }
-
-    return AnalysisResult(weightTrend, repsTrend, message, score, level, insight)
-}
-
 // 🔥 NUEVA FUNCIÓN (NO TOCAR LO DEMÁS)
 fun calculateWeeklyScore(data: List<Triple<Long, Float, Int>>): Int {
 
@@ -486,7 +336,7 @@ fun ComparisonScreen(
             if (viewMode == "SESION") {
 
                 if (selectedData.isEmpty()) {
-                    Text("Selecciona ejercicios para ver la gráfica")
+                    Text("Selecciona al menos un ejercicio para visualizar tu progreso 💪")
                 }
 
                 if (selectedData.isNotEmpty()) {
@@ -693,7 +543,10 @@ fun ComparisonScreen(
             if (viewMode == "SEMANA") {
 
                 if (weeklyPoints.isEmpty()) {
-                    Text("No hay suficientes datos para mostrar semanas")
+                    Text("Entrena al menos 3 veces para desbloquear el análisis semanal 💪")
+                }
+                if (weeklyPoints.size == 1) {
+                    Text("Necesitas más semanas para ver evolución 📈")
                 }
 
                 if (weeklyPoints.isNotEmpty()) {
@@ -712,8 +565,85 @@ fun ComparisonScreen(
                             .fillMaxWidth()
                             .height(250.dp)
                     ) {
+                        val maxValue = weeklyPoints.maxOfOrNull { it.second } ?: 0f
+                        val spacing = size.width / (weeklyPoints.size.coerceAtLeast(2))
 
-                        // 🔴 AQUÍ VA TU CÓDIGO ACTUAL DE LA GRÁFICA SEMANAL
+                        val leftPadding = 80f
+                        val topPadding = 40f
+                        val bottomPadding = 80f
+
+                        val chartHeight = size.height - topPadding - bottomPadding
+
+                        fun getY(value: Float): Float {
+                            return topPadding + chartHeight - (value / maxValue.coerceAtLeast(1f)) * chartHeight
+                        }
+
+// 🔥 EJE Y
+                        val steps = 4
+                        val stepValue = maxValue / steps
+
+                        for (i in 0..steps) {
+
+                            val value = stepValue * i
+                            val y = getY(value)
+
+                            drawLine(
+                                color = Color.LightGray,
+                                start = Offset(leftPadding, y),
+                                end = Offset(size.width, y),
+                                strokeWidth = 2f
+                            )
+
+                            drawIntoCanvas {
+                                val paint = Paint().apply {
+                                    textSize = 26f
+                                }
+
+                                it.nativeCanvas.drawText(
+                                    value.toInt().toString(),
+                                    10f,
+                                    y,
+                                    paint
+                                )
+                            }
+                        }
+
+// 🔥 LÍNEA Y PUNTOS
+                        weeklyPoints.forEachIndexed { index, point ->
+
+                            val x = leftPadding + spacing * index + spacing / 2
+                            val y = getY(point.second)
+
+                            drawCircle(Color(0xFF9C27B0), 10f, Offset(x, y))
+
+                            if (index > 0) {
+                                val prev = weeklyPoints[index - 1]
+                                val prevX = leftPadding + spacing * (index - 1) + spacing / 2
+                                val prevY = getY(prev.second)
+
+                                drawLine(
+                                    Color(0xFF9C27B0),
+                                    Offset(prevX, prevY),
+                                    Offset(x, y),
+                                    6f
+                                )
+                            }
+
+                            // etiqueta X
+                            drawIntoCanvas {
+                                val paint = Paint().apply {
+                                    textAlign = Paint.Align.CENTER
+                                    textSize = 28f
+                                }
+
+                                it.nativeCanvas.drawText(
+                                    "Sem${index + 1}",
+                                    x,
+                                    size.height - 20f,
+                                    paint
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -830,9 +760,12 @@ fun ComparisonScreen(
                     }
                 }
             }
+            if (selectedData.size < 2) {
+                Text("Entrena al menos 2 veces este ejercicio para ver análisis inteligente 🧠")
+            }
             if (selectedData.size >= 2) {
 
-                val analysis = analyzeProgress(selectedData)
+                val analysis = viewModel.analyzeProgress(selectedData)
                 val weeklyScore = calculateWeeklyScore(selectedData)
                 val weeklySummary = viewModel.getWeeklySummary(selectedDay)
 
