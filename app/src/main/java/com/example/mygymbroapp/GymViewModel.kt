@@ -338,6 +338,36 @@ class GymViewModel : ViewModel() {
     // 🔥 RESUMEN SEMANAL (FUERA, NO ANIDADO)
     fun getWeeklySummary(day: Int): String {
 
+        fun getWeeklyAverages(day: Int): List<Pair<Int, Int>> {
+
+            val scores = workoutHistory
+                .filter { it.dayIndex == day }
+                .sortedBy { it.timestamp }
+                .map { it.score }
+
+            // 🔥 Ignorar el primer entrenamiento
+            if (scores.size < 4) return emptyList()
+
+            val validScores = scores.drop(1) // elimina el primero
+
+            val weeklyAverages = mutableListOf<Pair<Int, Int>>()
+
+            var weekIndex = 1
+
+            for (i in validScores.indices step 3) {
+
+                val chunk = validScores.drop(i).take(3)
+
+                if (chunk.size == 3) {
+                    val avg = chunk.sum() / chunk.size
+                    weeklyAverages.add(Pair(weekIndex, avg))
+                    weekIndex++
+                }
+            }
+
+            return weeklyAverages
+        }
+
         val scores = workoutHistory
             .filter { it.dayIndex == day }
             .sortedBy { it.timestamp }

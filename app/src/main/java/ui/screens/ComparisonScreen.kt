@@ -528,7 +528,7 @@ fun ComparisonScreen(
                                 textSize = 28f
                             }
 
-                            val label = "D${selectedDay + 1} ${formatDate(point.first)}"
+                            val label = "Sem${index + 1}"
 
                             it.nativeCanvas.drawText(
                                 label,
@@ -614,7 +614,7 @@ fun ComparisonScreen(
                                 textSize = 28f
                             }
 
-                            val label = "D${selectedDay + 1} ${formatDate(point.first)}"
+                            val label = "Sem${index + 1}"
 
                             it.nativeCanvas.drawText(
                                 label,
@@ -693,6 +693,22 @@ fun ComparisonScreen(
                         val y = getY(point.second.toFloat())
 
                         drawCircle(Color(0xFFFF9800), 10f, Offset(x, y))
+
+                        drawIntoCanvas {
+                            val paint = Paint().apply {
+                                textAlign = Paint.Align.CENTER
+                                textSize = 28f
+                            }
+
+                            val label = "Sem${index + 1}"
+
+                            it.nativeCanvas.drawText(
+                                label,
+                                x,
+                                size.height - bottomPadding + 30f,
+                                paint
+                            )
+                        }
 
                         drawIntoCanvas {
                             val paint = Paint().apply {
