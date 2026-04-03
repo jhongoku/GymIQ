@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable("training") {
-                        viewModel.currentWorkout?.let {
+                        viewModel.activeWorkout?.let {
                             TrainingScreen(
                                 viewModel = viewModel,
                                 navController = navController
