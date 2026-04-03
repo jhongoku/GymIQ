@@ -1,16 +1,12 @@
 package com.example.mygymbroapp
 
-import androidx.compose.runtime.mutableStateListOf
-import androidx.lifecycle.ViewModel
-import com.example.mygymbroapp.model.DayPlan
-import com.example.mygymbroapp.model.WeekEvent
-import com.example.mygymbroapp.model.*
-import com.example.mygymbroapp.R
-import androidx.compose.runtime.mutableStateOf
-import com.example.mygymbroapp.model.WorkoutData
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.example.mygymbroapp.model.ActiveWorkout
+import androidx.lifecycle.ViewModel
+import com.example.mygymbroapp.R
+import com.example.mygymbroapp.model.*
 
 
 
