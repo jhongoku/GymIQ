@@ -134,7 +134,7 @@ fun SetupScreen(
 
     val weights = remember { mutableStateListOf<String>() }
     val repetitions = remember { mutableStateListOf<String>() }
-    val isRest = exerciseName.lowercase() == "descanso"
+
 
     LaunchedEffect(series) {
 
@@ -501,81 +501,73 @@ fun SetupScreen(
         }
 
         TextField(
-            value = if (selectedDay == 7) "Descanso" else exerciseName,
+            value = exerciseName,
             onValueChange = {
-                if (selectedDay != 7) exerciseName = it
+                exerciseName = it
             },
-            enabled = selectedDay != 7,
             modifier = Modifier.fillMaxWidth()
         )
 
-        if (isRest) {
+        Text("¿Cuántas series?")
 
-            Text("Día de descanso")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 
-        } else {
+            for (i in 1..7) {
 
-            Text("¿Cuántas series?")
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-
-                for (i in 1..7) {
-
-                    Button(
-                        onClick = { series = i },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor =
-                                if (series == i)
-                                    MaterialTheme.colorScheme.primary
-                                else
-                                    MaterialTheme.colorScheme.secondary
-                        )
-                    ) {
-                        Text("$i")
-                    }
-                }
-            }
-
-            Text("Series seleccionadas: $series")
-
-            if (weights.size < series) {
-                repeat(series - weights.size) {
-                    weights.add("")
-                    repetitions.add("")
-                }
-            }
-
-            for (index in 0 until series) {
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Button(
+                    onClick = { series = i },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor =
+                            if (series == i)
+                                MaterialTheme.colorScheme.primary
+                            else
+                                MaterialTheme.colorScheme.secondary
+                    )
                 ) {
-
-                    Text("Serie ${index + 1}")
-
-                    TextField(
-                        value = weights.getOrNull(index) ?: "",
-                        onValueChange = {
-                            if (index < weights.size) {
-                                weights[index] = it
-                            }
-                        },
-                        label = { Text("Peso") },
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    TextField(
-                        value = repetitions.getOrNull(index) ?: "",
-                        onValueChange = {
-                            if (index < repetitions.size) {
-                                repetitions[index] = it
-                            }
-                        },
-                        label = { Text("Reps") },
-                        modifier = Modifier.weight(1f)
-                    )
+                    Text("$i")
                 }
+            }
+        }
+
+        Text("Series seleccionadas: $series")
+
+        if (weights.size < series) {
+            repeat(series - weights.size) {
+                weights.add("")
+                repetitions.add("")
+            }
+        }
+
+        for (index in 0 until series) {
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+
+                Text("Serie ${index + 1}")
+
+                TextField(
+                    value = weights.getOrNull(index) ?: "",
+                    onValueChange = {
+                        if (index < weights.size) {
+                            weights[index] = it
+                        }
+                    },
+                    label = { Text("Peso") },
+                    modifier = Modifier.weight(1f)
+                )
+
+                TextField(
+                    value = repetitions.getOrNull(index) ?: "",
+                    onValueChange = {
+                        if (index < repetitions.size) {
+                            repetitions[index] = it
+                        }
+                    },
+                    label = { Text("Reps") },
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
 
@@ -583,9 +575,7 @@ fun SetupScreen(
         Button(
             onClick = {
 
-                val isRest = exerciseName.lowercase() == "descanso"
-
-                if (exerciseName.isNotBlank() || isRest) {
+                if (exerciseName.isNotBlank()) {
 
                     val workout = WorkoutData(
                         exercise = exerciseName,
