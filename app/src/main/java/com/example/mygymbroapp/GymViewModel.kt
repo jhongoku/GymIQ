@@ -184,6 +184,8 @@ class GymViewModel : ViewModel() {
     var currentExerciseIndex: Int by mutableStateOf(0)
         private set
 
+
+
     fun getCurrentExercise(): WorkoutData? {
         return currentWorkout
     }
