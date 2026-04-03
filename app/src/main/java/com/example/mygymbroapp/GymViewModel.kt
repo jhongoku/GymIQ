@@ -223,9 +223,16 @@ class GymViewModel : ViewModel() {
         selectedDay: Int,
         exerciseName: String,
         workoutSets: List<SetData>,
-        insertIndex: Int,
-        isRest: Boolean
+        insertIndex: Int
     ) {
+
+        if (exerciseName.isBlank()) return
+
+        val filteredSets = workoutSets.filter { it.reps > 0 || it.weight > 0f }
+        val newExercise = Exercise(
+            name = exerciseName,
+            sets = filteredSets
+        )
 
         val existingEventIndex = timeline.indexOfFirst {
             it.dayIndex == selectedDay
@@ -233,71 +240,31 @@ class GymViewModel : ViewModel() {
 
         val existingEvent = if (existingEventIndex != -1) {
             timeline[existingEventIndex]
-        } else null
+        } else {
+            null
+        }
 
         if (existingEvent != null) {
+            val updatedExercises = existingEvent.exercises.toMutableList()
 
-            if (isRest) {
-                existingEvent.exercises.clear()
-                existingEvent.exercises.add(
-                    Exercise(
-                        name = "Descanso",
-                        sets = emptyList()
-                    )
-                )
+            if (insertIndex >= 0 && insertIndex < updatedExercises.size) {
+                updatedExercises[insertIndex] = newExercise
             } else {
-
-                // 🚫 FILTRAR EJERCICIOS VACÍOS
-                if (exerciseName.isBlank() && !isRest) return
-
-                val newExercise = Exercise(
-                    name = exerciseName,
-                    sets = workoutSets.filter { it.reps > 0 || it.weight > 0f }
-                )
-
-                if (insertIndex >= 0) {
-
-                    if (insertIndex < existingEvent.exercises.size) {
-                        // ✅ reemplazar correctamente
-                        existingEvent.exercises[insertIndex] = newExercise
-                    } else {
-                        // ⚠️ evitar duplicados forzando último índice válido
-                        existingEvent.exercises.add(newExercise)
-                    }
-
-                } else {
-                    // ✅ nuevo ejercicio real
-                    existingEvent.exercises.add(newExercise)
-                }
+                updatedExercises.add(newExercise)
             }
 
+            timeline[existingEventIndex] = existingEvent.copy(
+                type = EventType.TRAINING,
+                exercises = updatedExercises
+            )
         } else {
-
             val newEvent = WeekEvent(
                 dayIndex = selectedDay,
                 type = EventType.TRAINING,
-                exercises = if (isRest) {
-                    mutableListOf(
-                        Exercise(
-                            name = "Descanso",
-                            sets = emptyList()
-                        )
-                    )
-                } else {
-                    mutableListOf(
-                        Exercise(
-                            name = exerciseName,
-                            sets = workoutSets
-                        )
-                    )
-                }
+                exercises = mutableListOf(newExercise)
             )
 
-            if (insertIndex >= 0) {
-                timeline.add(insertIndex, newEvent)
-            } else {
-                timeline.add(newEvent)
-            }
+            timeline.add(newEvent)
         }
     }
 

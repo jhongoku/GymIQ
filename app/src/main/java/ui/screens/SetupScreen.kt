@@ -601,8 +601,7 @@ fun SetupScreen(
                         selectedDay = selectedDay,
                         exerciseName = exerciseName,
                         workoutSets = workout.sets,
-                        insertIndex = insertIndex,
-                        isRest = isRest
+                        insertIndex = insertIndex
                     )
 
                     // 🔥 RESET FORMULARIO
