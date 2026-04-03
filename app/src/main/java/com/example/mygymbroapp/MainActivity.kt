@@ -56,8 +56,7 @@ class MainActivity : ComponentActivity() {
                         SetupScreen(
                             weeklyPlan = weeklyPlan,
                             viewModel = viewModel,
-                            onStartTraining = { workout ->
-                                viewModel.setWorkout(workout)
+                            onStartTraining = {
                                 viewModel.startWorkoutFromEvent(viewModel.selectedDay)
                                 navController.navigate("training")
                             }

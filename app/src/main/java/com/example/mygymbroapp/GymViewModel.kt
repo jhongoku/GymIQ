@@ -174,50 +174,9 @@ class GymViewModel : ViewModel() {
         private set
     var workoutHistory = mutableStateListOf<CompletedWorkout>()
         private set
-    var currentWorkout: WorkoutData? by mutableStateOf(null)
-        private set
     var activeWorkout: ActiveWorkout? by mutableStateOf(null)
         private set
     var selectedDay: Int by mutableStateOf(0)
-
-
-    var currentExerciseIndex: Int by mutableStateOf(0)
-        private set
-
-
-
-    fun getCurrentExercise(): WorkoutData? {
-        return currentWorkout
-    }
-    fun moveToNextSet(): Boolean {
-
-        val workout = currentWorkout ?: return false
-
-        return if (currentSetIndexVM < workout.sets.lastIndex) {
-            currentSetIndexVM++
-            true
-        } else {
-            false
-        }
-    }
-    fun moveToNextExercise(): Boolean {
-        // ⚠️ Por ahora no manejamos múltiples ejercicios
-        return false
-    }
-    fun advanceWorkout(): Boolean {
-
-        // intenta avanzar set
-        if (moveToNextSet()) return true
-
-        // si no puede, intenta cambiar ejercicio
-        if (moveToNextExercise()) return true
-
-        // si no hay más, terminó
-        return false
-    }
-
-    var currentSetIndexVM: Int by mutableStateOf(0)
-        private set
 
     fun addOrUpdateEvent(
         selectedDay: Int,
@@ -268,30 +227,17 @@ class GymViewModel : ViewModel() {
         }
     }
 
-    fun setWorkout(workout: WorkoutData) {
-        currentWorkout = workout
-    }
-
     fun resetTrainingState() {
-        currentExerciseIndex = 0
-        currentSetIndexVM = 0
+        activeWorkout = activeWorkout?.copy(
+            currentExerciseIndex = 0,
+            currentSetIndex = 0
+        )
     }
     fun startWorkoutFromEvent(dayIndex: Int) {
 
         val event = timeline.find { it.dayIndex == dayIndex }
 
         if (event == null || event.exercises.isEmpty()) {
-            activeWorkout = null
-            return
-        }
-
-        activeWorkout = ActiveWorkout(
-            exercises = event.exercises,
-            currentExerciseIndex = 0,
-            currentSetIndex = 0
-        )
-
-        if (event.type == EventType.REST) {
             activeWorkout = null
             return
         }
@@ -343,9 +289,6 @@ class GymViewModel : ViewModel() {
                 var currentMaxReps = 0
 
                 workout.exercises.forEach { exercise ->
-
-                    val isRest = exercise.name.lowercase() == "descanso"
-                    if (isRest) return@forEach
 
                     exercise.sets.forEach { set ->
 
@@ -418,9 +361,6 @@ class GymViewModel : ViewModel() {
                 var maxReps = 0
 
                 workout.exercises.forEach { exercise ->
-
-                    val isRest = exercise.name.lowercase() == "descanso"
-                    if (isRest) return@forEach
 
                     exercise.sets.forEach { set ->
 
