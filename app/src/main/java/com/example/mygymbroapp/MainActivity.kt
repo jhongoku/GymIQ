@@ -81,13 +81,7 @@ class MainActivity : ComponentActivity() {
                         RestScreen(
                             restSeconds = seconds
                         ) {
-                            val hasNext = viewModel.moveToNextStep()
-
-                            if (hasNext) {
-                                navController.popBackStack()
-                            } else {
-                                navController.navigate("finish")
-                            }
+                            navController.popBackStack()
                         }
                     }
 
