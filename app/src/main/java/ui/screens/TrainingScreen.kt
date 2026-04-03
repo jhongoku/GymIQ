@@ -41,7 +41,6 @@ fun TrainingScreen(
 
     val currentExercise =
         activeWorkout.exercises.getOrNull(activeWorkout.currentExerciseIndex)
-    val isRest = currentExercise?.name?.lowercase() == "descanso"
 
     val currentSet =
         currentExercise?.sets?.getOrNull(activeWorkout.currentSetIndex)
@@ -243,19 +242,7 @@ fun TrainingScreen(
             }
         }
 
-        if (isRest) {
-
-            Text(
-                text = "Descanso",
-                style = MaterialTheme.typography.headlineMedium
-            )
-
-        } else {
-
-            Text("Ejercicio: ${currentExercise?.name ?: ""}")
-        }
-
-        if (!isRest) {
+        Text("Ejercicio: ${currentExercise?.name ?: ""}")
 
         Text(
             "Serie actual: ${activeWorkout.currentSetIndex + 1} / ${
@@ -265,42 +252,58 @@ fun TrainingScreen(
 
         Text("Peso objetivo: ${currentSet?.weight ?: 0f}")
         Text("Repeticiones objetivo: ${currentSet?.reps ?: 0}")
-        }
-        if (isRest) {
 
-            Text("Descanso")
+        Text(
+            text = "Descanso sugerido: ${restMinutes} min",
+            style = MaterialTheme.typography.bodyMedium
+        )
 
-        } else {
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                for (i in 1..5) {
-
-                    Button(
-                        onClick = { restMinutes = i },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor =
-                                if (restMinutes == i)
-                                    MaterialTheme.colorScheme.primary
-                                else
-                                    MaterialTheme.colorScheme.secondary
-                        )
-                    ) {
-                        Text("${i}m")
-                    }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            for (i in 1..5) {
+                Button(
+                    onClick = { restMinutes = i },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor =
+                            if (restMinutes == i)
+                                MaterialTheme.colorScheme.primary
+                            else
+                                MaterialTheme.colorScheme.secondary
+                    ),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("${i}m")
                 }
             }
+        }
 
-            Button(
-                onClick = {
-                    val seconds = restMinutes * 60
-                    navController.navigate("rest/$seconds")
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Iniciar descanso (${restMinutes}m)")
-            }
+        Button(
+            onClick = {
+                val hasNext = viewModel.moveToNextStep()
+
+                if (hasNext) {
+                    navController.navigate("training") {
+                        launchSingleTop = true
+                    }
+                } else {
+                    navController.navigate("finish")
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Completar serie")
+        }
+
+        Button(
+            onClick = {
+                val seconds = restMinutes * 60
+                navController.navigate("rest/$seconds")
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Iniciar descanso (${restMinutes}m)")
         }
 
         // 🔥 DIÁLOGO DE CONFIRMACIÓN (FASE 3)
