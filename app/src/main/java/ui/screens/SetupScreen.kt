@@ -150,14 +150,6 @@ fun SetupScreen(
     }
     LaunchedEffect(selectedDay) {
 
-        if (selectedDay == 7) {
-            exerciseName = ""
-            weights.clear()
-            repetitions.clear()
-            series = 1
-            return@LaunchedEffect
-        }
-
         val dayPlan = weeklyPlan.days[selectedDay]
 
         if (dayPlan.exercises.isNotEmpty()) {
@@ -174,7 +166,7 @@ fun SetupScreen(
                 repetitions.add(it.reps.toString())
             }
 
-            series = lastExercise.sets.size
+            series = lastExercise.sets.size.coerceAtLeast(1)
 
         } else {
             exerciseName = ""
@@ -275,109 +267,85 @@ fun SetupScreen(
 
                             event.exercises.forEachIndexed { exerciseIndex, exercise ->
 
-                                val isRest = exercise.name.lowercase() == "descanso"
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .combinedClickable(
+                                            onClick = {
+                                                selectedDay = event.dayIndex
+                                                viewModel.selectedDay = event.dayIndex
 
-                                if (isRest) {
-                                    Text(
-                                        text = "Descanso",
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable {
-                                                exerciseName = "descanso"
-                                                series = 1
+                                                exerciseName = exercise.name
+                                                series = exercise.sets.size.coerceAtLeast(1)
+
                                                 weights.clear()
                                                 repetitions.clear()
-                                            }
-                                    )
-                                } else {
 
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .combinedClickable(
-                                                onClick = {
-
-                                                    // 🔥 CAMBIO DE DÍA AUTOMÁTICO
-                                                    selectedDay = event.dayIndex
-                                                    viewModel.selectedDay = event.dayIndex
-
-                                                    // 🔥 CARGAR DATOS DEL EJERCICIO
-                                                    exerciseName = exercise.name
-
-                                                    series = exercise.sets.size
-
-                                                    weights.clear()
-                                                    repetitions.clear()
-
-                                                    exercise.sets.forEach {
-                                                        weights.add(it.weight.toString())
-                                                        repetitions.add(it.reps.toString())
-                                                    }
-
-                                                    insertIndex = exerciseIndex
-                                                },
-                                                onLongClick = {
-                                                    deleteRequest = Pair(index, exerciseIndex)
+                                                exercise.sets.forEach {
+                                                    weights.add(it.weight.toString())
+                                                    repetitions.add(it.reps.toString())
                                                 }
+
+                                                insertIndex = exerciseIndex
+                                            },
+                                            onLongClick = {
+                                                deleteRequest = Pair(index, exerciseIndex)
+                                            }
+                                        )
+                                        .padding(6.dp)
+                                ) {
+
+                                    Spacer(modifier = Modifier.height(4.dp))
+
+                                    exercise.sets.forEachIndexed { i, set ->
+
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+
+                                            if (i == 0) {
+                                                Text(
+                                                    text = "💪 ${exercise.name}",
+                                                    modifier = Modifier.weight(2f),
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            } else {
+                                                Spacer(modifier = Modifier.weight(2f))
+                                            }
+
+                                            Text(
+                                                text = "${set.weight}",
+                                                modifier = Modifier.weight(1f)
                                             )
-                                            .padding(6.dp)
-                                    ) {
 
+                                            Text(
+                                                text = " x ",
+                                                modifier = Modifier.weight(0.5f)
+                                            )
 
-                                        Spacer(modifier = Modifier.height(4.dp))
-
-                                        exercise.sets.forEachIndexed { i, set ->
-
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth()
-                                            ) {
-
-                                                if (i == 0) {
-                                                    Text(
-                                                        text = "💪 ${exercise.name}",
-                                                        modifier = Modifier.weight(2f),
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis
-                                                    )
-                                                } else {
-                                                    Spacer(modifier = Modifier.weight(2f))
-                                                }
-
-                                                Text(
-                                                    text = "${set.weight}",
-                                                    modifier = Modifier.weight(1f)
-                                                )
-
-                                                Text(
-                                                    text = " x ",
-                                                    modifier = Modifier.weight(0.5f)
-                                                )
-
-                                                Text(
-                                                    text = "${set.reps}",
-                                                    modifier = Modifier.weight(1f)
-                                                )
-                                            }
+                                            Text(
+                                                text = "${set.reps}",
+                                                modifier = Modifier.weight(1f)
+                                            )
                                         }
-
-                                        Spacer(modifier = Modifier.height(6.dp))
                                     }
 
                                     Spacer(modifier = Modifier.height(6.dp))
                                 }
+
+                                Spacer(modifier = Modifier.height(6.dp))
                             }
                         }
                     }
                 }
             }
         }
-        val currentDayPlan = if (selectedDay != 7) {
-            weeklyPlan.days[selectedDay]
-        } else null
+        val currentDayPlan = weeklyPlan.days[selectedDay]
 
         val autoRecommendations = getAutoRecommendationForDay(
             viewModel.workoutHistory,
-            currentDayPlan?.exercises ?: emptyList()
+            currentDayPlan.exercises
         )
 
         if (currentDayPlan != null && currentDayPlan.exercises.isNotEmpty()) {
