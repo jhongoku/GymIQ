@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +34,14 @@ fun ProfileScreen(
     var name by remember { mutableStateOf(profile.name) }
     var nickname by remember { mutableStateOf(profile.nickname) }
     var selectedImageUri by remember { mutableStateOf(profile.imageUri) }
+
+    val isIdNumberValid = idNumber.isNotBlank()
+    val isNicknameValid = nickname.isNotBlank()
+
+    val idNumberError = if (!isIdNumberValid) "Ingresa tu cédula" else ""
+    val nicknameError = if (!isNicknameValid) "Ingresa tu nombre formal" else ""
+
+    val isFormValid = isIdNumberValid && isNicknameValid
 
     val context = LocalContext.current
 
@@ -112,6 +121,15 @@ fun ProfileScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
+        if (idNumber.isBlank()) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = idNumberError,
+                color = Color.Red,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
         Spacer(modifier = Modifier.height(16.dp))
 
         TextField(
@@ -130,19 +148,32 @@ fun ProfileScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
+        if (nickname.isBlank()) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = nicknameError,
+                color = Color.Red,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
         Spacer(modifier = Modifier.height(32.dp))
 
         Button(
             onClick = {
-                viewModel.updateUserProfile(
-                    idNumber = idNumber,
-                    name = name,
-                    nickname = nickname,
-                    imageUri = selectedImageUri
-                )
-                onSave()
+                if (isFormValid) {
+                    viewModel.updateUserProfile(
+                        idNumber = idNumber,
+                        name = name,
+                        nickname = nickname,
+                        imageUri = selectedImageUri
+                    )
+                    onSave()
+                }
             },
-            modifier = Modifier.fillMaxWidth()
+            enabled = isFormValid,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors()
         ) {
             Text("Guardar perfil")
         }
