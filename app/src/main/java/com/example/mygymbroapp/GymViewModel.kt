@@ -165,6 +165,8 @@ class GymViewModel : ViewModel() {
         appName = "GymBroApp",
         logoRes = R.drawable.ic_launcher_foreground
     )
+    var userProfile by mutableStateOf(UserProfile())
+        private set
 
     var timeline = mutableStateListOf<WeekEvent>()
         private set
@@ -227,6 +229,19 @@ class GymViewModel : ViewModel() {
         activeWorkout = activeWorkout?.copy(
             currentExerciseIndex = 0,
             currentSetIndex = 0
+        )
+    }
+    fun updateUserProfile(
+        idNumber: String,
+        name: String,
+        nickname: String,
+        imageUri: String?
+    ) {
+        userProfile = userProfile.copy(
+            idNumber = idNumber,
+            name = name,
+            nickname = nickname,
+            imageUri = imageUri
         )
     }
     fun startWorkoutFromEvent(dayIndex: Int) {
