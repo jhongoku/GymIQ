@@ -14,6 +14,8 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -42,6 +44,9 @@ fun ProfileScreen(
     val nicknameError = if (!isNicknameValid) "Ingresa tu nombre formal" else ""
 
     val isFormValid = isIdNumberValid && isNicknameValid
+
+    var showSuccessMessage by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
 
     val context = LocalContext.current
 
@@ -168,7 +173,14 @@ fun ProfileScreen(
                         nickname = nickname,
                         imageUri = selectedImageUri
                     )
-                    onSave()
+
+                    showSuccessMessage = true
+
+                    coroutineScope.launch {
+                        delay(1200)
+                        onSave()
+                        showSuccessMessage = false
+                    }
                 }
             },
             enabled = isFormValid,
@@ -176,6 +188,14 @@ fun ProfileScreen(
             colors = ButtonDefaults.buttonColors()
         ) {
             Text("Guardar perfil")
+        }
+
+        if (showSuccessMessage) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = "Perfil guardado correctamente",
+                color = Color(0xFF2E7D32)
+            )
         }
     }
 }
