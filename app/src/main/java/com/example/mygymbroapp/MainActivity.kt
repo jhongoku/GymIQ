@@ -15,6 +15,7 @@ import com.example.mygymbroapp.ui.screens.HomeScreen
 import com.example.mygymbroapp.ui.screens.RestScreen
 import com.example.mygymbroapp.ui.screens.SetupScreen
 import com.example.mygymbroapp.ui.screens.TrainingScreen
+import com.example.mygymbroapp.ui.screens.ProfileScreen
 import com.example.mygymbroapp.ui.theme.MyGymBroAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -90,6 +91,14 @@ class MainActivity : ComponentActivity() {
 
                     composable("comparison") {
                         ComparisonScreen(viewModel)
+                    }
+                    composable("profile") {
+                        ProfileScreen(
+                            viewModel = viewModel,
+                            onSave = {
+                                navController.popBackStack()
+                            }
+                        )
                     }
                 }
             }
