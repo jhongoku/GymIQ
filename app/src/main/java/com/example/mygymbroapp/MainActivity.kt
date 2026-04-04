@@ -1,6 +1,7 @@
 package com.example.mygymbroapp
 
 import android.os.Bundle
+import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.remember
@@ -28,6 +29,21 @@ class MainActivity : ComponentActivity() {
 
                 val navController = rememberNavController()
                 val viewModel: GymViewModel = viewModel()
+                val sharedPreferences = remember {
+                    getSharedPreferences("user_profile_prefs", Context.MODE_PRIVATE)
+                }
+
+                val savedIdNumber = sharedPreferences.getString("idNumber", "") ?: ""
+                val savedName = sharedPreferences.getString("name", "") ?: ""
+                val savedNickname = sharedPreferences.getString("nickname", "") ?: ""
+                val savedImageUri = sharedPreferences.getString("imageUri", null)
+
+                viewModel.loadUserProfile(
+                    idNumber = savedIdNumber,
+                    name = savedName,
+                    nickname = savedNickname,
+                    imageUri = savedImageUri
+                )
                 val weeklyPlan = remember { WeeklyPlan() }
 
                 NavHost(
@@ -99,6 +115,13 @@ class MainActivity : ComponentActivity() {
                         ProfileScreen(
                             viewModel = viewModel,
                             onSave = {
+                                sharedPreferences.edit()
+                                    .putString("idNumber", viewModel.userProfile.idNumber)
+                                    .putString("name", viewModel.userProfile.name)
+                                    .putString("nickname", viewModel.userProfile.nickname)
+                                    .putString("imageUri", viewModel.userProfile.imageUri)
+                                    .apply()
+
                                 navController.popBackStack()
                             }
                         )

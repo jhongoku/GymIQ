@@ -244,6 +244,19 @@ class GymViewModel : ViewModel() {
             imageUri = imageUri
         )
     }
+    fun loadUserProfile(
+        idNumber: String,
+        name: String,
+        nickname: String,
+        imageUri: String?
+    ) {
+        userProfile = UserProfile(
+            idNumber = idNumber,
+            name = name,
+            nickname = nickname,
+            imageUri = imageUri
+        )
+    }
     fun startWorkoutFromEvent(dayIndex: Int) {
 
         val event = timeline.find { it.dayIndex == dayIndex }
