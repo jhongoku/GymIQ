@@ -1,12 +1,23 @@
 package com.example.mygymbroapp.ui.screens
 
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.mygymbroapp.GymViewModel
 
@@ -21,6 +32,15 @@ fun ProfileScreen(
     var idNumber by remember { mutableStateOf(profile.idNumber) }
     var name by remember { mutableStateOf(profile.name) }
     var nickname by remember { mutableStateOf(profile.nickname) }
+    var selectedImageUri by remember { mutableStateOf(profile.imageUri) }
+
+    val context = LocalContext.current
+
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        selectedImageUri = uri?.toString()
+    }
 
     Column(
         modifier = Modifier
@@ -31,6 +51,57 @@ fun ProfileScreen(
     ) {
 
         Text("Perfil de usuario")
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        val profileBitmap = remember(selectedImageUri) {
+            selectedImageUri?.let { uriString ->
+                try {
+                    context.contentResolver.openInputStream(Uri.parse(uriString))?.use { inputStream ->
+                        BitmapFactory.decodeStream(inputStream)?.asImageBitmap()
+                    }
+                } catch (e: Exception) {
+                    null
+                }
+            }
+        }
+
+        if (profileBitmap != null) {
+            Image(
+                bitmap = profileBitmap,
+                contentDescription = "Foto de perfil",
+                modifier = Modifier
+                    .size(120.dp)
+                    .clip(CircleShape)
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(120.dp)
+                    .clip(CircleShape)
+                    .background(Color.LightGray),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (nickname.isNotBlank()) {
+                        nickname.take(1).uppercase()
+                    } else {
+                        "?"
+                    }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = {
+                imagePickerLauncher.launch("image/*")
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Seleccionar foto")
+        }
 
         Spacer(modifier = Modifier.height(24.dp))
 
@@ -67,7 +138,7 @@ fun ProfileScreen(
                     idNumber = idNumber,
                     name = name,
                     nickname = nickname,
-                    imageUri = null
+                    imageUri = selectedImageUri
                 )
                 onSave()
             },
