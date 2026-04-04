@@ -49,6 +49,9 @@ class MainActivity : ComponentActivity() {
                             },
                             onViewProgress = {
                                 navController.navigate("comparison")
+                            },
+                            onOpenProfile = {
+                                navController.navigate("profile")
                             }
                         )
                     }

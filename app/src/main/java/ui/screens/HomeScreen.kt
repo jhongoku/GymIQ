@@ -17,7 +17,8 @@ fun HomeScreen(
     viewModel: GymViewModel = viewModel(),
     onStartSetup: () -> Unit,
     onStartTraining: () -> Unit,
-    onViewProgress: () -> Unit // 🔥 NUEVO
+    onViewProgress: () -> Unit,
+    onOpenProfile: () -> Unit
 ) {
 
     val config = viewModel.appConfig
@@ -43,6 +44,14 @@ fun HomeScreen(
         Text(text = config.appName)
 
         Spacer(modifier = Modifier.height(32.dp))
+        Button(
+            onClick = { onOpenProfile() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Perfil")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         // BOTÓN 1
         Button(
