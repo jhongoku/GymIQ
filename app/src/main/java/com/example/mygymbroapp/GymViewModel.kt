@@ -372,6 +372,45 @@ class GymViewModel : ViewModel() {
             currentSetIndex = 0
         )
     }
+    fun updateCurrentSetReps(delta: Int) {
+
+        val workout = activeWorkout ?: return
+        val exerciseIndex = workout.currentExerciseIndex
+        val setIndex = workout.currentSetIndex
+
+        val currentExercise = workout.exercises.getOrNull(exerciseIndex) ?: return
+        val currentSet = currentExercise.sets.getOrNull(setIndex) ?: return
+
+        val newReps = (currentSet.reps + delta).coerceAtLeast(1)
+
+        val updatedSets = currentExercise.sets.toMutableList()
+        updatedSets[setIndex] = currentSet.copy(reps = newReps)
+
+        val updatedExercises = workout.exercises.toMutableList()
+        updatedExercises[exerciseIndex] = currentExercise.copy(sets = updatedSets)
+
+        activeWorkout = workout.copy(exercises = updatedExercises)
+    }
+
+    fun updateCurrentSetWeight(delta: Float) {
+
+        val workout = activeWorkout ?: return
+        val exerciseIndex = workout.currentExerciseIndex
+        val setIndex = workout.currentSetIndex
+
+        val currentExercise = workout.exercises.getOrNull(exerciseIndex) ?: return
+        val currentSet = currentExercise.sets.getOrNull(setIndex) ?: return
+
+        val newWeight = (currentSet.weight + delta).coerceAtLeast(0f)
+
+        val updatedSets = currentExercise.sets.toMutableList()
+        updatedSets[setIndex] = currentSet.copy(weight = newWeight)
+
+        val updatedExercises = workout.exercises.toMutableList()
+        updatedExercises[exerciseIndex] = currentExercise.copy(sets = updatedSets)
+
+        activeWorkout = workout.copy(exercises = updatedExercises)
+    }
 
     fun getComparisonData(day: Int): List<ComparisonPoint> {
 
