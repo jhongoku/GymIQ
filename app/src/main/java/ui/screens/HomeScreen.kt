@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -62,13 +63,13 @@ fun HomeScreen(
                 bitmap = profileBitmap,
                 contentDescription = "Avatar de perfil",
                 modifier = Modifier
-                    .size(120.dp)
+                    .size(140.dp)
                     .clip(CircleShape)
             )
         } else {
             Box(
                 modifier = Modifier
-                    .size(120.dp)
+                    .size(140.dp)
                     .clip(CircleShape)
                     .background(Color.LightGray),
                 contentAlignment = Alignment.Center
@@ -78,32 +79,41 @@ fun HomeScreen(
                         profile.nickname.isNotBlank() -> profile.nickname.take(1).uppercase()
                         profile.name.isNotBlank() -> profile.name.take(1).uppercase()
                         else -> "?"
-                    }
+                    },
+                    style = MaterialTheme.typography.headlineMedium
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         if (profile.nickname.isNotBlank()) {
-            Text(text = profile.nickname)
+            Text(
+                text = profile.nickname,
+                style = MaterialTheme.typography.headlineSmall
+            )
         } else {
-            Text(text = "Perfil de usuario")
+            Text(
+                text = "Perfil de usuario",
+                style = MaterialTheme.typography.titleMedium
+            )
         }
         val isProfileComplete = profile.nickname.isNotBlank() &&
                 profile.idNumber.isNotBlank()
 
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
         Text(
             text = if (isProfileComplete) {
                 "Perfil completo"
             } else {
                 "Perfil incompleto"
-            }
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.DarkGray
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
         if (hasProfileData) {
             if (profile.idNumber.isNotBlank()) {
@@ -113,13 +123,20 @@ fun HomeScreen(
                     profile.idNumber
                 }
 
-                Text(text = "****$lastDigits")
+                Text(
+                    text = "****$lastDigits",
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
         } else {
-            Text(text = "Aún no has configurado tu perfil")
+            Text(
+                text = "Aún no has configurado tu perfil",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.DarkGray
+            )
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(36.dp))
         Button(
             onClick = { onOpenProfile() },
             modifier = Modifier.fillMaxWidth()
@@ -127,9 +144,8 @@ fun HomeScreen(
             Text("Perfil")
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
-        // BOTÓN 1
         Button(
             onClick = { onStartSetup() },
             modifier = Modifier.fillMaxWidth()
@@ -137,16 +153,15 @@ fun HomeScreen(
             Text("Ingresar rutina")
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
-        // BOTÓN 2
         Button(
             onClick = { onStartTraining() },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Entrenar hoy")
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
         Button(
             onClick = {
