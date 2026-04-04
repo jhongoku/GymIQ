@@ -1,5 +1,5 @@
 package com.example.mygymbroapp.ui.screens
-
+import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -51,9 +51,22 @@ fun ProfileScreen(
     val context = LocalContext.current
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
+        contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
-        selectedImageUri = uri?.toString()
+        if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (e: SecurityException) {
+                e.printStackTrace()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+
+            selectedImageUri = uri.toString()
+        }
     }
 
     Column(
@@ -71,9 +84,12 @@ fun ProfileScreen(
         val profileBitmap = remember(selectedImageUri) {
             selectedImageUri?.let { uriString ->
                 try {
-                    context.contentResolver.openInputStream(Uri.parse(uriString))?.use { inputStream ->
+                    val uri = Uri.parse(uriString)
+                    context.contentResolver.openInputStream(uri)?.use { inputStream ->
                         BitmapFactory.decodeStream(inputStream)?.asImageBitmap()
                     }
+                } catch (e: SecurityException) {
+                    null
                 } catch (e: Exception) {
                     null
                 }
@@ -110,7 +126,7 @@ fun ProfileScreen(
 
         Button(
             onClick = {
-                imagePickerLauncher.launch("image/*")
+                imagePickerLauncher.launch(arrayOf("image/*"))
             },
             modifier = Modifier.fillMaxWidth()
         ) {
