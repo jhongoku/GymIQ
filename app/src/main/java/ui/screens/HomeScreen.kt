@@ -90,6 +90,18 @@ fun HomeScreen(
         } else {
             Text(text = "Perfil de usuario")
         }
+        val isProfileComplete = profile.nickname.isNotBlank() &&
+                profile.idNumber.isNotBlank()
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Text(
+            text = if (isProfileComplete) {
+                "Perfil completo"
+            } else {
+                "Perfil incompleto"
+            }
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
