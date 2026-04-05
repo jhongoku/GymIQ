@@ -450,6 +450,30 @@ class GymViewModel : ViewModel() {
         activeWorkout = workout.copy(exercises = updatedExercises)
     }
 
+    fun addSetToCurrentExercise() {
+
+        val workout = activeWorkout ?: return
+        val exerciseIndex = workout.currentExerciseIndex
+
+        val currentExercise = workout.exercises.getOrNull(exerciseIndex) ?: return
+
+        if (currentExercise.sets.isEmpty()) return
+
+        val lastSet = currentExercise.sets.last()
+
+        // 🔥 CLONAR ÚLTIMO SET
+        val newSet = lastSet.copy()
+
+        val updatedSets = currentExercise.sets.toMutableList()
+        updatedSets.add(newSet)
+
+        val updatedExercises = workout.exercises.toMutableList()
+        updatedExercises[exerciseIndex] = currentExercise.copy(sets = updatedSets)
+
+        activeWorkout = workout.copy(
+            exercises = updatedExercises
+        )
+    }
     fun removeSetAt(setIndex: Int) {
 
         val workout = activeWorkout ?: return

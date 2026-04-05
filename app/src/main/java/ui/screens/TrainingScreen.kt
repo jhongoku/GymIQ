@@ -172,7 +172,7 @@ fun TrainingScreen(
                                 "${exercise.sets.size}/${exercise.sets.size}"
 
                             index == activeWorkout.currentExerciseIndex ->
-                                "${activeWorkout.currentSetIndex}/${exercise.sets.size}"
+                                "${activeWorkout.currentSetIndex + 1}/${exercise.sets.size}"
 
                             else ->
                                 "0/${exercise.sets.size}"
@@ -327,6 +327,17 @@ fun TrainingScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
+                Button(
+                    onClick = {
+                        viewModel.addSetToCurrentExercise()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF4CAF50)
+                    )
+                ) {
+                    Text("+ Agregar set")
+                }
 
                 Button(
                     onClick = {
