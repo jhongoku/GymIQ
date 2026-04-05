@@ -326,6 +326,19 @@ fun TrainingScreen(
                         Text("+ Peso")
                     }
                 }
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Button(
+                    onClick = {
+                        viewModel.removeSetAt(setIndex)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Red
+                    )
+                ) {
+                    Text("Eliminar set")
+                }
             }
 
             Spacer(modifier = Modifier.height(10.dp))
