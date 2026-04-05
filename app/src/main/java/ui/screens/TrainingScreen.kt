@@ -57,6 +57,8 @@ fun TrainingScreen(
         mutableStateOf(activeWorkout.exercises.toMutableList())
     }
     var showStartConfirmDialog by remember { mutableStateOf(false) }
+    var showFinishConfirmDialog by remember { mutableStateOf(false) }
+
 
 
     Column(
@@ -384,14 +386,31 @@ fun TrainingScreen(
 
         Button(
             onClick = {
-                val hasNext = viewModel.moveToNextStep()
 
-                if (hasNext) {
-                    navController.navigate("training") {
-                        launchSingleTop = true
-                    }
+                val workout = viewModel.activeWorkout
+
+                val isLastExercise =
+                    workout?.currentExerciseIndex == workout?.exercises?.lastIndex
+
+                val currentExercise =
+                    workout?.exercises?.getOrNull(workout.currentExerciseIndex)
+
+                val isLastSet =
+                    workout?.currentSetIndex == currentExercise?.sets?.lastIndex
+
+                if (isLastExercise && isLastSet) {
+                    showFinishConfirmDialog = true
                 } else {
-                    navController.navigate("finish")
+
+                    val hasNext = viewModel.moveToNextStep()
+
+                    if (hasNext) {
+                        navController.navigate("training") {
+                            launchSingleTop = true
+                        }
+                    } else {
+                        navController.navigate("finish")
+                    }
                 }
             },
             modifier = Modifier.fillMaxWidth()
@@ -446,6 +465,41 @@ fun TrainingScreen(
                 },
                 text = {
                     Text("Vas a cambiar el punto de inicio del entrenamiento. ¿Deseas continuar?")
+                }
+            )
+        }
+
+        if (showFinishConfirmDialog) {
+
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = {
+                    showFinishConfirmDialog = false
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            showFinishConfirmDialog = false
+                            viewModel.moveToNextStep()
+                            navController.navigate("finish")
+                        }
+                    ) {
+                        Text("Finalizar")
+                    }
+                },
+                dismissButton = {
+                    Button(
+                        onClick = {
+                            showFinishConfirmDialog = false
+                        }
+                    ) {
+                        Text("Cancelar")
+                    }
+                },
+                title = {
+                    Text("Finalizar entrenamiento")
+                },
+                text = {
+                    Text("Estás en el último set del último ejercicio. ¿Deseas finalizar el entrenamiento?")
                 }
             )
         }
