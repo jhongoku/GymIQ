@@ -432,6 +432,40 @@ class GymViewModel : ViewModel() {
     }
 
     fun updateSetWeightAt(setIndex: Int, delta: Float) {
+        fun removeSetAt(setIndex: Int) {
+
+            val workout = activeWorkout ?: return
+            val exerciseIndex = workout.currentExerciseIndex
+
+            val currentExercise = workout.exercises.getOrNull(exerciseIndex) ?: return
+
+            // 🚨 PROTECCIÓN: no dejar ejercicio sin sets
+            if (currentExercise.sets.size <= 1) return
+
+            val updatedSets = currentExercise.sets.toMutableList()
+
+            if (setIndex !in updatedSets.indices) return
+
+            // 🗑️ ELIMINAR SET
+            updatedSets.removeAt(setIndex)
+
+            // 🔧 AJUSTAR currentSetIndex
+            var newSetIndex = workout.currentSetIndex
+
+            if (setIndex < newSetIndex) {
+                newSetIndex -= 1
+            } else if (setIndex == newSetIndex) {
+                newSetIndex = newSetIndex.coerceAtMost(updatedSets.lastIndex)
+            }
+
+            val updatedExercises = workout.exercises.toMutableList()
+            updatedExercises[exerciseIndex] = currentExercise.copy(sets = updatedSets)
+
+            activeWorkout = workout.copy(
+                exercises = updatedExercises,
+                currentSetIndex = newSetIndex
+            )
+        }
 
         val workout = activeWorkout ?: return
         val exerciseIndex = workout.currentExerciseIndex
