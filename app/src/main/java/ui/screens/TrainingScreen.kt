@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 
@@ -252,6 +253,54 @@ fun TrainingScreen(
 
         Text("Peso objetivo: ${currentSet?.weight ?: 0f}")
         Text("Repeticiones objetivo: ${currentSet?.reps ?: 0}")
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // 🔥 CONTROLES DE REPETICIONES
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Button(
+                onClick = { viewModel.updateCurrentSetReps(-1) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("- Reps")
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Button(
+                onClick = { viewModel.updateCurrentSetReps(1) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("+ Reps")
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // 🔥 CONTROLES DE PESO
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Button(
+                onClick = { viewModel.updateCurrentSetWeight(-2.5f) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("- Peso")
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Button(
+                onClick = { viewModel.updateCurrentSetWeight(2.5f) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("+ Peso")
+            }
+        }
 
         Text(
             text = "Descanso sugerido: ${restMinutes} min",
