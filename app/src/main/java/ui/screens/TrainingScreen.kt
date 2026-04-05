@@ -253,54 +253,84 @@ fun TrainingScreen(
 
         Text("Peso objetivo: ${currentSet?.weight ?: 0f}")
         Text("Repeticiones objetivo: ${currentSet?.reps ?: 0}")
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = "Editar sets del ejercicio actual",
+            style = MaterialTheme.typography.titleMedium
+        )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // 🔥 CONTROLES DE REPETICIONES
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Button(
-                onClick = { viewModel.updateCurrentSetReps(-1) },
-                modifier = Modifier.weight(1f)
+        currentExercise?.sets?.forEachIndexed { setIndex, setData ->
+
+            val isCurrentDisplayedSet = setIndex == activeWorkout.currentSetIndex
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        if (isCurrentDisplayedSet) Color(0xFFE8F5E9) else Color(0xFFF7F7F7)
+                    )
+                    .padding(10.dp)
             ) {
-                Text("- Reps")
+                Text("Set ${setIndex + 1}")
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text("Reps: ${setData.reps}")
+                Text("Peso: ${setData.weight}")
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Button(
+                        onClick = { viewModel.updateSetRepsAt(setIndex, -1) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("- Reps")
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Button(
+                        onClick = { viewModel.updateSetRepsAt(setIndex, 1) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("+ Reps")
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Button(
+                        onClick = { viewModel.updateSetWeightAt(setIndex, -2.5f) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("- Peso")
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Button(
+                        onClick = { viewModel.updateSetWeightAt(setIndex, 2.5f) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("+ Peso")
+                    }
+                }
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Button(
-                onClick = { viewModel.updateCurrentSetReps(1) },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("+ Reps")
-            }
+            Spacer(modifier = Modifier.height(10.dp))
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // 🔥 CONTROLES DE PESO
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Button(
-                onClick = { viewModel.updateCurrentSetWeight(-2.5f) },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("- Peso")
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Button(
-                onClick = { viewModel.updateCurrentSetWeight(2.5f) },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("+ Peso")
-            }
-        }
 
         Text(
             text = "Descanso sugerido: ${restMinutes} min",

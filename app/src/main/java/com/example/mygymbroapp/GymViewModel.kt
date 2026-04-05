@@ -393,45 +393,6 @@ class GymViewModel : ViewModel() {
     }
 
     fun updateCurrentSetWeight(delta: Float) {
-        // 🔥 NUEVO — editar cualquier set (REPS)
-        fun updateSetRepsAt(setIndex: Int, delta: Int) {
-
-            val workout = activeWorkout ?: return
-            val exerciseIndex = workout.currentExerciseIndex
-
-            val currentExercise = workout.exercises.getOrNull(exerciseIndex) ?: return
-            val targetSet = currentExercise.sets.getOrNull(setIndex) ?: return
-
-            val newReps = (targetSet.reps + delta).coerceAtLeast(1)
-
-            val updatedSets = currentExercise.sets.toMutableList()
-            updatedSets[setIndex] = targetSet.copy(reps = newReps)
-
-            val updatedExercises = workout.exercises.toMutableList()
-            updatedExercises[exerciseIndex] = currentExercise.copy(sets = updatedSets)
-
-            activeWorkout = workout.copy(exercises = updatedExercises)
-        }
-
-        // 🔥 NUEVO — editar cualquier set (PESO)
-        fun updateSetWeightAt(setIndex: Int, delta: Float) {
-
-            val workout = activeWorkout ?: return
-            val exerciseIndex = workout.currentExerciseIndex
-
-            val currentExercise = workout.exercises.getOrNull(exerciseIndex) ?: return
-            val targetSet = currentExercise.sets.getOrNull(setIndex) ?: return
-
-            val newWeight = (targetSet.weight + delta).coerceAtLeast(0f)
-
-            val updatedSets = currentExercise.sets.toMutableList()
-            updatedSets[setIndex] = targetSet.copy(weight = newWeight)
-
-            val updatedExercises = workout.exercises.toMutableList()
-            updatedExercises[exerciseIndex] = currentExercise.copy(sets = updatedSets)
-
-            activeWorkout = workout.copy(exercises = updatedExercises)
-        }
 
         val workout = activeWorkout ?: return
         val exerciseIndex = workout.currentExerciseIndex
@@ -444,6 +405,44 @@ class GymViewModel : ViewModel() {
 
         val updatedSets = currentExercise.sets.toMutableList()
         updatedSets[setIndex] = currentSet.copy(weight = newWeight)
+
+        val updatedExercises = workout.exercises.toMutableList()
+        updatedExercises[exerciseIndex] = currentExercise.copy(sets = updatedSets)
+
+        activeWorkout = workout.copy(exercises = updatedExercises)
+    }
+
+    fun updateSetRepsAt(setIndex: Int, delta: Int) {
+
+        val workout = activeWorkout ?: return
+        val exerciseIndex = workout.currentExerciseIndex
+
+        val currentExercise = workout.exercises.getOrNull(exerciseIndex) ?: return
+        val targetSet = currentExercise.sets.getOrNull(setIndex) ?: return
+
+        val newReps = (targetSet.reps + delta).coerceAtLeast(1)
+
+        val updatedSets = currentExercise.sets.toMutableList()
+        updatedSets[setIndex] = targetSet.copy(reps = newReps)
+
+        val updatedExercises = workout.exercises.toMutableList()
+        updatedExercises[exerciseIndex] = currentExercise.copy(sets = updatedSets)
+
+        activeWorkout = workout.copy(exercises = updatedExercises)
+    }
+
+    fun updateSetWeightAt(setIndex: Int, delta: Float) {
+
+        val workout = activeWorkout ?: return
+        val exerciseIndex = workout.currentExerciseIndex
+
+        val currentExercise = workout.exercises.getOrNull(exerciseIndex) ?: return
+        val targetSet = currentExercise.sets.getOrNull(setIndex) ?: return
+
+        val newWeight = (targetSet.weight + delta).coerceAtLeast(0f)
+
+        val updatedSets = currentExercise.sets.toMutableList()
+        updatedSets[setIndex] = targetSet.copy(weight = newWeight)
 
         val updatedExercises = workout.exercises.toMutableList()
         updatedExercises[exerciseIndex] = currentExercise.copy(sets = updatedSets)
