@@ -68,10 +68,8 @@ fun ComparisonScreen(
         it.first.toFloat() to it.second.toFloat()
     }
 
-    // 🔥 ESTADO DE SELECCIÓN POR COLUMNA
-    val selectedExercises = remember {
-        mutableStateMapOf<Int, String?>()
-    }
+    // 🔥 EJERCICIO SELECCIONADO GLOBALMENTE
+    var selectedExerciseName by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier
@@ -157,16 +155,14 @@ fun ComparisonScreen(
                 .sortedBy { it.timestamp }
                 .takeLast(4)
 
-// 🔥 DATOS BASADOS EN SELECCIÓN
-            val selectedData = workouts.mapIndexedNotNull { colIndex, workout ->
+// 🔥 DATOS BASADOS EN EJERCICIO GLOBAL SELECCIONADO
+            val selectedData = workouts.mapNotNull { workout ->
 
-                val selectedName = selectedExercises[colIndex]
-
-                if (selectedName == null) return@mapIndexedNotNull null
+                val selectedName = selectedExerciseName ?: return@mapNotNull null
 
                 val exercise = workout.exercises.find {
-                    it.name == selectedName
-                } ?: return@mapIndexedNotNull null
+                    it.name.equals(selectedName, ignoreCase = true)
+                } ?: return@mapNotNull null
 
                 var maxWeight = 0f
                 var maxReps = 0
@@ -181,14 +177,7 @@ fun ComparisonScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-// 🔥 LISTA DE FECHAS (VERTICAL)
-            Column {
-                workouts.forEach {
-                    Text("D${selectedDay + 1} ${formatDate(it.timestamp)}")
-                }
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
 
 // 🔥 TABLA HORIZONTAL
             Row(
@@ -272,7 +261,8 @@ fun ComparisonScreen(
                                 }
                             }
 
-                            val isSelected = selectedExercises[colIndex] == exercise.name
+                            val isSelected =
+                                selectedExerciseName.equals(exercise.name, ignoreCase = true)
 
                             Row(
                                 modifier = Modifier
@@ -290,13 +280,17 @@ fun ComparisonScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     RadioButton(
-                                        selected = selectedExercises[colIndex] == exercise.name,
+                                        selected = selectedExerciseName.equals(
+                                            exercise.name,
+                                            ignoreCase = true
+                                        ),
                                         onClick = {
-                                            val current = selectedExercises[colIndex]
-
-                                            selectedExercises[colIndex] =
-                                                if (current == exercise.name) null
-                                                else exercise.name
+                                            selectedExerciseName =
+                                                if (selectedExerciseName.equals(exercise.name, ignoreCase = true)) {
+                                                    null
+                                                } else {
+                                                    exercise.name
+                                                }
                                         }
                                     )
                                 }
@@ -332,7 +326,13 @@ fun ComparisonScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // 🔥 MODO SESIÓN
+            selectedExerciseName?.let { exerciseName ->
+                Text(
+                    text = "Ejercicio seleccionado: $exerciseName",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
             if (viewMode == "SESION") {
 
                 if (selectedData.isEmpty()) {
@@ -430,7 +430,7 @@ fun ComparisonScreen(
                                         }
 
                                         it.nativeCanvas.drawText(
-                                            "Sem${index + 1}",
+                                            formatDate(point.first),
                                             x,
                                             size.height - 20f,
                                             paint
@@ -524,7 +524,7 @@ fun ComparisonScreen(
                                         }
 
                                         it.nativeCanvas.drawText(
-                                            "Sem${index + 1}",
+                                            formatDate(point.first),
                                             x,
                                             size.height - 20f,
                                             paint
