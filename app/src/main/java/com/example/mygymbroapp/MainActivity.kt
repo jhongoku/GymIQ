@@ -16,6 +16,7 @@ import com.example.mygymbroapp.ui.screens.HomeScreen
 import com.example.mygymbroapp.ui.screens.RestScreen
 import com.example.mygymbroapp.ui.screens.SetupScreen
 import com.example.mygymbroapp.ui.screens.StrengthCalculatorScreen
+import com.example.mygymbroapp.ui.screens.SplashScreen
 import com.example.mygymbroapp.ui.screens.TrainingScreen
 import com.example.mygymbroapp.ui.screens.ProfileScreen
 import com.example.mygymbroapp.ui.theme.MyGymBroAppTheme
@@ -49,8 +50,17 @@ class MainActivity : ComponentActivity() {
 
                 NavHost(
                     navController = navController,
-                    startDestination = "home"
+                    startDestination = "splash"
                 ) {
+                    composable("splash") {
+                        SplashScreen(
+                            onSplashFinished = {
+                                navController.navigate("home") {
+                                    popUpTo("splash") { inclusive = true }
+                                }
+                            }
+                        )
+                    }
                     composable("home") {
                         HomeScreen(
                             viewModel = viewModel,

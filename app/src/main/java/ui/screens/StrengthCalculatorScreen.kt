@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -210,18 +211,37 @@ fun StrengthCalculatorScreen() {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Button(
-                onClick = { selectedUnit = "kg" },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("kg")
+
+            if (selectedUnit == "kg") {
+                Button(
+                    onClick = { selectedUnit = "kg" },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("kg")
+                }
+            } else {
+                OutlinedButton(
+                    onClick = { selectedUnit = "kg" },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("kg")
+                }
             }
 
-            Button(
-                onClick = { selectedUnit = "lb" },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("lb")
+            if (selectedUnit == "lb") {
+                Button(
+                    onClick = { selectedUnit = "lb" },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("lb")
+                }
+            } else {
+                OutlinedButton(
+                    onClick = { selectedUnit = "lb" },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("lb")
+                }
             }
         }
 
@@ -259,42 +279,84 @@ fun StrengthCalculatorScreen() {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // FUERZA
-            Text(
-                text = "Fuerza",
-                style = MaterialTheme.typography.titleSmall
-            )
+            Card(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Text(
+                        text = "Fuerza",
+                        style = MaterialTheme.typography.titleSmall
+                    )
 
-            Text(
-                text = "${String.format("%.1f", strengthWeight)} $selectedUnit • 4 - 6 reps",
-                style = MaterialTheme.typography.bodyLarge
-            )
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "Peso sugerido: ${String.format("%.1f", strengthWeight)} $selectedUnit",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+
+                    Text(
+                        text = "Repeticiones sugeridas: 4 - 6",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // HIPERTROFIA
-            Text(
-                text = "Hipertrofia",
-                style = MaterialTheme.typography.titleSmall
-            )
+            Card(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Text(
+                        text = "Hipertrofia",
+                        style = MaterialTheme.typography.titleSmall
+                    )
 
-            Text(
-                text = "${String.format("%.1f", hypertrophyWeight)} $selectedUnit • 8 - 12 reps",
-                style = MaterialTheme.typography.bodyLarge
-            )
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "Peso sugerido: ${String.format("%.1f", hypertrophyWeight)} $selectedUnit",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+
+                    Text(
+                        text = "Repeticiones sugeridas: 8 - 12",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // RESISTENCIA
-            Text(
-                text = "Resistencia",
-                style = MaterialTheme.typography.titleSmall
-            )
+            Card(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Text(
+                        text = "Resistencia",
+                        style = MaterialTheme.typography.titleSmall
+                    )
 
-            Text(
-                text = "${String.format("%.1f", enduranceWeight)} $selectedUnit • 12 - 15 reps",
-                style = MaterialTheme.typography.bodyLarge
-            )
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "Peso sugerido: ${String.format("%.1f", enduranceWeight)} $selectedUnit",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+
+                    Text(
+                        text = "Repeticiones sugeridas: 12 - 15",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
         }
     }
 }
