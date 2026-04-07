@@ -356,43 +356,7 @@ fun SetupScreen(
                 Text("- ${it.name}")
             }
         }
-        if (autoRecommendations.isNotEmpty()) {
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = "🧠 Recomendaciones del día",
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            autoRecommendations.forEach { (name, rec) ->
-
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.titleSmall
-                )
-
-                Text(
-                    text = "Último registro: ${rec.lastWeight.toInt()}kg x ${rec.lastReps}"
-                )
-
-                Text(
-                    text = "Sugerido:"
-                )
-
-                Text(
-                    text = "→ ${rec.suggestedWeight.toInt()}kg x ${rec.lastReps}-${rec.suggestedReps}"
-                )
-
-                Text(
-                    text = "→ o ${rec.lastWeight.toInt()}kg x ${rec.suggestedReps}"
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-        }
 
         // 🔥 RECOMENDACIONES AUTOMÁTICAS DEL DÍA
         if (autoRecommendations.isNotEmpty()) {

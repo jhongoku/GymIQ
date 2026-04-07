@@ -175,6 +175,15 @@ fun ComparisonScreen(
                 Triple(workout.timestamp, maxWeight, maxReps)
             }
 
+            val bestSession = selectedData.maxWithOrNull(
+                compareBy<Triple<Long, Float, Int>> { it.second }
+                    .thenBy { it.third }
+            )
+
+            val bestWeight = bestSession?.second ?: 0f
+            val bestSessionDate = bestSession?.first?.let { formatDate(it) } ?: "--"
+            val bestSessionReps = bestSession?.third ?: 0
+
             Spacer(modifier = Modifier.height(16.dp))
 
 
@@ -333,6 +342,56 @@ fun ComparisonScreen(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
             }
+
+            if (selectedData.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Card(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp)
+                        ) {
+                            Text(
+                                text = "Mejor peso",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "${bestWeight.toInt()} kg",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+                    }
+
+                    Card(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp)
+                        ) {
+                            Text(
+                                text = "Mejor sesión",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = bestSessionDate,
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = "Peso ${bestWeight.toInt()} • Reps $bestSessionReps",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
             if (viewMode == "SESION") {
 
                 if (selectedData.isEmpty()) {

@@ -15,6 +15,7 @@ import com.example.mygymbroapp.ui.screens.FinishScreen
 import com.example.mygymbroapp.ui.screens.HomeScreen
 import com.example.mygymbroapp.ui.screens.RestScreen
 import com.example.mygymbroapp.ui.screens.SetupScreen
+import com.example.mygymbroapp.ui.screens.StrengthCalculatorScreen
 import com.example.mygymbroapp.ui.screens.TrainingScreen
 import com.example.mygymbroapp.ui.screens.ProfileScreen
 import com.example.mygymbroapp.ui.theme.MyGymBroAppTheme
@@ -68,6 +69,9 @@ class MainActivity : ComponentActivity() {
                             },
                             onOpenProfile = {
                                 navController.navigate("profile")
+                            },
+                            onOpenStrengthCalculator = {
+                                navController.navigate("strength_calculator")
                             }
                         )
                     }
@@ -110,6 +114,9 @@ class MainActivity : ComponentActivity() {
 
                     composable("comparison") {
                         ComparisonScreen(viewModel)
+                    }
+                    composable("strength_calculator") {
+                        StrengthCalculatorScreen()
                     }
                     composable("profile") {
                         ProfileScreen(

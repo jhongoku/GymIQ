@@ -27,7 +27,8 @@ fun HomeScreen(
     onStartSetup: () -> Unit,
     onStartTraining: () -> Unit,
     onViewProgress: () -> Unit,
-    onOpenProfile: () -> Unit
+    onOpenProfile: () -> Unit,
+    onOpenStrengthCalculator: () -> Unit
 ) {
 
     val config = viewModel.appConfig
@@ -170,6 +171,15 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Ver progreso")
+        }
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        Button(
+            onClick = { onOpenStrengthCalculator() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Calculadora 1RM")
         }
     }
 }

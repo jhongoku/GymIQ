@@ -1,0 +1,300 @@
+package com.example.mygymbroapp.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.example.mygymbroapp.model.StrengthExerciseCatalog
+
+@Composable
+fun StrengthCalculatorScreen() {
+    var selectedExercise by remember { mutableStateOf("") }
+    var weightInput by remember { mutableStateOf("") }
+    var repsInput by remember { mutableStateOf("") }
+    var selectedUnit by remember { mutableStateOf("kg") }
+    var selectedCategory by remember { mutableStateOf("Todos") }
+
+    val exerciseOptions = StrengthExerciseCatalog.allExercises
+    val categoryOptions = listOf(
+        "Todos",
+        "Pierna",
+        "Pecho",
+        "Espalda",
+        "Hombro",
+        "Bíceps",
+        "Tríceps",
+        "Core"
+    )
+
+    val filteredExercises = if (selectedCategory == "Todos") {
+        exerciseOptions
+    } else {
+        exerciseOptions.filter { it.category == selectedCategory }
+    }
+
+    val weightValue = weightInput.toFloatOrNull()
+    val repsValue = repsInput.toIntOrNull()
+
+    val estimatedOneRepMax = if (
+        selectedExercise.isNotBlank() &&
+        weightValue != null &&
+        repsValue != null &&
+        weightValue > 0f &&
+        repsValue > 0
+    ) {
+        weightValue * (1 + repsValue / 30f)
+    } else {
+        null
+    }
+    val strengthWeight = estimatedOneRepMax?.let { it * 0.9f }
+    val hypertrophyWeight = estimatedOneRepMax?.let { it * 0.75f }
+    val enduranceWeight = estimatedOneRepMax?.let { it * 0.6f }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Top
+    ) {
+        Text(
+            text = "Calculadora de fuerza (1RM)",
+            style = MaterialTheme.typography.headlineSmall
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "Selecciona un ejercicio, ingresa el peso, las repeticiones y la unidad.",
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "Ejercicio seleccionado",
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = if (selectedExercise.isBlank()) {
+                "Aún no has seleccionado un ejercicio"
+            } else {
+                selectedExercise
+            },
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "Categoría activa: $selectedCategory",
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = "Catálogo inicial",
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "Filtros de categoría",
+            style = MaterialTheme.typography.titleSmall
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        categoryOptions.forEach { category ->
+            if (selectedCategory == category) {
+                Button(
+                    onClick = { selectedCategory = category },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(category)
+                }
+            } else {
+                OutlinedButton(
+                    onClick = { selectedCategory = category },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(category)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = "Elige el ejercicio específico",
+            style = MaterialTheme.typography.titleSmall
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        filteredExercises.forEach { exercise ->
+            if (selectedExercise == exercise.name) {
+                Button(
+                    onClick = { selectedExercise = exercise.name },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("${exercise.name} • ${exercise.category}")
+                }
+            } else {
+                OutlinedButton(
+                    onClick = { selectedExercise = exercise.name },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("${exercise.name} • ${exercise.category}")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        OutlinedTextField(
+            value = weightInput,
+            onValueChange = { weightInput = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Peso") },
+            singleLine = true
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        OutlinedTextField(
+            value = repsInput,
+            onValueChange = { repsInput = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Repeticiones") },
+            singleLine = true
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "Unidad",
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Button(
+                onClick = { selectedUnit = "kg" },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("kg")
+            }
+
+            Button(
+                onClick = { selectedUnit = "lb" },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("lb")
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = "Unidad seleccionada: $selectedUnit",
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "1RM estimado",
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = if (estimatedOneRepMax != null) {
+                String.format("%.1f %s", estimatedOneRepMax, selectedUnit)
+            } else {
+                "Completa ejercicio, peso y repeticiones para calcular"
+            },
+            style = MaterialTheme.typography.bodyLarge
+        )
+        if (estimatedOneRepMax != null) {
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = "Recomendaciones de entrenamiento",
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // FUERZA
+            Text(
+                text = "Fuerza",
+                style = MaterialTheme.typography.titleSmall
+            )
+
+            Text(
+                text = "${String.format("%.1f", strengthWeight)} $selectedUnit • 4 - 6 reps",
+                style = MaterialTheme.typography.bodyLarge
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // HIPERTROFIA
+            Text(
+                text = "Hipertrofia",
+                style = MaterialTheme.typography.titleSmall
+            )
+
+            Text(
+                text = "${String.format("%.1f", hypertrophyWeight)} $selectedUnit • 8 - 12 reps",
+                style = MaterialTheme.typography.bodyLarge
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // RESISTENCIA
+            Text(
+                text = "Resistencia",
+                style = MaterialTheme.typography.titleSmall
+            )
+
+            Text(
+                text = "${String.format("%.1f", enduranceWeight)} $selectedUnit • 12 - 15 reps",
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
+    }
+}

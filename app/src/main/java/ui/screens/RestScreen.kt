@@ -19,6 +19,7 @@ import android.os.Vibrator
 import androidx.compose.ui.platform.LocalContext
 import android.media.AudioManager
 import android.media.ToneGenerator
+import androidx.compose.runtime.DisposableEffect
 
 @Composable
 fun RestScreen(
@@ -32,6 +33,13 @@ fun RestScreen(
     val toneGenerator = remember {
         ToneGenerator(AudioManager.STREAM_ALARM, 100)
     }
+    var hasFinished by remember { mutableStateOf(false) }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            toneGenerator.release()
+        }
+    }
 
     val progress = timeLeft.toFloat() / restSeconds
 
@@ -42,20 +50,28 @@ fun RestScreen(
             timeLeft--
         }
 
-        vibrator?.let {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                it.vibrate(
-                    VibrationEffect.createOneShot(
-                        700,
-                        VibrationEffect.DEFAULT_AMPLITUDE
+        if (!hasFinished) {
+            hasFinished = true
+
+            vibrator?.let {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                    it.vibrate(
+                        VibrationEffect.createOneShot(
+                            700,
+                            VibrationEffect.DEFAULT_AMPLITUDE
+                        )
                     )
-                )
-            } else {
-                @Suppress("DEPRECATION")
-                it.vibrate(700)
+                } else {
+                    @Suppress("DEPRECATION")
+                    it.vibrate(700)
+                }
             }
+
+            toneGenerator.startTone(
+                ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD,
+                500
+            )
         }
-        toneGenerator.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 500)
     }
 
     Box(
@@ -101,13 +117,22 @@ fun RestScreen(
                     style = MaterialTheme.typography.headlineLarge
                 )
             }
+            if (hasFinished) {
+                Spacer(modifier = Modifier.height(32.dp))
+
+                Text(
+                    text = "Listo para continuar",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color(0xFF2E7D32)
+                )
+            }
 
             Spacer(modifier = Modifier.size(40.dp))
 
             Button(
                 onClick = { onRestFinished() }
             ) {
-                Text("Terminar descanso")
+                Text(if (hasFinished) "Volver al entrenamiento" else "Terminar descanso")
             }
 
         }
