@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.*
@@ -131,6 +132,17 @@ fun SetupScreen(
     var series by remember { mutableStateOf(1) }
     var insertIndex by remember { mutableStateOf(-1) }
     var deleteRequest by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    val isPremiumUser = viewModel.isPremiumUser
+
+    val currentDayExerciseCount = viewModel.timeline
+        .find { it.dayIndex == selectedDay }
+        ?.exercises
+        ?.size ?: 0
+
+    val isEditingExistingExercise = insertIndex != -1
+
+    val hasReachedFreeExerciseLimit =
+        !isPremiumUser && !isEditingExistingExercise && currentDayExerciseCount >= 3
 
     val weights = remember { mutableStateListOf<String>() }
     val repetitions = remember { mutableStateListOf<String>() }
@@ -397,6 +409,32 @@ fun SetupScreen(
 
         Text("¿Qué ejercicio estás haciendo?")
 
+        if (hasReachedFreeExerciseLimit) {
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp)
+                ) {
+                    Text(
+                        text = "Límite FREE alcanzado",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = "El plan FREE permite máximo 3 ejercicios por día. " +
+                                "Activa PREMIUM para agregar ejercicios ilimitados."
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
         val recommendation = getExerciseRecommendation(
             viewModel.workoutHistory,
             exerciseName
@@ -507,6 +545,8 @@ fun SetupScreen(
         Button(
             onClick = {
 
+                if (hasReachedFreeExerciseLimit) return@Button
+
                 if (exerciseName.isNotBlank()) {
 
                     val workout = WorkoutData(
@@ -534,6 +574,7 @@ fun SetupScreen(
                     repetitions.clear()
                 }
             },
+            enabled = !hasReachedFreeExerciseLimit || isEditingExistingExercise,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Agregar ejercicio")
