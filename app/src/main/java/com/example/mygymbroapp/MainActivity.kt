@@ -34,6 +34,9 @@ class MainActivity : ComponentActivity() {
 
                 val navController = rememberNavController()
                 val viewModel: GymViewModel = viewModel()
+                LaunchedEffect(Unit) {
+                    viewModel.deactivatePremium()
+                }
                 val sharedPreferences = remember {
                     getSharedPreferences("user_profile_prefs", Context.MODE_PRIVATE)
                 }

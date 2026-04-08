@@ -50,6 +50,38 @@ fun calculateWeeklyScore(data: List<Triple<Long, Float, Int>>): Int {
 
     return score
 }
+@Composable
+fun PremiumLockedCard(
+    title: String,
+    description: String
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp)
+        ) {
+            Text(
+                text = "🔒 $title",
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = description
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "Disponible en versión premium",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+    }
+}
 
 @Composable
 fun ComparisonScreen(
@@ -153,23 +185,11 @@ fun ComparisonScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
         if (shouldShowPremiumUpgrade) {
-            Card(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(12.dp)
-                ) {
-                    Text(
-                        text = "Plan FREE activo",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Solo puedes ver tus últimos 3 entrenamientos en esta pantalla. " +
-                                "Activa PREMIUM para desbloquear historial completo y análisis avanzado."
-                    )
-                }
-            }
+            PremiumLockedCard(
+                title = "Plan FREE activo",
+                description = "Solo puedes ver tus últimos 3 entrenamientos en esta pantalla. " +
+                        "Activa PREMIUM para desbloquear historial completo y análisis avanzado."
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
         }
@@ -631,22 +651,10 @@ fun ComparisonScreen(
             if (viewMode == "SEMANA") {
 
                 if (!isPremiumUser) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(12.dp)
-                        ) {
-                            Text(
-                                text = "Análisis semanal disponible en PREMIUM",
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = "Actualiza a PREMIUM para desbloquear evolución semanal y análisis extendido."
-                            )
-                        }
-                    }
+                    PremiumLockedCard(
+                        title = "Análisis semanal",
+                        description = "Actualiza a PREMIUM para desbloquear evolución semanal y análisis extendido."
+                    )
                 } else {
 
                     if (weeklyPoints.isEmpty()) {
@@ -756,22 +764,10 @@ fun ComparisonScreen(
             if (!isPremiumUser) {
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Card(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp)
-                    ) {
-                        Text(
-                            text = "Análisis inteligente disponible en PREMIUM",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "Actualiza a PREMIUM para desbloquear score, insights y resumen semanal."
-                        )
-                    }
-                }
+                PremiumLockedCard(
+                    title = "Análisis inteligente",
+                    description = "Actualiza a PREMIUM para desbloquear score, insights y resumen semanal."
+                )
             } else {
                 if (selectedData.size < 2) {
                     Text("Entrena al menos 2 veces este ejercicio para ver análisis inteligente 🧠")
