@@ -67,6 +67,17 @@ fun ComparisonScreen(
     val weeklyPoints = weeklyData.map {
         it.first.toFloat() to it.second.toFloat()
     }
+    // 🔐 MONETIZACIÓN — BLOQUEO FREE VS PREMIUM
+    val isPremiumUser = viewModel.isPremiumUser
+
+    val visibleWorkouts = viewModel.workoutHistory
+        .filter { it.dayIndex == selectedDay }
+        .sortedBy { it.timestamp }
+        .let { workouts ->
+            if (isPremiumUser) workouts else workouts.takeLast(3)
+        }
+
+    val shouldShowPremiumUpgrade = !isPremiumUser
 
     // 🔥 EJERCICIO SELECCIONADO GLOBALMENTE
     var selectedExerciseName by remember { mutableStateOf<String?>(null) }
@@ -141,19 +152,37 @@ fun ComparisonScreen(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+        if (shouldShowPremiumUpgrade) {
+            Card(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp)
+                ) {
+                    Text(
+                        text = "Plan FREE activo",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Solo puedes ver tus últimos 3 entrenamientos en esta pantalla. " +
+                                "Activa PREMIUM para desbloquear historial completo y análisis avanzado."
+                    )
+                }
+            }
 
-        if (data.size <= 1) {
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        if (visibleWorkouts.size <= 1) {
 
             Text("No hay suficientes datos para comparar")
 
         } else {
 
 
-            // 🔥 DATOS BASADOS EN SELECCIÓN
-            val workouts = viewModel.workoutHistory
-                .filter { it.dayIndex == selectedDay }
-                .sortedBy { it.timestamp }
-                .takeLast(4)
+            // 🔥 DATOS VISIBLES SEGÚN PLAN
+            val workouts = visibleWorkouts
 
 // 🔥 DATOS BASADOS EN EJERCICIO GLOBAL SELECCIONADO
             val selectedData = workouts.mapNotNull { workout ->
@@ -601,276 +630,202 @@ fun ComparisonScreen(
 // 🔥 MODO SEMANA
             if (viewMode == "SEMANA") {
 
-                if (weeklyPoints.isEmpty()) {
-                    Text("Entrena al menos 3 veces para desbloquear el análisis semanal 💪")
-                }
-                if (weeklyPoints.size == 1) {
-                    Text("Necesitas más semanas para ver evolución 📈")
-                }
+                if (!isPremiumUser) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp)
+                        ) {
+                            Text(
+                                text = "Análisis semanal disponible en PREMIUM",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "Actualiza a PREMIUM para desbloquear evolución semanal y análisis extendido."
+                            )
+                        }
+                    }
+                } else {
 
-                if (weeklyPoints.isNotEmpty()) {
+                    if (weeklyPoints.isEmpty()) {
+                        Text("Entrena al menos 3 veces para desbloquear el análisis semanal 💪")
+                    }
+                    if (weeklyPoints.size == 1) {
+                        Text("Necesitas más semanas para ver evolución 📈")
+                    }
+
+                    if (weeklyPoints.isNotEmpty()) {
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        Text(
+                            text = "Progreso semanal (promedio)",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Canvas(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(250.dp)
+                        ) {
+                            val maxValue = weeklyPoints.maxOfOrNull { it.second } ?: 0f
+                            val spacing = size.width / (weeklyPoints.size.coerceAtLeast(2))
+
+                            val leftPadding = 80f
+                            val topPadding = 40f
+                            val bottomPadding = 80f
+
+                            val chartHeight = size.height - topPadding - bottomPadding
+
+                            fun getY(value: Float): Float {
+                                return topPadding + chartHeight - (value / maxValue.coerceAtLeast(1f)) * chartHeight
+                            }
+
+                            val steps = 4
+                            val stepValue = maxValue / steps
+
+                            for (i in 0..steps) {
+
+                                val value = stepValue * i
+                                val y = getY(value)
+
+                                drawLine(
+                                    color = Color.LightGray,
+                                    start = Offset(leftPadding, y),
+                                    end = Offset(size.width, y),
+                                    strokeWidth = 2f
+                                )
+
+                                drawIntoCanvas {
+                                    val paint = Paint().apply {
+                                        textSize = 26f
+                                    }
+
+                                    it.nativeCanvas.drawText(
+                                        value.toInt().toString(),
+                                        10f,
+                                        y,
+                                        paint
+                                    )
+                                }
+                            }
+
+                            weeklyPoints.forEachIndexed { index, point ->
+
+                                val x = leftPadding + spacing * index + spacing / 2
+                                val y = getY(point.second)
+
+                                drawCircle(Color(0xFF9C27B0), 10f, Offset(x, y))
+
+                                if (index > 0) {
+                                    val prev = weeklyPoints[index - 1]
+                                    val prevX = leftPadding + spacing * (index - 1) + spacing / 2
+                                    val prevY = getY(prev.second)
+
+                                    drawLine(
+                                        Color(0xFF9C27B0),
+                                        Offset(prevX, prevY),
+                                        Offset(x, y),
+                                        6f
+                                    )
+                                }
+
+                                drawIntoCanvas {
+                                    val paint = Paint().apply {
+                                        textAlign = Paint.Align.CENTER
+                                        textSize = 28f
+                                    }
+
+                                    it.nativeCanvas.drawText(
+                                        "Sem${index + 1}",
+                                        x,
+                                        size.height - 20f,
+                                        paint
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!isPremiumUser) {
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Card(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp)
+                    ) {
+                        Text(
+                            text = "Análisis inteligente disponible en PREMIUM",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Actualiza a PREMIUM para desbloquear score, insights y resumen semanal."
+                        )
+                    }
+                }
+            } else {
+                if (selectedData.size < 2) {
+                    Text("Entrena al menos 2 veces este ejercicio para ver análisis inteligente 🧠")
+                }
+                if (selectedData.size >= 2) {
+
+                    val analysis = viewModel.analyzeProgress(selectedData)
+                    val weeklyScore = calculateWeeklyScore(selectedData)
+                    val weeklySummary = viewModel.getWeeklySummary(selectedDay)
 
                     Spacer(modifier = Modifier.height(24.dp))
 
                     Text(
-                        text = "Progreso semanal (promedio)",
+                        text = "Rendimiento: ${analysis.score}/100 (${analysis.level})",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+
+                    Text(
+                        text = "Evolución semanal: $weeklyScore/100",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = analysis.message
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = "🧠 Insight:",
                         style = MaterialTheme.typography.titleMedium
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
-                    Canvas(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(250.dp)
-                    ) {
-                        val maxValue = weeklyPoints.maxOfOrNull { it.second } ?: 0f
-                        val spacing = size.width / (weeklyPoints.size.coerceAtLeast(2))
+                    Text(
+                        text = analysis.insight
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                        val leftPadding = 80f
-                        val topPadding = 40f
-                        val bottomPadding = 80f
-
-                        val chartHeight = size.height - topPadding - bottomPadding
-
-                        fun getY(value: Float): Float {
-                            return topPadding + chartHeight - (value / maxValue.coerceAtLeast(1f)) * chartHeight
-                        }
-
-// 🔥 EJE Y
-                        val steps = 4
-                        val stepValue = maxValue / steps
-
-                        for (i in 0..steps) {
-
-                            val value = stepValue * i
-                            val y = getY(value)
-
-                            drawLine(
-                                color = Color.LightGray,
-                                start = Offset(leftPadding, y),
-                                end = Offset(size.width, y),
-                                strokeWidth = 2f
-                            )
-
-                            drawIntoCanvas {
-                                val paint = Paint().apply {
-                                    textSize = 26f
-                                }
-
-                                it.nativeCanvas.drawText(
-                                    value.toInt().toString(),
-                                    10f,
-                                    y,
-                                    paint
-                                )
-                            }
-                        }
-
-// 🔥 LÍNEA Y PUNTOS
-                        weeklyPoints.forEachIndexed { index, point ->
-
-                            val x = leftPadding + spacing * index + spacing / 2
-                            val y = getY(point.second)
-
-                            drawCircle(Color(0xFF9C27B0), 10f, Offset(x, y))
-
-                            if (index > 0) {
-                                val prev = weeklyPoints[index - 1]
-                                val prevX = leftPadding + spacing * (index - 1) + spacing / 2
-                                val prevY = getY(prev.second)
-
-                                drawLine(
-                                    Color(0xFF9C27B0),
-                                    Offset(prevX, prevY),
-                                    Offset(x, y),
-                                    6f
-                                )
-                            }
-
-                            // etiqueta X
-                            drawIntoCanvas {
-                                val paint = Paint().apply {
-                                    textAlign = Paint.Align.CENTER
-                                    textSize = 28f
-                                }
-
-                                it.nativeCanvas.drawText(
-                                    "Sem${index + 1}",
-                                    x,
-                                    size.height - 20f,
-                                    paint
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            // 🔥 GRÁFICA DE SCORE
-            if (scoreData.size >= 2) {
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Text(
-                    text = "Evolución de rendimiento",
-                    style = MaterialTheme.typography.titleMedium
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(250.dp)
-                ) {
-
-                    val maxScore = 100f
-                    val spacing = size.width / (scoreData.size.coerceAtLeast(2))
-
-                    val topPadding = 40f
-                    val bottomPadding = 80f
-                    val chartHeight = size.height - topPadding - bottomPadding
-
-                    fun getY(value: Float): Float {
-                        return topPadding + chartHeight - (value / maxScore) * chartHeight
-                    }
-
-                    // eje Y
-                    drawLine(
-                        color = Color.Gray,
-                        start = Offset(60f, topPadding),
-                        end = Offset(60f, size.height - bottomPadding),
-                        strokeWidth = 3f
+                    Text(
+                        text = "📊 Resumen semanal",
+                        style = MaterialTheme.typography.titleMedium
                     )
 
-                    // líneas horizontales (0, 50, 100)
-                    val steps = listOf(0f, 50f, 100f)
+                    Spacer(modifier = Modifier.height(6.dp))
 
-                    steps.forEach { value ->
+                    Text(
+                        text = weeklySummary
+                    )
 
-                        val y = getY(value)
-
-                        drawLine(
-                            color = Color.LightGray,
-                            start = Offset(60f, y),
-                            end = Offset(size.width, y),
-                            strokeWidth = 2f
-                        )
-
-                        drawIntoCanvas {
-                            val paint = Paint().apply {
-                                textSize = 30f
-                            }
-                            it.nativeCanvas.drawText("$value", 10f, y - 10f, paint)
-                        }
-                    }
-
-                    // puntos y líneas
-                    scoreData.forEachIndexed { index, point ->
-
-                        val x = 60f + spacing * index + spacing / 2
-                        val y = getY(point.second.toFloat())
-
-                        drawCircle(Color(0xFFFF9800), 10f, Offset(x, y))
-
-                        drawIntoCanvas {
-                            val paint = Paint().apply {
-                                textAlign = Paint.Align.CENTER
-                                textSize = 28f
-                            }
-
-                            val label = "Sem${index + 1}"
-
-                            it.nativeCanvas.drawText(
-                                label,
-                                x,
-                                size.height - bottomPadding + 30f,
-                                paint
-                            )
-                        }
-
-                        drawIntoCanvas {
-                            val paint = Paint().apply {
-                                textAlign = Paint.Align.CENTER
-                                textSize = 28f
-                            }
-
-                            it.nativeCanvas.drawText(
-                                "${point.second}",
-                                x,
-                                y - 15f,
-                                paint
-                            )
-                        }
-
-                        if (index > 0) {
-                            val prev = scoreData[index - 1]
-
-                            val prevX = 60f + spacing * (index - 1) + spacing / 2
-                            val prevY = getY(prev.second.toFloat())
-
-                            drawLine(
-                                Color(0xFFFF9800),
-                                Offset(prevX, prevY),
-                                Offset(x, y),
-                                6f
-                            )
-                        }
-                    }
+                    Spacer(modifier = Modifier.height(16.dp))
                 }
-            }
-            if (selectedData.size < 2) {
-                Text("Entrena al menos 2 veces este ejercicio para ver análisis inteligente 🧠")
-            }
-            if (selectedData.size >= 2) {
-
-                val analysis = viewModel.analyzeProgress(selectedData)
-                val weeklyScore = calculateWeeklyScore(selectedData)
-                val weeklySummary = viewModel.getWeeklySummary(selectedDay)
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Text(
-                    text = "Rendimiento: ${analysis.score}/100 (${analysis.level})",
-                    style = MaterialTheme.typography.bodyLarge
-                )
-
-                Text(
-                    text = "Evolución semanal: $weeklyScore/100",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = analysis.message
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = "🧠 Insight:",
-                    style = MaterialTheme.typography.titleMedium
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = analysis.insight
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = "📊 Resumen semanal",
-                    style = MaterialTheme.typography.titleMedium
-                )
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Text(
-                    text = weeklySummary
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
             }
 
             selectedData.forEach {
