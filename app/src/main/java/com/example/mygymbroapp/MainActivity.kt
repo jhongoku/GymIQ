@@ -5,7 +5,9 @@ import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -50,15 +52,31 @@ class MainActivity : ComponentActivity() {
                     imageUri = savedImageUri
                 )
 
-                viewModel.importTimelineFromJson(savedTimelineJson)
-                viewModel.importWorkoutHistoryFromJson(savedWorkoutHistoryJson)
+                val hasLoadedData = remember { mutableStateOf(false) }
+
+                if (!hasLoadedData.value) {
+                    viewModel.importTimelineFromJson(savedTimelineJson)
+                    viewModel.importWorkoutHistoryFromJson(savedWorkoutHistoryJson)
+                    hasLoadedData.value = true
+                }
 
                 val weeklyPlan = remember { WeeklyPlan() }
-                LaunchedEffect(viewModel.timeline.toList(), viewModel.workoutHistory.toList()) {
-                    sharedPreferences.edit()
-                        .putString("timeline_json", viewModel.exportTimelineToJson())
-                        .putString("workout_history_json", viewModel.exportWorkoutHistoryToJson())
-                        .apply()
+                LaunchedEffect(Unit) {
+                    snapshotFlow { viewModel.exportTimelineToJson() }
+                        .collect { timelineJson ->
+                            sharedPreferences.edit()
+                                .putString("timeline_json", timelineJson)
+                                .apply()
+                        }
+                }
+
+                LaunchedEffect(Unit) {
+                    snapshotFlow { viewModel.exportWorkoutHistoryToJson() }
+                        .collect { workoutHistoryJson ->
+                            sharedPreferences.edit()
+                                .putString("workout_history_json", workoutHistoryJson)
+                                .apply()
+                        }
                 }
 
                 NavHost(
