@@ -7,6 +7,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.example.mygymbroapp.R
 import com.example.mygymbroapp.model.*
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 
 
 
@@ -165,6 +167,17 @@ class GymViewModel : ViewModel() {
         appName = "GymBroApp",
         logoRes = R.drawable.ic_launcher_foreground
     )
+    // 🔐 MONETIZACIÓN — ESTADO PREMIUM (FASE 4.3)
+    var isPremiumUser by mutableStateOf(false)
+        private set
+
+    fun activatePremium() {
+        isPremiumUser = true
+    }
+
+    fun deactivatePremium() {
+        isPremiumUser = false
+    }
     var userProfile by mutableStateOf(UserProfile())
         private set
 
@@ -175,6 +188,35 @@ class GymViewModel : ViewModel() {
     var activeWorkout: ActiveWorkout? by mutableStateOf(null)
         private set
     var selectedDay: Int by mutableStateOf(0)
+    private val gson = Gson()
+
+    fun exportTimelineToJson(): String {
+        return gson.toJson(timeline)
+    }
+
+    fun importTimelineFromJson(json: String) {
+        if (json.isBlank()) return
+
+        val type = object : TypeToken<List<WeekEvent>>() {}.type
+        val savedTimeline: List<WeekEvent> = gson.fromJson(json, type) ?: emptyList()
+
+        timeline.clear()
+        timeline.addAll(savedTimeline)
+    }
+
+    fun exportWorkoutHistoryToJson(): String {
+        return gson.toJson(workoutHistory)
+    }
+
+    fun importWorkoutHistoryFromJson(json: String) {
+        if (json.isBlank()) return
+
+        val type = object : TypeToken<List<CompletedWorkout>>() {}.type
+        val savedHistory: List<CompletedWorkout> = gson.fromJson(json, type) ?: emptyList()
+
+        workoutHistory.clear()
+        workoutHistory.addAll(savedHistory)
+    }
 
     fun addOrUpdateEvent(
         selectedDay: Int,
