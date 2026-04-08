@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -39,6 +40,8 @@ class MainActivity : ComponentActivity() {
                 val savedName = sharedPreferences.getString("name", "") ?: ""
                 val savedNickname = sharedPreferences.getString("nickname", "") ?: ""
                 val savedImageUri = sharedPreferences.getString("imageUri", null)
+                val savedTimelineJson = sharedPreferences.getString("timeline_json", "") ?: ""
+                val savedWorkoutHistoryJson = sharedPreferences.getString("workout_history_json", "") ?: ""
 
                 viewModel.loadUserProfile(
                     idNumber = savedIdNumber,
@@ -46,7 +49,17 @@ class MainActivity : ComponentActivity() {
                     nickname = savedNickname,
                     imageUri = savedImageUri
                 )
+
+                viewModel.importTimelineFromJson(savedTimelineJson)
+                viewModel.importWorkoutHistoryFromJson(savedWorkoutHistoryJson)
+
                 val weeklyPlan = remember { WeeklyPlan() }
+                LaunchedEffect(viewModel.timeline.toList(), viewModel.workoutHistory.toList()) {
+                    sharedPreferences.edit()
+                        .putString("timeline_json", viewModel.exportTimelineToJson())
+                        .putString("workout_history_json", viewModel.exportWorkoutHistoryToJson())
+                        .apply()
+                }
 
                 NavHost(
                     navController = navController,
