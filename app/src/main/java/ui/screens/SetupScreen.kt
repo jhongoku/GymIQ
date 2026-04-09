@@ -128,7 +128,7 @@ fun SetupScreen(
 ) {
 
     var exerciseName by remember { mutableStateOf("") }
-    var selectedDay by remember { mutableStateOf(0) }
+    var selectedDay by remember { mutableStateOf(viewModel.selectedDay) }
     var series by remember { mutableStateOf(1) }
     var insertIndex by remember { mutableStateOf(-1) }
     var deleteRequest by remember { mutableStateOf<Pair<Int, Int>?>(null) }

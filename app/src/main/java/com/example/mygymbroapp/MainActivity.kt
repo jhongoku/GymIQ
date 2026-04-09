@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.material3.Text
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
@@ -16,6 +17,7 @@ import com.example.mygymbroapp.model.WeeklyPlan
 import com.example.mygymbroapp.ui.screens.ComparisonScreen
 import com.example.mygymbroapp.ui.screens.FinishScreen
 import com.example.mygymbroapp.ui.screens.HomeScreen
+import com.example.mygymbroapp.ui.screens.PremiumScreen
 import com.example.mygymbroapp.ui.screens.RestScreen
 import com.example.mygymbroapp.ui.screens.SetupScreen
 import com.example.mygymbroapp.ui.screens.StrengthCalculatorScreen
@@ -37,6 +39,8 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(Unit) {
                     viewModel.deactivatePremium()
                 }
+
+
                 val sharedPreferences = remember {
                     getSharedPreferences("user_profile_prefs", Context.MODE_PRIVATE)
                 }
@@ -125,7 +129,6 @@ class MainActivity : ComponentActivity() {
                             weeklyPlan = weeklyPlan,
                             viewModel = viewModel,
                             onStartTraining = {
-                                viewModel.startWorkoutFromEvent(viewModel.selectedDay)
                                 navController.navigate("training")
                             }
                         )
@@ -157,7 +160,10 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable("comparison") {
-                        ComparisonScreen(viewModel)
+                        ComparisonScreen(
+                            viewModel = viewModel,
+                            navController = navController
+                        )
                     }
                     composable("strength_calculator") {
                         StrengthCalculatorScreen()
@@ -173,6 +179,13 @@ class MainActivity : ComponentActivity() {
                                     .putString("imageUri", viewModel.userProfile.imageUri)
                                     .apply()
 
+                                navController.popBackStack()
+                            }
+                        )
+                    }
+                    composable("premium") {
+                        PremiumScreen(
+                            onBack = {
                                 navController.popBackStack()
                             }
                         )

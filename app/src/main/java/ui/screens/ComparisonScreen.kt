@@ -85,7 +85,8 @@ fun PremiumLockedCard(
 
 @Composable
 fun ComparisonScreen(
-    viewModel: GymViewModel
+    viewModel: GymViewModel,
+    navController: androidx.navigation.NavController
 ) {
 
     val selectedDay = viewModel.selectedDay
@@ -184,15 +185,27 @@ fun ComparisonScreen(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+
         if (shouldShowPremiumUpgrade) {
             PremiumLockedCard(
-                title = "Plan FREE activo",
-                description = "Solo puedes ver tus últimos 3 entrenamientos en esta pantalla. " +
-                        "Activa PREMIUM para desbloquear historial completo y análisis avanzado."
+                title = "Desbloquea todo con GymIQ Premium",
+                description = "Accede a historial ilimitado, análisis avanzado y evolución completa de tus entrenamientos."
             )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Button(
+                onClick = {
+                    navController.navigate("premium")
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Me interesa")
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
         }
+
 
         if (visibleWorkouts.size <= 1) {
 
