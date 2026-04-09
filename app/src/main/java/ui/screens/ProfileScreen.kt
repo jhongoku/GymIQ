@@ -14,6 +14,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import kotlinx.coroutines.delay
@@ -26,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.mygymbroapp.GymViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     viewModel: GymViewModel,
@@ -41,6 +48,14 @@ fun ProfileScreen(
     var bodyWeight by remember { mutableStateOf(profile.bodyWeight) }
     var height by remember { mutableStateOf(profile.height) }
     var goal by remember { mutableStateOf(profile.goal) }
+
+    val goalOptions = listOf(
+        "Hipertrofia",
+        "Fuerza",
+        "Resistencia",
+        "Recomposición corporal"
+    )
+    var goalExpanded by remember { mutableStateOf(false) }
 
     val isIdNumberValid = idNumber.isNotBlank()
     val isNicknameValid = nickname.isNotBlank()
@@ -204,12 +219,41 @@ fun ProfileScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        TextField(
-            value = goal,
-            onValueChange = { goal = it },
-            label = { Text("Objetivo") },
+        ExposedDropdownMenuBox(
+            expanded = goalExpanded,
+            onExpandedChange = { goalExpanded = !goalExpanded },
             modifier = Modifier.fillMaxWidth()
-        )
+        ) {
+            OutlinedTextField(
+                value = goal,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Objetivo") },
+                placeholder = { Text("Selecciona un objetivo") },
+                trailingIcon = {
+                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = goalExpanded)
+                },
+                modifier = Modifier
+                    .menuAnchor()
+                    .fillMaxWidth()
+            )
+
+            DropdownMenu(
+                expanded = goalExpanded,
+                onDismissRequest = { goalExpanded = false },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                goalOptions.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(option) },
+                        onClick = {
+                            goal = option
+                            goalExpanded = false
+                        }
+                    )
+                }
+            }
+        }
 
         Spacer(modifier = Modifier.height(32.dp))
 
