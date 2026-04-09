@@ -138,6 +138,32 @@ fun HomeScreen(
         }
 
         Spacer(modifier = Modifier.height(36.dp))
+        val goal = profile.goal
+
+        val recommendationText = when (goal) {
+            "Hipertrofia" -> "💪 Hoy enfócate en volumen progresivo"
+            "Fuerza" -> "🏋️ Hoy prioriza cargas altas y técnica"
+            "Resistencia" -> "🔥 Mantén repeticiones altas y ritmo constante"
+            "Recomposición corporal" -> "⚖️ Equilibra fuerza y constancia hoy"
+            else -> null
+        }
+
+        if (recommendationText != null) {
+            Text(
+                text = "Recomendación del día",
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = recommendationText,
+                color = Color(0xFF1976D2),
+                style = MaterialTheme.typography.bodyMedium
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+        }
         Button(
             onClick = { onOpenProfile() },
             modifier = Modifier.fillMaxWidth()
