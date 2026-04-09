@@ -68,7 +68,44 @@ fun PremiumScreen(
             }
         }
 
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text(
+                    text = "Estado actual",
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = "La activación de GymIQ Premium por compra o suscripción aún no está disponible en esta versión."
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Por ahora esta pantalla deja preparada la base visual para una futura integración de pagos."
+                )
+            }
+        }
+
         Spacer(modifier = Modifier.height(24.dp))
+
+        Button(
+            onClick = {},
+            enabled = false,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Activación próximamente")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         Button(
             onClick = onBack,
