@@ -194,13 +194,21 @@ fun ComparisonScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            Text(
+                text = "La activación por compra o suscripción llegará en una próxima actualización.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             Button(
                 onClick = {
                     navController.navigate("premium")
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Me interesa")
+                Text("Ver beneficios premium")
             }
 
             Spacer(modifier = Modifier.height(16.dp))
