@@ -33,7 +33,7 @@ fun PremiumScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
-            text = "Desbloquea funciones avanzadas para seguir tu progreso con más detalle.",
+            text = "Lleva tu progreso al siguiente nivel con historial completo, análisis avanzados y una vista más profunda de tu evolución.",
             style = MaterialTheme.typography.bodyLarge
         )
 
@@ -46,7 +46,7 @@ fun PremiumScreen(
                 modifier = Modifier.padding(16.dp)
             ) {
                 Text(
-                    text = "Incluye:",
+                    text = "Beneficios premium",
                     style = MaterialTheme.typography.titleMedium
                 )
 
@@ -77,20 +77,20 @@ fun PremiumScreen(
                 modifier = Modifier.padding(16.dp)
             ) {
                 Text(
-                    text = "Estado actual",
+                    text = "Disponibilidad",
                     style = MaterialTheme.typography.titleMedium
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "La activación de GymIQ Premium por compra o suscripción aún no está disponible en esta versión."
+                    text = "La activación de GymIQ Premium por compra o suscripción todavía no está habilitada en esta versión."
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Por ahora esta pantalla deja preparada la base visual para una futura integración de pagos."
+                    text = "Estamos dejando lista la base para habilitar esta función en una próxima actualización."
                 )
             }
         }
@@ -102,7 +102,7 @@ fun PremiumScreen(
             enabled = false,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Activación próximamente")
+            Text("Disponible próximamente")
         }
 
         Spacer(modifier = Modifier.height(12.dp))
