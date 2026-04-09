@@ -256,6 +256,29 @@ fun ProfileScreen(
         }
 
         Spacer(modifier = Modifier.height(32.dp))
+        val recommendationText = when (goal) {
+            "Hipertrofia" -> "💪 Prioriza volumen progresivo y buena recuperación"
+            "Fuerza" -> "🏋️ Enfócate en cargas altas y técnica correcta"
+            "Resistencia" -> "🔥 Trabaja más repeticiones y descansos controlados"
+            "Recomposición corporal" -> "⚖️ Combina fuerza, constancia y control nutricional"
+            else -> null
+        }
+
+        if (recommendationText != null) {
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = "Recomendación:",
+                color = Color.Gray
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = recommendationText,
+                color = Color(0xFF1976D2)
+            )
+        }
 
         Button(
             onClick = {
