@@ -6,6 +6,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
@@ -36,6 +38,9 @@ fun ProfileScreen(
     var name by remember { mutableStateOf(profile.name) }
     var nickname by remember { mutableStateOf(profile.nickname) }
     var selectedImageUri by remember { mutableStateOf(profile.imageUri) }
+    var bodyWeight by remember { mutableStateOf(profile.bodyWeight) }
+    var height by remember { mutableStateOf(profile.height) }
+    var goal by remember { mutableStateOf(profile.goal) }
 
     val isIdNumberValid = idNumber.isNotBlank()
     val isNicknameValid = nickname.isNotBlank()
@@ -72,6 +77,7 @@ fun ProfileScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -178,6 +184,33 @@ fun ProfileScreen(
             )
         }
 
+        Spacer(modifier = Modifier.height(16.dp))
+
+        TextField(
+            value = bodyWeight,
+            onValueChange = { bodyWeight = it },
+            label = { Text("Peso corporal (kg)") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        TextField(
+            value = height,
+            onValueChange = { height = it },
+            label = { Text("Altura (cm)") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        TextField(
+            value = goal,
+            onValueChange = { goal = it },
+            label = { Text("Objetivo") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
         Spacer(modifier = Modifier.height(32.dp))
 
         Button(
@@ -187,7 +220,10 @@ fun ProfileScreen(
                         idNumber = idNumber,
                         name = name,
                         nickname = nickname,
-                        imageUri = selectedImageUri
+                        imageUri = selectedImageUri,
+                        bodyWeight = bodyWeight,
+                        height = height,
+                        goal = goal
                     )
 
                     showSuccessMessage = true

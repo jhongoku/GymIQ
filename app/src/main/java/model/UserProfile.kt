@@ -4,5 +4,8 @@ data class UserProfile(
     val idNumber: String = "",
     val name: String = "",
     val nickname: String = "",
-    val imageUri: String? = null
+    val imageUri: String? = null,
+    val bodyWeight: String = "",
+    val height: String = "",
+    val goal: String = ""
 )

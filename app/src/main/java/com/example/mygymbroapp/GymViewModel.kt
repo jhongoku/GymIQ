@@ -277,26 +277,38 @@ class GymViewModel : ViewModel() {
         idNumber: String,
         name: String,
         nickname: String,
-        imageUri: String?
+        imageUri: String?,
+        bodyWeight: String,
+        height: String,
+        goal: String
     ) {
         userProfile = userProfile.copy(
             idNumber = idNumber,
             name = name,
             nickname = nickname,
-            imageUri = imageUri
+            imageUri = imageUri,
+            bodyWeight = bodyWeight,
+            height = height,
+            goal = goal
         )
     }
     fun loadUserProfile(
         idNumber: String,
         name: String,
         nickname: String,
-        imageUri: String?
+        imageUri: String?,
+        bodyWeight: String,
+        height: String,
+        goal: String
     ) {
         userProfile = UserProfile(
             idNumber = idNumber,
             name = name,
             nickname = nickname,
-            imageUri = imageUri
+            imageUri = imageUri,
+            bodyWeight = bodyWeight,
+            height = height,
+            goal = goal
         )
     }
     fun startWorkoutFromEvent(dayIndex: Int) {

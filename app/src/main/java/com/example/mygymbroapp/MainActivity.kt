@@ -49,6 +49,9 @@ class MainActivity : ComponentActivity() {
                 val savedName = sharedPreferences.getString("name", "") ?: ""
                 val savedNickname = sharedPreferences.getString("nickname", "") ?: ""
                 val savedImageUri = sharedPreferences.getString("imageUri", null)
+                val savedBodyWeight = sharedPreferences.getString("bodyWeight", "") ?: ""
+                val savedHeight = sharedPreferences.getString("height", "") ?: ""
+                val savedGoal = sharedPreferences.getString("goal", "") ?: ""
                 val savedTimelineJson = sharedPreferences.getString("timeline_json", "") ?: ""
                 val savedWorkoutHistoryJson = sharedPreferences.getString("workout_history_json", "") ?: ""
 
@@ -56,7 +59,10 @@ class MainActivity : ComponentActivity() {
                     idNumber = savedIdNumber,
                     name = savedName,
                     nickname = savedNickname,
-                    imageUri = savedImageUri
+                    imageUri = savedImageUri,
+                    bodyWeight = savedBodyWeight,
+                    height = savedHeight,
+                    goal = savedGoal
                 )
 
                 val hasLoadedData = remember { mutableStateOf(false) }
@@ -173,10 +179,14 @@ class MainActivity : ComponentActivity() {
                             viewModel = viewModel,
                             onSave = {
                                 sharedPreferences.edit()
+                                sharedPreferences.edit()
                                     .putString("idNumber", viewModel.userProfile.idNumber)
                                     .putString("name", viewModel.userProfile.name)
                                     .putString("nickname", viewModel.userProfile.nickname)
                                     .putString("imageUri", viewModel.userProfile.imageUri)
+                                    .putString("bodyWeight", viewModel.userProfile.bodyWeight)
+                                    .putString("height", viewModel.userProfile.height)
+                                    .putString("goal", viewModel.userProfile.goal)
                                     .apply()
 
                                 navController.popBackStack()
