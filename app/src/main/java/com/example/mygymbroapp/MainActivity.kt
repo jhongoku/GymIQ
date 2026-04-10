@@ -52,6 +52,8 @@ class MainActivity : ComponentActivity() {
                 val savedBodyWeight = sharedPreferences.getString("bodyWeight", "") ?: ""
                 val savedHeight = sharedPreferences.getString("height", "") ?: ""
                 val savedGoal = sharedPreferences.getString("goal", "") ?: ""
+                val savedGymId = sharedPreferences.getString("gymId", "") ?: ""
+                val savedGymName = sharedPreferences.getString("gymName", "") ?: ""
                 val savedTimelineJson = sharedPreferences.getString("timeline_json", "") ?: ""
                 val savedWorkoutHistoryJson = sharedPreferences.getString("workout_history_json", "") ?: ""
 
@@ -62,7 +64,9 @@ class MainActivity : ComponentActivity() {
                     imageUri = savedImageUri,
                     bodyWeight = savedBodyWeight,
                     height = savedHeight,
-                    goal = savedGoal
+                    goal = savedGoal,
+                    gymId = savedGymId,
+                    gymName = savedGymName
                 )
 
                 val hasLoadedData = remember { mutableStateOf(false) }
@@ -98,6 +102,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     composable("splash") {
                         SplashScreen(
+                            viewModel = viewModel,
                             onSplashFinished = {
                                 navController.navigate("home") {
                                     popUpTo("splash") { inclusive = true }
@@ -179,7 +184,6 @@ class MainActivity : ComponentActivity() {
                             viewModel = viewModel,
                             onSave = {
                                 sharedPreferences.edit()
-                                sharedPreferences.edit()
                                     .putString("idNumber", viewModel.userProfile.idNumber)
                                     .putString("name", viewModel.userProfile.name)
                                     .putString("nickname", viewModel.userProfile.nickname)
@@ -187,6 +191,8 @@ class MainActivity : ComponentActivity() {
                                     .putString("bodyWeight", viewModel.userProfile.bodyWeight)
                                     .putString("height", viewModel.userProfile.height)
                                     .putString("goal", viewModel.userProfile.goal)
+                                    .putString("gymId", viewModel.userProfile.gymId)
+                                    .putString("gymName", viewModel.userProfile.gymName)
                                     .apply()
 
                                 navController.popBackStack()

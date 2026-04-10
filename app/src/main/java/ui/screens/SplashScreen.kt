@@ -12,17 +12,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.example.mygymbroapp.GymViewModel
 import com.example.mygymbroapp.R
 import kotlinx.coroutines.delay
 
 @Composable
 fun SplashScreen(
+    viewModel: GymViewModel,
     onSplashFinished: () -> Unit
 ) {
     LaunchedEffect(Unit) {
@@ -30,10 +33,24 @@ fun SplashScreen(
         onSplashFinished()
     }
 
+    val profile by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { viewModel.userProfile } }
+
+    val gymNameToShow = if (profile.gymName.isNotBlank()) {
+        profile.gymName
+    } else {
+        "GymIQ"
+    }
+
+    val subtitleToShow = if (profile.gymName.isNotBlank()) {
+        "Powered by GymIQ"
+    } else {
+        "Tu asistente de entrenamiento"
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(androidx.compose.ui.graphics.Color.Black),
+            .background(Color.Black),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -47,7 +64,7 @@ fun SplashScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
-            text = "GymIQ",
+            text = gymNameToShow,
             style = MaterialTheme.typography.headlineLarge,
             color = Color.White
         )
@@ -55,7 +72,7 @@ fun SplashScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Tu asistente de entrenamiento",
+            text = subtitleToShow,
             style = MaterialTheme.typography.bodyLarge,
             color = Color.White
         )

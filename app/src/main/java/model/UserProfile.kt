@@ -7,5 +7,7 @@ data class UserProfile(
     val imageUri: String? = null,
     val bodyWeight: String = "",
     val height: String = "",
-    val goal: String = ""
+    val goal: String = "",
+    val gymId: String = "",
+    val gymName: String = ""
 )

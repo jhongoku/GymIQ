@@ -279,6 +279,34 @@ fun ProfileScreen(
                 color = Color(0xFF1976D2)
             )
         }
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "Gimnasio asignado:",
+            color = Color.Gray
+        )
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Text(
+            text = if (profile.gymName.isNotBlank()) {
+                profile.gymName
+            } else {
+                "Sin gimnasio asignado"
+            },
+            color = Color(0xFF1976D2)
+        )
+
+        if (profile.gymId.isNotBlank()) {
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = "ID: ${profile.gymId}",
+                color = Color.Gray
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
 
         Button(
             onClick = {
@@ -290,7 +318,9 @@ fun ProfileScreen(
                         imageUri = selectedImageUri,
                         bodyWeight = bodyWeight,
                         height = height,
-                        goal = goal
+                        goal = goal,
+                        gymId = profile.gymId,
+                        gymName = profile.gymName
                     )
 
                     showSuccessMessage = true
