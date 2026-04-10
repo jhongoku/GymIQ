@@ -68,6 +68,20 @@ class MainActivity : ComponentActivity() {
                     gymId = savedGymId,
                     gymName = savedGymName
                 )
+                // 🔥 ASIGNACIÓN LOCAL DE GIMNASIO (TEMPORAL FASE 6.2)
+                if (viewModel.userProfile.gymId.isBlank()) {
+                    viewModel.updateUserProfile(
+                        idNumber = viewModel.userProfile.idNumber,
+                        name = viewModel.userProfile.name,
+                        nickname = viewModel.userProfile.nickname,
+                        imageUri = viewModel.userProfile.imageUri,
+                        bodyWeight = viewModel.userProfile.bodyWeight,
+                        height = viewModel.userProfile.height,
+                        goal = viewModel.userProfile.goal,
+                        gymId = "gym_iron_001",
+                        gymName = "Gym Iron"
+                    )
+                }
 
                 val hasLoadedData = remember { mutableStateOf(false) }
 

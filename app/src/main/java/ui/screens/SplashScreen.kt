@@ -54,8 +54,14 @@ fun SplashScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        val logoResToShow = if (profile.gymId == "gym_iron_001") {
+            R.drawable.logo_gym_iron
+        } else {
+            R.drawable.logo_gymiq
+        }
+
         Image(
-            painter = painterResource(id = R.drawable.logo_gymiq),
+            painter = painterResource(id = logoResToShow),
             contentDescription = "Logo GymIQ",
             modifier = Modifier.size(180.dp),
             contentScale = ContentScale.Fit

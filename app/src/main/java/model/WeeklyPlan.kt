@@ -25,8 +25,3 @@ enum class EventType {
     TRAINING,
     REST
 }
-
-data class AppConfig(
-    val appName: String,
-    val logoRes: Int
-)

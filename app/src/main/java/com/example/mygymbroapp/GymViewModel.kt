@@ -164,8 +164,8 @@ class GymViewModel : ViewModel() {
     }
 
     val appConfig = AppConfig(
-        appName = "GymBroApp",
-        logoRes = R.drawable.ic_launcher_foreground
+        appName = "GymIQ",
+        defaultLogoRes = R.drawable.ic_launcher_foreground
     )
     // 🔐 MONETIZACIÓN — ESTADO PREMIUM (FASE 4.3)
     var isPremiumUser by mutableStateOf(false)
