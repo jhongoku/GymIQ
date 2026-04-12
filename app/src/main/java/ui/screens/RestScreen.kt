@@ -1,6 +1,7 @@
 package com.example.mygymbroapp.ui.screens
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +35,12 @@ fun RestScreen(
         ToneGenerator(AudioManager.STREAM_ALARM, 100)
     }
     var hasFinished by remember { mutableStateOf(false) }
+
+    val gymPrimaryColor = Color(0xFFD32F2F)
+    val primaryTextColor = Color.White
+    val primaryButtonColor = Color.Black
+
+
 
     DisposableEffect(Unit) {
         onDispose {
@@ -75,7 +82,9 @@ fun RestScreen(
     }
 
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(gymPrimaryColor),
         contentAlignment = Alignment.Center
     ) {
 
@@ -114,7 +123,8 @@ fun RestScreen(
                     text = "${timeLeft / 60}:${
                         (timeLeft % 60).toString().padStart(2, '0')
                     }",
-                    style = MaterialTheme.typography.headlineLarge
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = primaryTextColor
                 )
             }
             if (hasFinished) {
@@ -123,14 +133,18 @@ fun RestScreen(
                 Text(
                     text = "Listo para continuar",
                     style = MaterialTheme.typography.titleLarge,
-                    color = Color(0xFF2E7D32)
+                    color = primaryTextColor // blanco
                 )
             }
 
             Spacer(modifier = Modifier.size(40.dp))
 
             Button(
-                onClick = { onRestFinished() }
+                onClick = { onRestFinished() },
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = primaryButtonColor,
+                    contentColor = Color.White
+                )
             ) {
                 Text(if (hasFinished) "Volver al entrenamiento" else "Terminar descanso")
             }
