@@ -54,33 +54,48 @@ class MainActivity : ComponentActivity() {
                 val savedGoal = sharedPreferences.getString("goal", "") ?: ""
                 val savedGymId = sharedPreferences.getString("gymId", "") ?: ""
                 val savedGymName = sharedPreferences.getString("gymName", "") ?: ""
+                val savedGymPrimaryColorHex = sharedPreferences.getString("gymPrimaryColorHex", "") ?: ""
                 val savedTimelineJson = sharedPreferences.getString("timeline_json", "") ?: ""
                 val savedWorkoutHistoryJson = sharedPreferences.getString("workout_history_json", "") ?: ""
+                val isProfileReady = remember { mutableStateOf(false) }
 
-                viewModel.loadUserProfile(
-                    idNumber = savedIdNumber,
-                    name = savedName,
-                    nickname = savedNickname,
-                    imageUri = savedImageUri,
-                    bodyWeight = savedBodyWeight,
-                    height = savedHeight,
-                    goal = savedGoal,
-                    gymId = savedGymId,
-                    gymName = savedGymName
-                )
-                // 🔥 ASIGNACIÓN LOCAL DE GIMNASIO (TEMPORAL FASE 6.2)
-                if (viewModel.userProfile.gymId.isBlank()) {
-                    viewModel.updateUserProfile(
-                        idNumber = viewModel.userProfile.idNumber,
-                        name = viewModel.userProfile.name,
-                        nickname = viewModel.userProfile.nickname,
-                        imageUri = viewModel.userProfile.imageUri,
-                        bodyWeight = viewModel.userProfile.bodyWeight,
-                        height = viewModel.userProfile.height,
-                        goal = viewModel.userProfile.goal,
-                        gymId = "gym_iron_001",
-                        gymName = "Gym Iron"
+                LaunchedEffect(Unit) {
+                    viewModel.loadUserProfile(
+                        idNumber = savedIdNumber,
+                        name = savedName,
+                        nickname = savedNickname,
+                        imageUri = savedImageUri,
+                        bodyWeight = savedBodyWeight,
+                        height = savedHeight,
+                        goal = savedGoal,
+                        gymId = savedGymId,
+                        gymName = savedGymName,
+                        gymPrimaryColorHex = savedGymPrimaryColorHex
                     )
+
+                    // 🔥 ASIGNACIÓN LOCAL DE GIMNASIO (TEMPORAL FASE 6.2)
+                    if (viewModel.userProfile.gymId.isBlank()) {
+                        viewModel.updateUserProfile(
+                            idNumber = viewModel.userProfile.idNumber,
+                            name = viewModel.userProfile.name,
+                            nickname = viewModel.userProfile.nickname,
+                            imageUri = viewModel.userProfile.imageUri,
+                            bodyWeight = viewModel.userProfile.bodyWeight,
+                            height = viewModel.userProfile.height,
+                            goal = viewModel.userProfile.goal,
+                            gymId = "gym_iron_001",
+                            gymName = "Gym Iron",
+                            gymPrimaryColorHex = "#D32F2F"
+                        )
+
+                        sharedPreferences.edit()
+                            .putString("gymId", "gym_iron_001")
+                            .putString("gymName", "Gym Iron")
+                            .putString("gymPrimaryColorHex", "#D32F2F")
+                            .apply()
+                    }
+
+                    isProfileReady.value = true
                 }
 
                 val hasLoadedData = remember { mutableStateOf(false) }
@@ -115,14 +130,16 @@ class MainActivity : ComponentActivity() {
                     startDestination = "splash"
                 ) {
                     composable("splash") {
-                        SplashScreen(
-                            viewModel = viewModel,
-                            onSplashFinished = {
-                                navController.navigate("home") {
-                                    popUpTo("splash") { inclusive = true }
+                        if (isProfileReady.value) {
+                            SplashScreen(
+                                viewModel = viewModel,
+                                onSplashFinished = {
+                                    navController.navigate("home") {
+                                        popUpTo("splash") { inclusive = true }
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
                     composable("home") {
                         HomeScreen(
@@ -207,6 +224,7 @@ class MainActivity : ComponentActivity() {
                                     .putString("goal", viewModel.userProfile.goal)
                                     .putString("gymId", viewModel.userProfile.gymId)
                                     .putString("gymName", viewModel.userProfile.gymName)
+                                    .putString("gymPrimaryColorHex", viewModel.userProfile.gymPrimaryColorHex)
                                     .apply()
 
                                 navController.popBackStack()

@@ -12,6 +12,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.*
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.mygymbroapp.model.SetData
@@ -25,6 +26,7 @@ import com.example.mygymbroapp.model.EventType
 import com.example.mygymbroapp.model.Exercise
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.verticalScroll
@@ -147,6 +149,19 @@ fun SetupScreen(
     val weights = remember { mutableStateListOf<String>() }
     val repetitions = remember { mutableStateListOf<String>() }
 
+    val gymPrimaryColor = try {
+        Color(android.graphics.Color.parseColor(viewModel.userProfile.gymPrimaryColorHex))
+    } catch (e: Exception) {
+        Color(android.graphics.Color.parseColor(viewModel.appConfig.defaultPrimaryColorHex))
+    }
+
+    val primaryTextColor = Color.White
+    val secondaryButtonColor = Color.Black
+    val unselectedButtonColor = Color(0xFF5F677A)
+    val panelBackgroundColor = Color.White
+    val panelTextColor = Color.Black
+    val cardBackgroundColor = Color(0xFFF2F2F7)
+    val inputBackgroundColor = Color.White
 
     LaunchedEffect(series) {
 
@@ -190,11 +205,15 @@ fun SetupScreen(
 
     Column(
         modifier = Modifier
+            .background(gymPrimaryColor)
             .padding(16.dp)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Selecciona el día")
+        Text(
+            text = "Selecciona el día",
+            color = primaryTextColor
+        )
 
         Row(
             modifier = Modifier
@@ -213,16 +232,20 @@ fun SetupScreen(
                     colors = ButtonDefaults.buttonColors(
                         containerColor =
                             if (selectedDay == i)
-                                MaterialTheme.colorScheme.primary
+                                secondaryButtonColor
                             else
-                                MaterialTheme.colorScheme.secondary
+                                unselectedButtonColor,
+                        contentColor = Color.White
                     )
                 ) {
                     Text("Día ${i + 1}")
                 }
             }
         }
-        Text("Gym Bro Tracker")
+        Text(
+            text = "Gym Bro Tracker",
+            color = primaryTextColor
+        )
 
         if (viewModel.timeline.isNotEmpty()) {
             deleteRequest?.let { (eventIndex, exerciseIndex) ->
@@ -253,13 +276,17 @@ fun SetupScreen(
 
                     Column(
                         modifier = Modifier
-                            .width(300.dp) // 🔥 CLAVE
+                            .width(300.dp)
+                            .background(panelBackgroundColor)
                             .border(1.dp, Color.Gray)
                             .padding(6.dp)
                     ) {
 
                         val title = "Día ${event.dayIndex + 1}"
-                        Text(text = title)
+                        Text(
+                            text = title,
+                            color = panelTextColor
+                        )
 
                         Spacer(modifier = Modifier.height(6.dp))
 
@@ -269,10 +296,26 @@ fun SetupScreen(
                             Spacer(modifier = Modifier.height(4.dp))
                             // 🔥 HEADER GLOBAL (SOLO UNA VEZ)
                             Row(modifier = Modifier.fillMaxWidth()) {
-                                Text("Ejercicio", modifier = Modifier.weight(2.5f))
-                                Text("Peso", modifier = Modifier.weight(1f))
-                                Text("", modifier = Modifier.weight(0.5f))
-                                Text("Reps", modifier = Modifier.weight(1f))
+                                Text(
+                                    text = "Ejercicio",
+                                    modifier = Modifier.weight(2.5f),
+                                    color = panelTextColor
+                                )
+                                Text(
+                                    text = "Peso",
+                                    modifier = Modifier.weight(1f),
+                                    color = panelTextColor
+                                )
+                                Text(
+                                    text = "",
+                                    modifier = Modifier.weight(0.5f),
+                                    color = panelTextColor
+                                )
+                                Text(
+                                    text = "Reps",
+                                    modifier = Modifier.weight(1f),
+                                    color = panelTextColor
+                                )
                             }
 
                             Spacer(modifier = Modifier.height(6.dp))
@@ -320,7 +363,8 @@ fun SetupScreen(
                                                     text = "💪 ${exercise.name}",
                                                     modifier = Modifier.weight(2f),
                                                     maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    color = panelTextColor
                                                 )
                                             } else {
                                                 Spacer(modifier = Modifier.weight(2f))
@@ -328,17 +372,20 @@ fun SetupScreen(
 
                                             Text(
                                                 text = "${set.weight}",
-                                                modifier = Modifier.weight(1f)
+                                                modifier = Modifier.weight(1f),
+                                                color = panelTextColor
                                             )
 
                                             Text(
                                                 text = " x ",
-                                                modifier = Modifier.weight(0.5f)
+                                                modifier = Modifier.weight(0.5f),
+                                                color = panelTextColor
                                             )
 
                                             Text(
                                                 text = "${set.reps}",
-                                                modifier = Modifier.weight(1f)
+                                                modifier = Modifier.weight(1f),
+                                                color = panelTextColor
                                             )
                                         }
                                     }
@@ -362,10 +409,16 @@ fun SetupScreen(
 
         if (currentDayPlan != null && currentDayPlan.exercises.isNotEmpty()) {
 
-            Text("Ejercicios del día:")
+            Text(
+                text = "Ejercicios del día:",
+                color = primaryTextColor
+            )
 
             currentDayPlan.exercises.forEach {
-                Text("- ${it.name}")
+                Text(
+                    text = "- ${it.name}",
+                    color = primaryTextColor
+                )
             }
         }
 
@@ -377,7 +430,8 @@ fun SetupScreen(
 
             Text(
                 text = "🧠 Recomendaciones del día",
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
+                color = primaryTextColor
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -386,48 +440,63 @@ fun SetupScreen(
 
                 Text(
                     text = "💪 $name",
-                    style = MaterialTheme.typography.titleSmall
+                    style = MaterialTheme.typography.titleSmall,
+                    color = primaryTextColor
                 )
 
                 Text(
-                    text = "Último registro: ${rec.lastWeight.toInt()}kg x ${rec.lastReps}"
-                )
-
-                Text("Sugerido:")
-
-                Text(
-                    text = "→ ${rec.suggestedWeight.toInt()}kg x ${rec.lastReps}-${rec.suggestedReps}"
+                    text = "Último registro: ${rec.lastWeight.toInt()}kg x ${rec.lastReps}",
+                    color = primaryTextColor
                 )
 
                 Text(
-                    text = "→ o ${rec.lastWeight.toInt()}kg x ${rec.suggestedReps}"
+                    text = "Sugerido:",
+                    color = primaryTextColor
+                )
+
+                Text(
+                    text = "→ ${rec.suggestedWeight.toInt()}kg x ${rec.lastReps}-${rec.suggestedReps}",
+                    color = primaryTextColor
+                )
+
+                Text(
+                    text = "→ o ${rec.lastWeight.toInt()}kg x ${rec.suggestedReps}",
+                    color = primaryTextColor
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
             }
         }
 
-        Text("¿Qué ejercicio estás haciendo?")
+        Text(
+            text = "¿Qué ejercicio estás haciendo?",
+            color = primaryTextColor
+        )
 
         if (hasReachedFreeExerciseLimit) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Card(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                colors = androidx.compose.material3.CardDefaults.cardColors(
+                    containerColor = cardBackgroundColor
+                )
             ) {
                 Column(
                     modifier = Modifier.padding(12.dp)
                 ) {
                     Text(
                         text = "Límite FREE alcanzado",
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        color = panelTextColor
                     )
 
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
                         text = "El plan FREE permite máximo 3 ejercicios por día. " +
-                                "Activa PREMIUM para agregar ejercicios ilimitados."
+                                "Activa PREMIUM para agregar ejercicios ilimitados.",
+                        color = panelTextColor
                     )
                 }
             }
@@ -446,25 +515,30 @@ fun SetupScreen(
 
             Text(
                 text = "🧠 Recomendación",
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
+                color = primaryTextColor
             )
 
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Último registro: ${recommendation.lastWeight.toInt()}kg x ${recommendation.lastReps}"
+                text = "Último registro: ${recommendation.lastWeight.toInt()}kg x ${recommendation.lastReps}",
+                color = primaryTextColor
             )
 
             Text(
-                text = "Sugerido:"
+                text = "Sugerido:",
+                color = primaryTextColor
             )
 
             Text(
-                text = "→ ${recommendation.suggestedWeight.toInt()}kg x ${recommendation.lastReps}-${recommendation.suggestedReps}"
+                text = "→ ${recommendation.suggestedWeight.toInt()}kg x ${recommendation.lastReps}-${recommendation.suggestedReps}",
+                color = primaryTextColor
             )
 
             Text(
-                text = "→ o ${recommendation.lastWeight.toInt()}kg x ${recommendation.suggestedReps}"
+                text = "→ o ${recommendation.lastWeight.toInt()}kg x ${recommendation.suggestedReps}",
+                color = primaryTextColor
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -475,10 +549,24 @@ fun SetupScreen(
             onValueChange = {
                 exerciseName = it
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = inputBackgroundColor,
+                unfocusedContainerColor = inputBackgroundColor,
+                disabledContainerColor = inputBackgroundColor,
+                focusedTextColor = panelTextColor,
+                unfocusedTextColor = panelTextColor,
+                disabledTextColor = panelTextColor,
+                focusedLabelColor = Color.DarkGray,
+                unfocusedLabelColor = Color.DarkGray,
+                cursorColor = secondaryButtonColor
+            )
         )
 
-        Text("¿Cuántas series?")
+        Text(
+            text = "¿Cuántas series?",
+            color = primaryTextColor
+        )
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 
@@ -489,9 +577,10 @@ fun SetupScreen(
                     colors = ButtonDefaults.buttonColors(
                         containerColor =
                             if (series == i)
-                                MaterialTheme.colorScheme.primary
+                                secondaryButtonColor
                             else
-                                MaterialTheme.colorScheme.secondary
+                                unselectedButtonColor,
+                        contentColor = Color.White
                     )
                 ) {
                     Text("$i")
@@ -499,7 +588,10 @@ fun SetupScreen(
             }
         }
 
-        Text("Series seleccionadas: $series")
+        Text(
+            text = "Series seleccionadas: $series",
+            color = primaryTextColor
+        )
 
         if (weights.size < series) {
             repeat(series - weights.size) {
@@ -515,7 +607,10 @@ fun SetupScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
 
-                Text("Serie ${index + 1}")
+                Text(
+                    text = "Serie ${index + 1}",
+                    color = primaryTextColor
+                )
 
                 TextField(
                     value = weights.getOrNull(index) ?: "",
@@ -525,7 +620,18 @@ fun SetupScreen(
                         }
                     },
                     label = { Text("Peso") },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = inputBackgroundColor,
+                        unfocusedContainerColor = inputBackgroundColor,
+                        disabledContainerColor = inputBackgroundColor,
+                        focusedTextColor = panelTextColor,
+                        unfocusedTextColor = panelTextColor,
+                        disabledTextColor = panelTextColor,
+                        focusedLabelColor = Color.DarkGray,
+                        unfocusedLabelColor = Color.DarkGray,
+                        cursorColor = secondaryButtonColor
+                    )
                 )
 
                 TextField(
@@ -536,7 +642,18 @@ fun SetupScreen(
                         }
                     },
                     label = { Text("Reps") },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = inputBackgroundColor,
+                        unfocusedContainerColor = inputBackgroundColor,
+                        disabledContainerColor = inputBackgroundColor,
+                        focusedTextColor = panelTextColor,
+                        unfocusedTextColor = panelTextColor,
+                        disabledTextColor = panelTextColor,
+                        focusedLabelColor = Color.DarkGray,
+                        unfocusedLabelColor = Color.DarkGray,
+                        cursorColor = secondaryButtonColor
+                    )
                 )
             }
         }
@@ -575,7 +692,13 @@ fun SetupScreen(
                 }
             },
             enabled = !hasReachedFreeExerciseLimit || isEditingExistingExercise,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = secondaryButtonColor,
+                contentColor = Color.White,
+                disabledContainerColor = secondaryButtonColor,
+                disabledContentColor = Color.White
+            )
         ) {
             Text("Agregar ejercicio")
         }
@@ -590,7 +713,11 @@ fun SetupScreen(
 
                 onStartTraining(WorkoutData("", emptyList()))
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = secondaryButtonColor,
+                contentColor = Color.White
+            )
         ) {
             Text("Comenzar entrenamiento")
         }

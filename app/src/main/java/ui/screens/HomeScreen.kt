@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -20,7 +21,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mygymbroapp.GymViewModel
+import android.graphics.Color.parseColor
 
+private fun parseGymColorOrDefault(colorHex: String): Color {
+    return try {
+        if (colorHex.isBlank()) {
+            Color(0xFFD32F2F)
+        } else {
+            Color(parseColor(colorHex))
+        }
+    } catch (e: Exception) {
+        Color(0xFFD32F2F)
+    }
+}
 @Composable
 fun HomeScreen(
     viewModel: GymViewModel = viewModel(),
@@ -33,6 +46,7 @@ fun HomeScreen(
 
     val config = viewModel.appConfig
     val profile = viewModel.userProfile
+    val gymColor = parseGymColorOrDefault(profile.gymPrimaryColorHex)
     val hasProfileData = profile.idNumber.isNotBlank() ||
             profile.name.isNotBlank() ||
             profile.nickname.isNotBlank()
@@ -54,6 +68,7 @@ fun HomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(gymColor)
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -91,12 +106,14 @@ fun HomeScreen(
         if (profile.nickname.isNotBlank()) {
             Text(
                 text = profile.nickname,
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.headlineSmall,
+                color = Color.White
             )
         } else {
             Text(
                 text = "Perfil de usuario",
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White
             )
         }
         val isProfileComplete = profile.nickname.isNotBlank() &&
@@ -111,7 +128,7 @@ fun HomeScreen(
                 "Perfil incompleto"
             },
             style = MaterialTheme.typography.bodyMedium,
-            color = Color.DarkGray
+            color = Color.White
         )
 
         Spacer(modifier = Modifier.height(18.dp))
@@ -126,14 +143,15 @@ fun HomeScreen(
 
                 Text(
                     text = "****$lastDigits",
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Color.White
                 )
             }
         } else {
             Text(
                 text = "Aún no has configurado tu perfil",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.DarkGray
+                color = Color.White
             )
         }
 
@@ -151,14 +169,15 @@ fun HomeScreen(
         if (recommendationText != null) {
             Text(
                 text = "Recomendación del día",
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White
             )
 
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
                 text = recommendationText,
-                color = Color(0xFF1976D2),
+                color = Color.White,
                 style = MaterialTheme.typography.bodyMedium
             )
 
@@ -166,7 +185,11 @@ fun HomeScreen(
         }
         Button(
             onClick = { onOpenProfile() },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Black,
+                contentColor = Color.White
+            )
         ) {
             Text("Perfil")
         }
@@ -175,7 +198,11 @@ fun HomeScreen(
 
         Button(
             onClick = { onStartSetup() },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Black,
+                contentColor = Color.White
+            )
         ) {
             Text("Ingresar rutina")
         }
@@ -184,7 +211,11 @@ fun HomeScreen(
 
         Button(
             onClick = { onStartTraining() },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Black,
+                contentColor = Color.White
+            )
         ) {
             Text("Entrenar hoy")
         }
@@ -194,7 +225,11 @@ fun HomeScreen(
             onClick = {
                 onViewProgress()
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Black,
+                contentColor = Color.White
+            )
         ) {
             Text("Ver progreso")
         }
@@ -203,7 +238,11 @@ fun HomeScreen(
 
         Button(
             onClick = { onOpenStrengthCalculator() },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Black,
+                contentColor = Color.White
+            )
         ) {
             Text("Calculadora 1RM")
         }

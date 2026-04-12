@@ -165,7 +165,8 @@ class GymViewModel : ViewModel() {
 
     val appConfig = AppConfig(
         appName = "GymIQ",
-        defaultLogoRes = R.drawable.ic_launcher_foreground
+        defaultLogoRes = R.drawable.ic_launcher_foreground,
+        defaultPrimaryColorHex = "#000000"
     )
     // 🔐 MONETIZACIÓN — ESTADO PREMIUM (FASE 4.3)
     var isPremiumUser by mutableStateOf(false)
@@ -282,7 +283,8 @@ class GymViewModel : ViewModel() {
         height: String,
         goal: String,
         gymId: String,
-        gymName: String
+        gymName: String,
+        gymPrimaryColorHex: String
     ) {
         userProfile = userProfile.copy(
             idNumber = idNumber,
@@ -293,7 +295,8 @@ class GymViewModel : ViewModel() {
             height = height,
             goal = goal,
             gymId = gymId,
-            gymName = gymName
+            gymName = gymName,
+            gymPrimaryColorHex = gymPrimaryColorHex
         )
     }
     fun loadUserProfile(
@@ -305,7 +308,8 @@ class GymViewModel : ViewModel() {
         height: String,
         goal: String,
         gymId: String,
-        gymName: String
+        gymName: String,
+        gymPrimaryColorHex: String
     ) {
         userProfile = UserProfile(
             idNumber = idNumber,
@@ -316,7 +320,8 @@ class GymViewModel : ViewModel() {
             height = height,
             goal = goal,
             gymId = gymId,
-            gymName = gymName
+            gymName = gymName,
+            gymPrimaryColorHex = gymPrimaryColorHex
         )
     }
     fun startWorkoutFromEvent(dayIndex: Int) {

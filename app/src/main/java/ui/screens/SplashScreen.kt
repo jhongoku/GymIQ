@@ -19,10 +19,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import android.graphics.Color.parseColor
 import com.example.mygymbroapp.GymViewModel
 import com.example.mygymbroapp.R
 import kotlinx.coroutines.delay
 
+private fun parseHexColorOrFallback(colorHex: String, fallback: Color): Color {
+    return try {
+        if (colorHex.isBlank()) {
+            fallback
+        } else {
+            Color(parseColor(colorHex))
+        }
+    } catch (e: IllegalArgumentException) {
+        fallback
+    }
+}
 @Composable
 fun SplashScreen(
     viewModel: GymViewModel,
@@ -47,10 +59,15 @@ fun SplashScreen(
         "Tu asistente de entrenamiento"
     }
 
+    val splashBackgroundColor = parseHexColorOrFallback(
+        colorHex = profile.gymPrimaryColorHex,
+        fallback = Color.Black
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(splashBackgroundColor),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

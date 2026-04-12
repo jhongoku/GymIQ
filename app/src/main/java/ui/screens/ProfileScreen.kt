@@ -20,6 +20,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import kotlinx.coroutines.delay
@@ -31,7 +32,19 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.mygymbroapp.GymViewModel
+import android.graphics.Color.parseColor
 
+private fun parseGymColorOrDefault(colorHex: String): Color {
+    return try {
+        if (colorHex.isBlank()) {
+            Color(0xFF1976D2) // fallback seguro actual
+        } else {
+            Color(parseColor(colorHex))
+        }
+    } catch (e: Exception) {
+        Color(0xFF1976D2)
+    }
+}
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
@@ -40,6 +53,7 @@ fun ProfileScreen(
 ) {
 
     val profile = viewModel.userProfile
+    val gymColor = parseGymColorOrDefault(profile.gymPrimaryColorHex)
 
     var idNumber by remember { mutableStateOf(profile.idNumber) }
     var name by remember { mutableStateOf(profile.name) }
@@ -92,13 +106,17 @@ fun ProfileScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(gymColor)
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        Text("Perfil de usuario")
+        Text(
+            text = "Perfil de usuario",
+            color = Color.White
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -149,7 +167,11 @@ fun ProfileScreen(
             onClick = {
                 imagePickerLauncher.launch(arrayOf("image/*"))
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Black,
+                contentColor = Color.White
+            )
         ) {
             Text("Seleccionar foto")
         }
@@ -228,11 +250,23 @@ fun ProfileScreen(
                 value = goal,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Objetivo") },
+                label = { Text("Objetivo", color = Color.Black) },
                 placeholder = { Text("Selecciona un objetivo") },
                 trailingIcon = {
                     ExposedDropdownMenuDefaults.TrailingIcon(expanded = goalExpanded)
                 },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    disabledContainerColor = Color.White,
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    focusedBorderColor = Color.Black,
+                    unfocusedBorderColor = Color.Black,
+                    focusedLabelColor = Color.DarkGray,
+                    unfocusedLabelColor = Color.DarkGray,
+                    cursorColor = Color.Black
+                ),
                 modifier = Modifier
                     .menuAnchor()
                     .fillMaxWidth()
@@ -269,42 +303,18 @@ fun ProfileScreen(
 
             Text(
                 text = "Recomendación:",
-                color = Color.Gray
+                color = Color.White
             )
 
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
                 text = recommendationText,
-                color = Color(0xFF1976D2)
+                color = Color.White
             )
         }
         Spacer(modifier = Modifier.height(24.dp))
 
-        Text(
-            text = "Gimnasio asignado:",
-            color = Color.Gray
-        )
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        Text(
-            text = if (profile.gymName.isNotBlank()) {
-                profile.gymName
-            } else {
-                "Sin gimnasio asignado"
-            },
-            color = Color(0xFF1976D2)
-        )
-
-        if (profile.gymId.isNotBlank()) {
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = "ID: ${profile.gymId}",
-                color = Color.Gray
-            )
-        }
 
         Spacer(modifier = Modifier.height(24.dp))
 
@@ -320,7 +330,8 @@ fun ProfileScreen(
                         height = height,
                         goal = goal,
                         gymId = profile.gymId,
-                        gymName = profile.gymName
+                        gymName = profile.gymName,
+                        gymPrimaryColorHex = profile.gymPrimaryColorHex
                     )
 
                     showSuccessMessage = true
@@ -334,7 +345,10 @@ fun ProfileScreen(
             },
             enabled = isFormValid,
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors()
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Black,
+                contentColor = Color.White
+            )
         ) {
             Text("Guardar perfil")
         }
@@ -343,7 +357,7 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "Perfil guardado correctamente",
-                color = Color(0xFF2E7D32)
+                color = Color.White
             )
         }
     }
