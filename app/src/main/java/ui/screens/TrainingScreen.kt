@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -59,10 +60,24 @@ fun TrainingScreen(
     var showStartConfirmDialog by remember { mutableStateOf(false) }
     var showFinishConfirmDialog by remember { mutableStateOf(false) }
 
+    val gymPrimaryColor = remember(viewModel.userProfile.gymPrimaryColorHex) {
+        runCatching {
+            Color(android.graphics.Color.parseColor(viewModel.userProfile.gymPrimaryColorHex))
+        }.getOrElse {
+            Color(0xFFD32F2F)
+        }
+    }
+
+    val gymSecondaryColor = Color.Black
+    val primaryTextColor = Color.White
+
+
 
 
     Column(
         modifier = Modifier
+            .fillMaxSize()
+            .background(gymPrimaryColor)
             .padding(16.dp)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(20.dp)
@@ -71,7 +86,11 @@ fun TrainingScreen(
         // 🔥 BOTÓN AJUSTAR ENTRENAMIENTO (FASE 1)
         Button(
             onClick = { isEditMode = !isEditMode },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = gymSecondaryColor,
+                contentColor = Color.White
+            )
         ) {
             Text(
                 if (isEditMode) "Salir de ajuste"
@@ -82,7 +101,8 @@ fun TrainingScreen(
         // 🔥 SELECTOR DE DÍAS (PRO)
         Text(
             text = "¿Qué día entrenas hoy?",
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            color = primaryTextColor
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -245,21 +265,33 @@ fun TrainingScreen(
             }
         }
 
-        Text("Ejercicio: ${currentExercise?.name ?: ""}")
-
         Text(
-            "Serie actual: ${activeWorkout.currentSetIndex + 1} / ${
-                currentExercise?.sets?.size ?: 0
-            }"
+            text = "Ejercicio: ${currentExercise?.name ?: ""}",
+            color = primaryTextColor
         )
 
-        Text("Peso objetivo: ${currentSet?.weight ?: 0f}")
-        Text("Repeticiones objetivo: ${currentSet?.reps ?: 0}")
+        Text(
+            text = "Serie actual: ${activeWorkout.currentSetIndex + 1} / ${
+                currentExercise?.sets?.size ?: 0
+            }",
+            color = primaryTextColor
+        )
+
+        Text(
+            text = "Peso objetivo: ${currentSet?.weight ?: 0f}",
+            color = primaryTextColor
+        )
+
+        Text(
+            text = "Repeticiones objetivo: ${currentSet?.reps ?: 0}",
+            color = primaryTextColor
+        )
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
             text = "Editar sets del ejercicio actual",
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            color = primaryTextColor
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -291,7 +323,11 @@ fun TrainingScreen(
                 ) {
                     Button(
                         onClick = { viewModel.updateSetRepsAt(setIndex, -1) },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = gymSecondaryColor,
+                            contentColor = Color.White
+                        )
                     ) {
                         Text("- Reps")
                     }
@@ -300,7 +336,11 @@ fun TrainingScreen(
 
                     Button(
                         onClick = { viewModel.updateSetRepsAt(setIndex, 1) },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = gymSecondaryColor,
+                            contentColor = Color.White
+                        )
                     ) {
                         Text("+ Reps")
                     }
@@ -314,7 +354,11 @@ fun TrainingScreen(
                 ) {
                     Button(
                         onClick = { viewModel.updateSetWeightAt(setIndex, -2.5f) },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = gymSecondaryColor,
+                            contentColor = Color.White
+                        )
                     ) {
                         Text("- Peso")
                     }
@@ -323,7 +367,11 @@ fun TrainingScreen(
 
                     Button(
                         onClick = { viewModel.updateSetWeightAt(setIndex, 2.5f) },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = gymSecondaryColor,
+                            contentColor = Color.White
+                        )
                     ) {
                         Text("+ Peso")
                     }
@@ -335,7 +383,8 @@ fun TrainingScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF4CAF50)
+                        containerColor = gymSecondaryColor,
+                        contentColor = Color.White
                     )
                 ) {
                     Text("+ Agregar set")
@@ -360,7 +409,8 @@ fun TrainingScreen(
 
         Text(
             text = "Descanso sugerido: ${restMinutes} min",
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyMedium,
+            color = primaryTextColor
         )
 
         Row(
@@ -372,10 +422,9 @@ fun TrainingScreen(
                     onClick = { restMinutes = i },
                     colors = ButtonDefaults.buttonColors(
                         containerColor =
-                            if (restMinutes == i)
-                                MaterialTheme.colorScheme.primary
-                            else
-                                MaterialTheme.colorScheme.secondary
+                            if (restMinutes == i) gymSecondaryColor
+                            else Color.DarkGray,
+                        contentColor = Color.White
                     ),
                     modifier = Modifier.weight(1f)
                 ) {
@@ -413,7 +462,11 @@ fun TrainingScreen(
                     }
                 }
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = gymSecondaryColor,
+                contentColor = Color.White
+            )
         ) {
             Text("Completar serie")
         }
@@ -423,7 +476,11 @@ fun TrainingScreen(
                 val seconds = restMinutes * 60
                 navController.navigate("rest/$seconds")
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = gymSecondaryColor,
+                contentColor = Color.White
+            )
         ) {
             Text("Iniciar descanso (${restMinutes}m)")
         }
@@ -481,7 +538,11 @@ fun TrainingScreen(
                             showFinishConfirmDialog = false
                             viewModel.moveToNextStep()
                             navController.navigate("finish")
-                        }
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.Black,
+                            contentColor = Color.White
+                        )
                     ) {
                         Text("Finalizar")
                     }
@@ -490,13 +551,14 @@ fun TrainingScreen(
                     Button(
                         onClick = {
                             showFinishConfirmDialog = false
-                        }
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.Black,
+                            contentColor = Color.White
+                        )
                     ) {
                         Text("Cancelar")
                     }
-                },
-                title = {
-                    Text("Finalizar entrenamiento")
                 },
                 text = {
                     Text("Estás en el último set del último ejercicio. ¿Deseas finalizar el entrenamiento?")
