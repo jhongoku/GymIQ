@@ -23,6 +23,7 @@ import android.graphics.Color.parseColor
 import com.example.mygymbroapp.GymViewModel
 import com.example.mygymbroapp.R
 import kotlinx.coroutines.delay
+import com.example.mygymbroapp.model.AppConfig
 
 private fun parseHexColorOrFallback(colorHex: String, fallback: Color): Color {
     return try {
@@ -46,11 +47,12 @@ fun SplashScreen(
     }
 
     val profile by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { viewModel.userProfile } }
+    val appConfig = AppConfig()
 
     val gymNameToShow = if (profile.gymName.isNotBlank()) {
         profile.gymName
     } else {
-        "GymIQ"
+        appConfig.appName
     }
 
     val subtitleToShow = if (profile.gymName.isNotBlank()) {
@@ -61,7 +63,10 @@ fun SplashScreen(
 
     val splashBackgroundColor = parseHexColorOrFallback(
         colorHex = profile.gymPrimaryColorHex,
-        fallback = Color.Black
+        fallback = parseHexColorOrFallback(
+            colorHex = appConfig.defaultPrimaryColorHex,
+            fallback = Color.Black
+        )
     )
 
     Column(
@@ -74,7 +79,7 @@ fun SplashScreen(
         val logoResToShow = if (profile.gymId == "gym_iron_001") {
             R.drawable.logo_gym_iron
         } else {
-            R.drawable.logo_gymiq
+            appConfig.defaultLogoRes
         }
 
         Image(

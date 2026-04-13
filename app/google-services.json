@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "350019249810",
+    "project_id": "gymiq-saas",
+    "storage_bucket": "gymiq-saas.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:350019249810:android:6ae7e18189bbd4aae3e84b",
+        "android_client_info": {
+          "package_name": "com.example.mygymbroapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAz0esNelv20AHRwwU5NGOAhES0O2o_8mk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

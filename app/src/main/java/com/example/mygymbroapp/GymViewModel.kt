@@ -9,6 +9,10 @@ import com.example.mygymbroapp.R
 import com.example.mygymbroapp.model.*
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import android.content.SharedPreferences
 
 
 
@@ -190,9 +194,154 @@ class GymViewModel : ViewModel() {
         private set
     var selectedDay: Int by mutableStateOf(0)
     private val gson = Gson()
+    // 🔥 FIREBASE BASE — FASE 6.3 / PASO 2
+    // Solo prepara acceso mínimo y seguro.
+    // Todavía NO se usa para login, lectura ni escritura real.
+    private val firebaseAuth: FirebaseAuth = FirebaseAuth.getInstance()
+    private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
+    // 🔥 FIREBASE BASE — FASE 6.3 / PASO 3
+    // Verificación mínima y segura de disponibilidad de Firebase.
+    // No hace login, no escribe datos y no cambia el flujo actual de la app.
+        fun debugCheckFirebaseAvailability(): String {
+            val authReady = try {
+                firebaseAuth.app != null
+            } catch (e: Exception) {
+                false
+            }
+    
+            val firestoreReady = try {
+                firestore.app != null
+            } catch (e: Exception) {
+                false
+            }
+    
+            return when {
+                authReady && firestoreReady ->
+                    "FirebaseAuth y FirebaseFirestore están disponibles"
+    
+                authReady && !firestoreReady ->
+                    "FirebaseAuth disponible, FirebaseFirestore no disponible"
+    
+                !authReady && firestoreReady ->
+                    "FirebaseFirestore disponible, FirebaseAuth no disponible"
+    
+                else ->
+                    "Firebase no disponible"
+            }
+        }
+    // 🔥 FIREBASE BASE — FASE 6.3 / PASO 4
+    // Escritura mínima de prueba en Firestore
+    // No afecta usuario, no reemplaza persistencia local
+    fun debugWriteTestToFirestore() {
+
+        val testData = hashMapOf(
+            "message" to "GymIQ Firebase test OK",
+            "timestamp" to System.currentTimeMillis()
+        )
+
+        firestore.collection("debug_test")
+            .add(testData)
+            .addOnSuccessListener { documentReference ->
+                println("FIREBASE OK: Documento creado con ID ${documentReference.id}")
+            }
+            .addOnFailureListener { e ->
+                println("FIREBASE ERROR: ${e.message}")
+            }
+    }
+    // 🔥 FIREBASE BASE — FASE 6.3 / PASO 5
+    // Guarda el perfil actual en Firestore sin reemplazar la persistencia local.
+    fun saveUserProfileToFirestore() {
+
+        val documentId = userProfile.idNumber.trim()
+
+        if (documentId.isBlank()) {
+            println("FIREBASE PROFILE ERROR: idNumber vacío, no se puede guardar el perfil.")
+            return
+        }
+
+        val profileData = hashMapOf(
+            "idNumber" to userProfile.idNumber,
+            "name" to userProfile.name,
+            "nickname" to userProfile.nickname,
+            "imageUri" to userProfile.imageUri,
+            "bodyWeight" to userProfile.bodyWeight,
+            "height" to userProfile.height,
+            "goal" to userProfile.goal,
+            "gymId" to userProfile.gymId,
+            "gymName" to userProfile.gymName,
+            "gymPrimaryColorHex" to userProfile.gymPrimaryColorHex,
+            "updatedAt" to System.currentTimeMillis()
+        )
+
+        firestore.collection("user_profiles")
+            .document(documentId)
+            .set(profileData, SetOptions.merge())
+            .addOnSuccessListener {
+                println("FIREBASE PROFILE OK: Perfil guardado correctamente para $documentId")
+            }
+            .addOnFailureListener { e ->
+                println("FIREBASE PROFILE ERROR: ${e.message}")
+            }
+    }
 
     fun exportTimelineToJson(): String {
         return gson.toJson(timeline)
+    }
+    // 🔥 FIREBASE BASE — FASE 6.3 / PASO 6
+    // Lee el perfil desde Firestore sin romper el respaldo local.
+    fun loadUserProfileFromFirestore(
+        idNumber: String,
+        sharedPreferences: SharedPreferences
+    ) {
+        val documentId = idNumber.trim()
+
+        if (documentId.isBlank()) {
+            println("FIREBASE PROFILE READ ERROR: idNumber vacío, no se puede leer el perfil.")
+            return
+        }
+
+        firestore.collection("user_profiles")
+            .document(documentId)
+            .get()
+            .addOnSuccessListener { document ->
+                if (!document.exists()) {
+                    println("FIREBASE PROFILE READ: No existe perfil remoto para $documentId")
+                    return@addOnSuccessListener
+                }
+
+                val remoteProfile = UserProfile(
+                    idNumber = document.getString("idNumber") ?: "",
+                    name = document.getString("name") ?: "",
+                    nickname = document.getString("nickname") ?: "",
+                    imageUri = document.getString("imageUri"),
+                    bodyWeight = document.getString("bodyWeight") ?: "",
+                    height = document.getString("height") ?: "",
+                    goal = document.getString("goal") ?: "",
+                    gymId = document.getString("gymId") ?: "",
+                    gymName = document.getString("gymName") ?: "",
+                    gymPrimaryColorHex = document.getString("gymPrimaryColorHex") ?: ""
+                )
+
+                userProfile = remoteProfile
+
+                sharedPreferences.edit()
+                    .putString("idNumber", remoteProfile.idNumber)
+                    .putString("name", remoteProfile.name)
+                    .putString("nickname", remoteProfile.nickname)
+                    .putString("imageUri", remoteProfile.imageUri)
+                    .putString("bodyWeight", remoteProfile.bodyWeight)
+                    .putString("height", remoteProfile.height)
+                    .putString("goal", remoteProfile.goal)
+                    .putString("gymId", remoteProfile.gymId)
+                    .putString("gymName", remoteProfile.gymName)
+                    .putString("gymPrimaryColorHex", remoteProfile.gymPrimaryColorHex)
+                    .apply()
+
+                println("FIREBASE PROFILE READ OK: Perfil cargado correctamente para $documentId")
+            }
+            .addOnFailureListener { e ->
+                println("FIREBASE PROFILE READ ERROR: ${e.message}")
+            }
     }
 
     fun importTimelineFromJson(json: String) {

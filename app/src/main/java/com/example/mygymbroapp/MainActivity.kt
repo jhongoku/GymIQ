@@ -57,6 +57,7 @@ class MainActivity : ComponentActivity() {
                 val savedGymPrimaryColorHex = sharedPreferences.getString("gymPrimaryColorHex", "") ?: ""
                 val savedTimelineJson = sharedPreferences.getString("timeline_json", "") ?: ""
                 val savedWorkoutHistoryJson = sharedPreferences.getString("workout_history_json", "") ?: ""
+                val firebaseDebugTestDone = sharedPreferences.getBoolean("firebase_debug_test_done", false)
                 val isProfileReady = remember { mutableStateOf(false) }
 
                 LaunchedEffect(Unit) {
@@ -74,7 +75,29 @@ class MainActivity : ComponentActivity() {
                     )
 
                     // 🔥 ASIGNACIÓN LOCAL DE GIMNASIO (TEMPORAL FASE 6.2)
-                    if (viewModel.userProfile.gymId.isBlank()) {
+                    val safeGymId = if (viewModel.userProfile.gymId.isNotBlank()) {
+                        viewModel.userProfile.gymId
+                    } else {
+                        "gym_iron_001"
+                    }
+
+                    val safeGymName = if (viewModel.userProfile.gymName.isNotBlank()) {
+                        viewModel.userProfile.gymName
+                    } else {
+                        "Gym Iron"
+                    }
+
+                    val safeGymPrimaryColorHex = if (viewModel.userProfile.gymPrimaryColorHex.isNotBlank()) {
+                        viewModel.userProfile.gymPrimaryColorHex
+                    } else {
+                        "#D32F2F"
+                    }
+
+                    if (
+                        viewModel.userProfile.gymId.isBlank() ||
+                        viewModel.userProfile.gymName.isBlank() ||
+                        viewModel.userProfile.gymPrimaryColorHex.isBlank()
+                    ) {
                         viewModel.updateUserProfile(
                             idNumber = viewModel.userProfile.idNumber,
                             name = viewModel.userProfile.name,
@@ -83,19 +106,33 @@ class MainActivity : ComponentActivity() {
                             bodyWeight = viewModel.userProfile.bodyWeight,
                             height = viewModel.userProfile.height,
                             goal = viewModel.userProfile.goal,
-                            gymId = "gym_iron_001",
-                            gymName = "Gym Iron",
-                            gymPrimaryColorHex = "#D32F2F"
+                            gymId = safeGymId,
+                            gymName = safeGymName,
+                            gymPrimaryColorHex = safeGymPrimaryColorHex
                         )
 
                         sharedPreferences.edit()
-                            .putString("gymId", "gym_iron_001")
-                            .putString("gymName", "Gym Iron")
-                            .putString("gymPrimaryColorHex", "#D32F2F")
+                            .putString("gymId", safeGymId)
+                            .putString("gymName", safeGymName)
+                            .putString("gymPrimaryColorHex", safeGymPrimaryColorHex)
                             .apply()
                     }
 
                     isProfileReady.value = true
+                    if (viewModel.userProfile.idNumber.isNotBlank()) {
+                        viewModel.loadUserProfileFromFirestore(
+                            idNumber = viewModel.userProfile.idNumber,
+                            sharedPreferences = sharedPreferences
+                        )
+                    }
+
+                    if (!firebaseDebugTestDone) {
+                        viewModel.debugWriteTestToFirestore()
+
+                        sharedPreferences.edit()
+                            .putBoolean("firebase_debug_test_done", true)
+                            .apply()
+                    }
                 }
 
                 val hasLoadedData = remember { mutableStateOf(false) }
@@ -226,6 +263,8 @@ class MainActivity : ComponentActivity() {
                                     .putString("gymName", viewModel.userProfile.gymName)
                                     .putString("gymPrimaryColorHex", viewModel.userProfile.gymPrimaryColorHex)
                                     .apply()
+
+                                viewModel.saveUserProfileToFirestore()
 
                                 navController.popBackStack()
                             }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -16,6 +17,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import com.example.mygymbroapp.model.StrengthExerciseCatalog
 
 @Composable
@@ -69,30 +74,66 @@ fun StrengthCalculatorScreen() {
     val hypertrophyWeight = estimatedOneRepMax?.let { it * 0.75f }
     val enduranceWeight = estimatedOneRepMax?.let { it * 0.6f }
 
+    val gymPrimaryColor = Color(0xFFD32F2F)
+    val gymSecondaryColor = Color.Black
+    val primaryTextColor = Color.White
+    val unselectedButtonBackground = Color.White
+    val unselectedButtonTextColor = Color.Black
+
+    val selectedButtonColors = ButtonDefaults.buttonColors(
+        containerColor = gymSecondaryColor,
+        contentColor = Color.White
+    )
+
+    val unselectedOutlinedButtonColors = ButtonDefaults.outlinedButtonColors(
+        containerColor = unselectedButtonBackground,
+        contentColor = unselectedButtonTextColor
+    )
+
+    val whiteInputColors = TextFieldDefaults.colors(
+        focusedContainerColor = Color.White,
+        unfocusedContainerColor = Color.White,
+        disabledContainerColor = Color.White,
+        focusedTextColor = Color.Black,
+        unfocusedTextColor = Color.Black,
+        disabledTextColor = Color.Black,
+        focusedLabelColor = Color.Black,
+        unfocusedLabelColor = Color.DarkGray,
+        disabledLabelColor = Color.DarkGray,
+        cursorColor = Color.Black,
+        focusedIndicatorColor = gymSecondaryColor,
+        unfocusedIndicatorColor = Color.Gray,
+        disabledIndicatorColor = Color.Gray
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(gymPrimaryColor)
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.Top
     ) {
         Text(
             text = "Calculadora de fuerza (1RM)",
-            style = MaterialTheme.typography.headlineSmall
+            style = MaterialTheme.typography.headlineSmall,
+            color = primaryTextColor
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
             text = "Selecciona un ejercicio, ingresa el peso, las repeticiones y la unidad.",
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyMedium,
+            color = primaryTextColor
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
             text = "Ejercicio seleccionado",
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            color = primaryTextColor
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -103,27 +144,31 @@ fun StrengthCalculatorScreen() {
             } else {
                 selectedExercise
             },
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyLarge,
+            color = primaryTextColor
         )
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
             text = "Categoría activa: $selectedCategory",
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyMedium,
+            color = primaryTextColor
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
             text = "Catálogo inicial",
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            color = primaryTextColor
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
             text = "Filtros de categoría",
-            style = MaterialTheme.typography.titleSmall
+            style = MaterialTheme.typography.titleSmall,
+            color = primaryTextColor
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -132,14 +177,16 @@ fun StrengthCalculatorScreen() {
             if (selectedCategory == category) {
                 Button(
                     onClick = { selectedCategory = category },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = selectedButtonColors
                 ) {
                     Text(category)
                 }
             } else {
                 OutlinedButton(
                     onClick = { selectedCategory = category },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = unselectedOutlinedButtonColors
                 ) {
                     Text(category)
                 }
@@ -151,7 +198,8 @@ fun StrengthCalculatorScreen() {
 
         Text(
             text = "Elige el ejercicio específico",
-            style = MaterialTheme.typography.titleSmall
+            style = MaterialTheme.typography.titleSmall,
+            color = primaryTextColor
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -160,14 +208,16 @@ fun StrengthCalculatorScreen() {
             if (selectedExercise == exercise.name) {
                 Button(
                     onClick = { selectedExercise = exercise.name },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = selectedButtonColors
                 ) {
                     Text("${exercise.name} • ${exercise.category}")
                 }
             } else {
                 OutlinedButton(
                     onClick = { selectedExercise = exercise.name },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = unselectedOutlinedButtonColors
                 ) {
                     Text("${exercise.name} • ${exercise.category}")
                 }
@@ -185,7 +235,8 @@ fun StrengthCalculatorScreen() {
             onValueChange = { weightInput = it },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Peso") },
-            singleLine = true
+            singleLine = true,
+            colors = whiteInputColors
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -195,14 +246,16 @@ fun StrengthCalculatorScreen() {
             onValueChange = { repsInput = it },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Repeticiones") },
-            singleLine = true
+            singleLine = true,
+            colors = whiteInputColors
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
             text = "Unidad",
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            color = primaryTextColor
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -215,14 +268,16 @@ fun StrengthCalculatorScreen() {
             if (selectedUnit == "kg") {
                 Button(
                     onClick = { selectedUnit = "kg" },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    colors = selectedButtonColors
                 ) {
                     Text("kg")
                 }
             } else {
                 OutlinedButton(
                     onClick = { selectedUnit = "kg" },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    colors = unselectedOutlinedButtonColors
                 ) {
                     Text("kg")
                 }
@@ -231,14 +286,16 @@ fun StrengthCalculatorScreen() {
             if (selectedUnit == "lb") {
                 Button(
                     onClick = { selectedUnit = "lb" },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    colors = selectedButtonColors
                 ) {
                     Text("lb")
                 }
             } else {
                 OutlinedButton(
                     onClick = { selectedUnit = "lb" },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    colors = unselectedOutlinedButtonColors
                 ) {
                     Text("lb")
                 }
@@ -249,13 +306,15 @@ fun StrengthCalculatorScreen() {
 
         Text(
             text = "Unidad seleccionada: $selectedUnit",
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyLarge,
+            color = primaryTextColor
         )
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
             text = "1RM estimado",
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            color = primaryTextColor
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -266,7 +325,8 @@ fun StrengthCalculatorScreen() {
             } else {
                 "Completa ejercicio, peso y repeticiones para calcular"
             },
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyLarge,
+            color = primaryTextColor
         )
         if (estimatedOneRepMax != null) {
 
@@ -274,7 +334,8 @@ fun StrengthCalculatorScreen() {
 
             Text(
                 text = "Recomendaciones de entrenamiento",
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
+                color = primaryTextColor
             )
 
             Spacer(modifier = Modifier.height(16.dp))

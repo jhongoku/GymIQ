@@ -115,16 +115,22 @@ fun ComparisonScreen(
     // 🔥 EJERCICIO SELECCIONADO GLOBALMENTE
     var selectedExerciseName by remember { mutableStateOf<String?>(null) }
 
+    val gymPrimaryColor = Color(0xFFD32F2F)
+    val gymSecondaryColor = Color.Black
+    val primaryTextColor = Color.White
+
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(gymPrimaryColor)
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
 
         Text(
             text = "Comparación de entrenamientos",
-            style = MaterialTheme.typography.headlineMedium
+            style = MaterialTheme.typography.headlineMedium,
+            color = primaryTextColor
         )
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -136,7 +142,8 @@ fun ComparisonScreen(
             Button(
                 onClick = { viewMode = "SESION" },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (viewMode == "SESION") Color(0xFF4CAF50) else Color.Gray
+                    containerColor = if (viewMode == "SESION") gymSecondaryColor else Color.DarkGray,
+                    contentColor = Color.White
                 )
             ) {
                 Text("Sesión")
@@ -145,7 +152,8 @@ fun ComparisonScreen(
             Button(
                 onClick = { viewMode = "SEMANA" },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (viewMode == "SEMANA") Color(0xFF9C27B0) else Color.Gray
+                    containerColor = if (viewMode == "SEMANA") gymSecondaryColor else Color.DarkGray,
+                    contentColor = Color.White
                 )
             ) {
                 Text("Semana")
@@ -161,7 +169,11 @@ fun ComparisonScreen(
         Box {
 
             OutlinedButton(
-                onClick = { expanded = true }
+                onClick = { expanded = true },
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = gymSecondaryColor,
+                    contentColor = Color.White
+                )
             ) {
                 Text("Día ${selectedDay + 1}")
             }
@@ -197,7 +209,7 @@ fun ComparisonScreen(
             Text(
                 text = "La activación por compra o suscripción llegará en una próxima actualización.",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = primaryTextColor
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -206,7 +218,11 @@ fun ComparisonScreen(
                 onClick = {
                     navController.navigate("premium")
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = gymSecondaryColor,
+                    contentColor = Color.White
+                )
             ) {
                 Text("Ver beneficios premium")
             }
@@ -217,7 +233,10 @@ fun ComparisonScreen(
 
         if (visibleWorkouts.size <= 1) {
 
-            Text("No hay suficientes datos para comparar")
+            Text(
+                text = "No hay suficientes datos para comparar",
+                color = primaryTextColor
+            )
 
         } else {
 
@@ -272,14 +291,15 @@ fun ComparisonScreen(
                     Column(
                         modifier = Modifier
                             .width(270.dp)
+                            .background(Color.White)
                             .padding(8.dp)
                     ) {
 
                         // 🟡 HEADER DE COLUMNA
                         Text(
                             text = "D${selectedDay + 1} ${formatDate(workout.timestamp)}",
-                            style = MaterialTheme.typography.titleSmall
-
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Color.Black
                         )
                         Spacer(modifier = Modifier.height(6.dp))
 
@@ -296,7 +316,8 @@ fun ComparisonScreen(
                                 text = "Ejercicio",
                                 modifier = Modifier.weight(3f),
                                 maxLines = 1,
-                                overflow = TextOverflow.Clip
+                                overflow = TextOverflow.Clip,
+                                color = Color.Black
                             )
 
                             Text(
@@ -304,7 +325,8 @@ fun ComparisonScreen(
                                 modifier = Modifier.weight(1.2f),
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
-                                overflow = TextOverflow.Clip
+                                overflow = TextOverflow.Clip,
+                                color = Color.Black
                             )
 
                             Text(
@@ -312,7 +334,8 @@ fun ComparisonScreen(
                                 modifier = Modifier.weight(1.2f),
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
-                                overflow = TextOverflow.Clip
+                                overflow = TextOverflow.Clip,
+                                color = Color.Black
                             )
                         }
 
@@ -379,21 +402,24 @@ fun ComparisonScreen(
                                     text = exercise.name,
                                     modifier = Modifier.weight(3f),
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
+                                    color = Color.Black
                                 )
 
                                 // ⚖️ Peso
                                 Text(
                                     text = "${maxWeight.toInt()}",
                                     modifier = Modifier.weight(1.2f),
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    color = Color.Black
                                 )
 
                                 // 🔢 Reps
                                 Text(
                                     text = "${maxReps}",
                                     modifier = Modifier.weight(1.2f),
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    color = Color.Black
                                 )
                             }
 
@@ -408,7 +434,8 @@ fun ComparisonScreen(
             selectedExerciseName?.let { exerciseName ->
                 Text(
                     text = "Ejercicio seleccionado: $exerciseName",
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
+                    color = primaryTextColor
                 )
                 Spacer(modifier = Modifier.height(12.dp))
             }
@@ -465,205 +492,218 @@ fun ComparisonScreen(
             if (viewMode == "SESION") {
 
                 if (selectedData.isEmpty()) {
-                    Text("Selecciona al menos un ejercicio para visualizar tu progreso 💪")
+                    Text(
+                        text = "Selecciona al menos un ejercicio para visualizar tu progreso 💪",
+                        color = primaryTextColor
+                    )
                 }
 
                 if (selectedData.isNotEmpty()) {
 
-                    Row(
-                        modifier = Modifier
-                            .horizontalScroll(rememberScrollState())
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color.White
+                        )
                     ) {
-                        // 🟢 PESO
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
+                        Row(
+                            modifier = Modifier
+                                .horizontalScroll(rememberScrollState())
+                                .padding(12.dp)
                         ) {
 
-                            Text("Peso")
-
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            Canvas(
-                                modifier = Modifier
-                                    .width(maxOf(300.dp, (selectedData.size * 80).dp))
-                                    .height(260.dp)
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally
                             ) {
 
-                                val maxWeight = selectedData.maxOfOrNull { it.second } ?: 0f
-                                val spacing = size.width / (selectedData.size.coerceAtLeast(2))
+                                Text(
+                                    text = "Peso",
+                                    color = Color.Black
+                                )
 
-                                val leftPadding = 80f
-                                val topPadding = 40f
-                                val bottomPadding = 80f
+                                Spacer(modifier = Modifier.height(8.dp))
 
-                                val chartHeight = size.height - topPadding - bottomPadding
-                                fun getY(value: Float): Float {
-                                    return topPadding + chartHeight - (value / maxWeight.coerceAtLeast(1f)) * chartHeight
-                                }
+                                Canvas(
+                                    modifier = Modifier
+                                        .width(maxOf(300.dp, (selectedData.size * 80).dp))
+                                        .height(260.dp)
+                                ) {
 
+                                    val maxWeight = selectedData.maxOfOrNull { it.second } ?: 0f
+                                    val spacing = size.width / (selectedData.size.coerceAtLeast(2))
 
-                                // 🔥 EJE Y (PESO)
-                                val steps = 4
-                                val stepValue = maxWeight / steps
+                                    val leftPadding = 80f
+                                    val topPadding = 40f
+                                    val bottomPadding = 80f
 
-                                for (i in 0..steps) {
+                                    val chartHeight = size.height - topPadding - bottomPadding
 
-                                    val value = stepValue * i
-                                    val y = getY(value)
-
-                                    // línea horizontal
-                                    drawLine(
-                                        color = Color.LightGray,
-                                        start = Offset(leftPadding, y),
-                                        end = Offset(size.width, y),
-                                        strokeWidth = 2f
-                                    )
-
-                                    // texto
-                                    drawIntoCanvas {
-                                        val paint = Paint().apply {
-                                            textSize = 26f
-                                        }
-
-                                        it.nativeCanvas.drawText(
-                                            value.toInt().toString(),
-                                            10f,
-                                            y,
-                                            paint
-                                        )
-                                    }
-                                }
-
-
-
-
-                                selectedData.forEachIndexed { index, point ->
-
-                                    val x = leftPadding + spacing * index + spacing / 2
-                                    val y = getY(point.second)
-
-                                    drawCircle(Color(0xFF4CAF50), 10f, Offset(x, y))
-
-                                    if (index > 0) {
-                                        val prev = selectedData[index - 1]
-                                        val prevX = leftPadding + spacing * (index - 1) + spacing / 2
-                                        val prevY = getY(prev.second)
-
-                                        drawLine(Color(0xFF4CAF50), Offset(prevX, prevY), Offset(x, y), 6f)
+                                    fun getY(value: Float): Float {
+                                        return topPadding + chartHeight - (value / maxWeight.coerceAtLeast(1f)) * chartHeight
                                     }
 
-                                    drawIntoCanvas {
-                                        val paint = Paint().apply {
-                                            textAlign = Paint.Align.CENTER
-                                            textSize = 28f
+                                    val steps = 4
+                                    val stepValue = maxWeight / steps
+
+                                    for (i in 0..steps) {
+                                        val value = stepValue * i
+                                        val y = getY(value)
+
+                                        drawLine(
+                                            color = Color.LightGray,
+                                            start = Offset(leftPadding, y),
+                                            end = Offset(size.width, y),
+                                            strokeWidth = 2f
+                                        )
+
+                                        drawIntoCanvas {
+                                            val paint = Paint().apply {
+                                                textSize = 26f
+                                            }
+
+                                            it.nativeCanvas.drawText(
+                                                value.toInt().toString(),
+                                                10f,
+                                                y,
+                                                paint
+                                            )
+                                        }
+                                    }
+
+                                    selectedData.forEachIndexed { index, point ->
+
+                                        val x = leftPadding + spacing * index + spacing / 2
+                                        val y = getY(point.second)
+
+                                        drawCircle(Color(0xFF4CAF50), 10f, Offset(x, y))
+
+                                        if (index > 0) {
+                                            val prev = selectedData[index - 1]
+                                            val prevX = leftPadding + spacing * (index - 1) + spacing / 2
+                                            val prevY = getY(prev.second)
+
+                                            drawLine(
+                                                Color(0xFF4CAF50),
+                                                Offset(prevX, prevY),
+                                                Offset(x, y),
+                                                6f
+                                            )
                                         }
 
-                                        it.nativeCanvas.drawText(
-                                            formatDate(point.first),
-                                            x,
-                                            size.height - 20f,
-                                            paint
+                                        drawIntoCanvas {
+                                            val paint = Paint().apply {
+                                                textAlign = Paint.Align.CENTER
+                                                textSize = 28f
+                                            }
+
+                                            it.nativeCanvas.drawText(
+                                                formatDate(point.first),
+                                                x,
+                                                size.height - 20f,
+                                                paint
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.width(24.dp))
+
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+
+                                Text(
+                                    text = "Repeticiones",
+                                    color = Color.Black
+                                )
+
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                Canvas(
+                                    modifier = Modifier
+                                        .width(maxOf(300.dp, (selectedData.size * 80).dp))
+                                        .height(260.dp)
+                                ) {
+
+                                    val maxReps = selectedData.maxOfOrNull { it.third } ?: 0
+                                    val spacing = size.width / (selectedData.size.coerceAtLeast(2))
+
+                                    val leftPadding = 80f
+                                    val topPadding = 40f
+                                    val bottomPadding = 80f
+
+                                    val chartHeight = size.height - topPadding - bottomPadding
+
+                                    fun getY(value: Float): Float {
+                                        return topPadding + chartHeight - (value / maxReps.coerceAtLeast(1).toFloat()) * chartHeight
+                                    }
+
+                                    val steps = 5
+                                    val stepValue = maxReps / steps.toFloat()
+
+                                    for (i in 0..steps) {
+                                        val value = stepValue * i
+                                        val y = getY(value)
+
+                                        drawLine(
+                                            color = Color.LightGray,
+                                            start = Offset(leftPadding, y),
+                                            end = Offset(size.width, y),
+                                            strokeWidth = 2f
                                         )
+
+                                        drawIntoCanvas {
+                                            val paint = Paint().apply {
+                                                textSize = 26f
+                                            }
+
+                                            it.nativeCanvas.drawText(
+                                                value.toInt().toString(),
+                                                10f,
+                                                y,
+                                                paint
+                                            )
+                                        }
+                                    }
+
+                                    selectedData.forEachIndexed { index, point ->
+
+                                        val x = leftPadding + spacing * index + spacing / 2
+                                        val y = getY(point.third.toFloat())
+
+                                        drawCircle(Color.Blue, 10f, Offset(x, y))
+
+                                        if (index > 0) {
+                                            val prev = selectedData[index - 1]
+                                            val prevX = leftPadding + spacing * (index - 1) + spacing / 2
+                                            val prevY = getY(prev.third.toFloat())
+
+                                            drawLine(
+                                                Color.Blue,
+                                                Offset(prevX, prevY),
+                                                Offset(x, y),
+                                                6f
+                                            )
+                                        }
+
+                                        drawIntoCanvas {
+                                            val paint = Paint().apply {
+                                                textAlign = Paint.Align.CENTER
+                                                textSize = 28f
+                                            }
+
+                                            it.nativeCanvas.drawText(
+                                                formatDate(point.first),
+                                                x,
+                                                size.height - 20f,
+                                                paint
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
-
-                        Spacer(modifier = Modifier.width(24.dp))
-
-// 🔵 REPS
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-
-                            Text("Repeticiones")
-
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            Canvas(
-                                modifier = Modifier
-                                    .width(maxOf(300.dp, (selectedData.size * 80).dp))
-                                    .height(260.dp)
-                            ) {
-
-                                val maxReps = selectedData.maxOfOrNull { it.third } ?: 0
-                                val spacing = size.width / (selectedData.size.coerceAtLeast(2))
-
-                                val leftPadding = 80f
-                                val topPadding = 40f
-                                val bottomPadding = 80f
-
-                                val chartHeight = size.height - topPadding - bottomPadding
-                                fun getY(value: Float): Float {
-                                    return topPadding + chartHeight - (value / maxReps.coerceAtLeast(1).toFloat()) * chartHeight
-                                }
-                                // 🔥 EJE Y (REPS)
-                                val steps = 5
-                                val stepValue = maxReps / steps.toFloat()
-
-                                for (i in 0..steps) {
-
-                                    val value = stepValue * i
-                                    val y = getY(value)
-
-                                    // línea horizontal
-                                    drawLine(
-                                        color = Color.LightGray,
-                                        start = Offset(leftPadding, y),
-                                        end = Offset(size.width, y),
-                                        strokeWidth = 2f
-                                    )
-
-                                    // texto
-                                    drawIntoCanvas {
-                                        val paint = Paint().apply {
-                                            textSize = 26f
-                                        }
-
-                                        it.nativeCanvas.drawText(
-                                            value.toInt().toString(),
-                                            10f,
-                                            y,
-                                            paint
-                                        )
-                                    }
-                                }
-
-
-
-                                selectedData.forEachIndexed { index, point ->
-
-                                    val x = leftPadding + spacing * index + spacing / 2
-                                    val y = getY(point.third.toFloat())
-
-                                    drawCircle(Color.Blue, 10f, Offset(x, y))
-
-                                    if (index > 0) {
-                                        val prev = selectedData[index - 1]
-                                        val prevX = leftPadding + spacing * (index - 1) + spacing / 2
-                                        val prevY = getY(prev.third.toFloat())
-
-                                        drawLine(Color.Blue, Offset(prevX, prevY), Offset(x, y), 6f)
-                                    }
-
-                                    drawIntoCanvas {
-                                        val paint = Paint().apply {
-                                            textAlign = Paint.Align.CENTER
-                                            textSize = 28f
-                                        }
-
-                                        it.nativeCanvas.drawText(
-                                            formatDate(point.first),
-                                            x,
-                                            size.height - 20f,
-                                            paint
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-
                     }
                 }
             }
@@ -679,10 +719,17 @@ fun ComparisonScreen(
                 } else {
 
                     if (weeklyPoints.isEmpty()) {
-                        Text("Entrena al menos 3 veces para desbloquear el análisis semanal 💪")
+                        Text(
+                            text = "Entrena al menos 3 veces para desbloquear el análisis semanal 💪",
+                            color = primaryTextColor
+                        )
                     }
+
                     if (weeklyPoints.size == 1) {
-                        Text("Necesitas más semanas para ver evolución 📈")
+                        Text(
+                            text = "Necesitas más semanas para ver evolución 📈",
+                            color = primaryTextColor
+                        )
                     }
 
                     if (weeklyPoints.isNotEmpty()) {
@@ -691,90 +738,99 @@ fun ComparisonScreen(
 
                         Text(
                             text = "Progreso semanal (promedio)",
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMedium,
+                            color = primaryTextColor
                         )
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        Canvas(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(250.dp)
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color.White
+                            )
                         ) {
-                            val maxValue = weeklyPoints.maxOfOrNull { it.second } ?: 0f
-                            val spacing = size.width / (weeklyPoints.size.coerceAtLeast(2))
+                            Canvas(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(250.dp)
+                                    .padding(12.dp)
+                            ) {
 
-                            val leftPadding = 80f
-                            val topPadding = 40f
-                            val bottomPadding = 80f
+                                val maxValue = weeklyPoints.maxOfOrNull { it.second } ?: 0f
+                                val spacing = size.width / (weeklyPoints.size.coerceAtLeast(2))
 
-                            val chartHeight = size.height - topPadding - bottomPadding
+                                val leftPadding = 80f
+                                val topPadding = 40f
+                                val bottomPadding = 80f
 
-                            fun getY(value: Float): Float {
-                                return topPadding + chartHeight - (value / maxValue.coerceAtLeast(1f)) * chartHeight
-                            }
+                                val chartHeight = size.height - topPadding - bottomPadding
 
-                            val steps = 4
-                            val stepValue = maxValue / steps
-
-                            for (i in 0..steps) {
-
-                                val value = stepValue * i
-                                val y = getY(value)
-
-                                drawLine(
-                                    color = Color.LightGray,
-                                    start = Offset(leftPadding, y),
-                                    end = Offset(size.width, y),
-                                    strokeWidth = 2f
-                                )
-
-                                drawIntoCanvas {
-                                    val paint = Paint().apply {
-                                        textSize = 26f
-                                    }
-
-                                    it.nativeCanvas.drawText(
-                                        value.toInt().toString(),
-                                        10f,
-                                        y,
-                                        paint
-                                    )
+                                fun getY(value: Float): Float {
+                                    return topPadding + chartHeight - (value / maxValue.coerceAtLeast(1f)) * chartHeight
                                 }
-                            }
 
-                            weeklyPoints.forEachIndexed { index, point ->
+                                val steps = 4
+                                val stepValue = maxValue / steps
 
-                                val x = leftPadding + spacing * index + spacing / 2
-                                val y = getY(point.second)
-
-                                drawCircle(Color(0xFF9C27B0), 10f, Offset(x, y))
-
-                                if (index > 0) {
-                                    val prev = weeklyPoints[index - 1]
-                                    val prevX = leftPadding + spacing * (index - 1) + spacing / 2
-                                    val prevY = getY(prev.second)
+                                for (i in 0..steps) {
+                                    val value = stepValue * i
+                                    val y = getY(value)
 
                                     drawLine(
-                                        Color(0xFF9C27B0),
-                                        Offset(prevX, prevY),
-                                        Offset(x, y),
-                                        6f
+                                        color = Color.LightGray,
+                                        start = Offset(leftPadding, y),
+                                        end = Offset(size.width, y),
+                                        strokeWidth = 2f
                                     )
+
+                                    drawIntoCanvas {
+                                        val paint = Paint().apply {
+                                            textSize = 26f
+                                        }
+
+                                        it.nativeCanvas.drawText(
+                                            value.toInt().toString(),
+                                            10f,
+                                            y,
+                                            paint
+                                        )
+                                    }
                                 }
 
-                                drawIntoCanvas {
-                                    val paint = Paint().apply {
-                                        textAlign = Paint.Align.CENTER
-                                        textSize = 28f
+                                weeklyPoints.forEachIndexed { index, point ->
+
+                                    val x = leftPadding + spacing * index + spacing / 2
+                                    val y = getY(point.second)
+
+                                    drawCircle(Color(0xFF9C27B0), 10f, Offset(x, y))
+
+                                    if (index > 0) {
+                                        val prev = weeklyPoints[index - 1]
+                                        val prevX = leftPadding + spacing * (index - 1) + spacing / 2
+                                        val prevY = getY(prev.second)
+
+                                        drawLine(
+                                            Color(0xFF9C27B0),
+                                            Offset(prevX, prevY),
+                                            Offset(x, y),
+                                            6f
+                                        )
                                     }
 
-                                    it.nativeCanvas.drawText(
-                                        "Sem${index + 1}",
-                                        x,
-                                        size.height - 20f,
-                                        paint
-                                    )
+                                    drawIntoCanvas {
+                                        val paint = Paint().apply {
+                                            textAlign = Paint.Align.CENTER
+                                            textSize = 28f
+                                        }
+
+                                        it.nativeCanvas.drawText(
+                                            "Sem${index + 1}",
+                                            x,
+                                            size.height - 20f,
+                                            paint
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -791,7 +847,10 @@ fun ComparisonScreen(
                 )
             } else {
                 if (selectedData.size < 2) {
-                    Text("Entrena al menos 2 veces este ejercicio para ver análisis inteligente 🧠")
+                    Text(
+                        text = "Entrena al menos 2 veces este ejercicio para ver análisis inteligente 🧠",
+                        color = primaryTextColor
+                    )
                 }
                 if (selectedData.size >= 2) {
 
@@ -803,42 +862,49 @@ fun ComparisonScreen(
 
                     Text(
                         text = "Rendimiento: ${analysis.score}/100 (${analysis.level})",
-                        style = MaterialTheme.typography.bodyLarge
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = primaryTextColor
                     )
 
                     Text(
                         text = "Evolución semanal: $weeklyScore/100",
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = primaryTextColor
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = analysis.message
+                        text = analysis.message,
+                        color = primaryTextColor
                     )
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
                         text = "🧠 Insight:",
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        color = primaryTextColor
                     )
 
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = analysis.insight
+                        text = analysis.insight,
+                        color = primaryTextColor
                     )
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Text(
                         text = "📊 Resumen semanal",
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        color = primaryTextColor
                     )
 
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
-                        text = weeklySummary
+                        text = weeklySummary,
+                        color = primaryTextColor
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -846,15 +912,16 @@ fun ComparisonScreen(
             }
 
             selectedData.forEach {
-
                 Text(
-                    text = "Peso max: ${it.second} | Reps max: ${it.third}"
+                    text = "Peso max: ${it.second} | Reps max: ${it.third}",
+                    color = primaryTextColor
                 )
             }
 
-                Spacer(modifier = Modifier.height(8.dp))
-            }
+            Spacer(modifier = Modifier.height(8.dp))
         }
-
     }
+}
+
+
 
