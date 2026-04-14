@@ -29,9 +29,6 @@ class GymViewModel : ViewModel() {
         val level: String,
         val insight: String
     )
-    init {
-        loadCurrentUserAccessData()
-    }
 
     fun analyzeProgress(data: List<Triple<Long, Float, Int>>): AnalysisResult {
 
@@ -224,6 +221,10 @@ class GymViewModel : ViewModel() {
 
     var userGymId by mutableStateOf<String?>(null)
         private set
+    init {
+        loadCurrentUserAccessData()
+    }
+
     // 🔥 FIREBASE BASE — FASE 6.3 / PASO 3
     // Verificación mínima y segura de disponibilidad de Firebase.
     // No hace login, no escribe datos y no cambia el flujo actual de la app.
@@ -416,6 +417,31 @@ class GymViewModel : ViewModel() {
         authErrorMessage = null
         authSuccessMessage = null
     }
+    private fun createMissingUserAccessDocument(
+        uid: String,
+        onComplete: () -> Unit = {}
+    ) {
+        val email = firebaseAuth.currentUser?.email ?: ""
+
+        val userData = hashMapOf(
+            "email" to email,
+            "role" to "member",
+            "gymId" to "gym_iron_001",
+            "createdAt" to System.currentTimeMillis()
+        )
+
+        firestore.collection("users")
+            .document(uid)
+            .set(userData, SetOptions.merge())
+            .addOnSuccessListener {
+                println("FIREBASE ACCESS CREATE OK: users/$uid creado automáticamente")
+                onComplete()
+            }
+            .addOnFailureListener { e ->
+                println("FIREBASE ACCESS CREATE ERROR: ${e.message}")
+                onComplete()
+            }
+    }
     private fun loadUserAccessDataFromFirestore(
         uid: String,
         onComplete: () -> Unit = {}
@@ -429,9 +455,32 @@ class GymViewModel : ViewModel() {
                     userGymId = document.getString("gymId")
                     println("FIREBASE ACCESS OK: role=$userRole gymId=$userGymId")
                 } else {
-                    userRole = null
-                    userGymId = null
                     println("FIREBASE ACCESS WARNING: no existe documento users/$uid")
+
+                    createMissingUserAccessDocument(uid) {
+                        firestore.collection("users")
+                            .document(uid)
+                            .get()
+                            .addOnSuccessListener { newDocument ->
+                                if (newDocument.exists()) {
+                                    userRole = newDocument.getString("role")
+                                    userGymId = newDocument.getString("gymId")
+                                    println("FIREBASE ACCESS RECOVERED OK: role=$userRole gymId=$userGymId")
+                                } else {
+                                    userRole = null
+                                    userGymId = null
+                                    println("FIREBASE ACCESS RECOVERED WARNING: users/$uid sigue sin existir")
+                                }
+                                onComplete()
+                            }
+                            .addOnFailureListener { e ->
+                                userRole = null
+                                userGymId = null
+                                println("FIREBASE ACCESS RECOVERED ERROR: ${e.message}")
+                                onComplete()
+                            }
+                    }
+                    return@addOnSuccessListener
                 }
                 onComplete()
             }
