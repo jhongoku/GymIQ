@@ -10,5 +10,6 @@ data class UserProfile(
     val goal: String = "",
     val gymId: String = "",
     val gymName: String = "",
-    val gymPrimaryColorHex: String = ""
+    val gymPrimaryColorHex: String = "",
+    val updatedAt: Long = 0L
 )

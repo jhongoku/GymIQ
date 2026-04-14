@@ -55,6 +55,11 @@ class MainActivity : ComponentActivity() {
                 val savedGymId = sharedPreferences.getString("gymId", "") ?: ""
                 val savedGymName = sharedPreferences.getString("gymName", "") ?: ""
                 val savedGymPrimaryColorHex = sharedPreferences.getString("gymPrimaryColorHex", "") ?: ""
+                val savedUpdatedAt = if (sharedPreferences.contains("updatedAt")) {
+                    sharedPreferences.getLong("updatedAt", 0L)
+                } else {
+                    0L
+                }
                 val savedTimelineJson = sharedPreferences.getString("timeline_json", "") ?: ""
                 val savedWorkoutHistoryJson = sharedPreferences.getString("workout_history_json", "") ?: ""
                 val firebaseDebugTestDone = sharedPreferences.getBoolean("firebase_debug_test_done", false)
@@ -71,7 +76,8 @@ class MainActivity : ComponentActivity() {
                         goal = savedGoal,
                         gymId = savedGymId,
                         gymName = savedGymName,
-                        gymPrimaryColorHex = savedGymPrimaryColorHex
+                        gymPrimaryColorHex = savedGymPrimaryColorHex,
+                        updatedAt = savedUpdatedAt
                     )
 
                     // 🔥 ASIGNACIÓN LOCAL DE GIMNASIO (TEMPORAL FASE 6.2)
@@ -108,7 +114,8 @@ class MainActivity : ComponentActivity() {
                             goal = viewModel.userProfile.goal,
                             gymId = safeGymId,
                             gymName = safeGymName,
-                            gymPrimaryColorHex = safeGymPrimaryColorHex
+                            gymPrimaryColorHex = safeGymPrimaryColorHex,
+                            updatedAt = viewModel.userProfile.updatedAt
                         )
 
                         sharedPreferences.edit()
@@ -251,6 +258,8 @@ class MainActivity : ComponentActivity() {
                         ProfileScreen(
                             viewModel = viewModel,
                             onSave = {
+                                viewModel.saveUserProfileToFirestore()
+
                                 sharedPreferences.edit()
                                     .putString("idNumber", viewModel.userProfile.idNumber)
                                     .putString("name", viewModel.userProfile.name)
@@ -262,9 +271,8 @@ class MainActivity : ComponentActivity() {
                                     .putString("gymId", viewModel.userProfile.gymId)
                                     .putString("gymName", viewModel.userProfile.gymName)
                                     .putString("gymPrimaryColorHex", viewModel.userProfile.gymPrimaryColorHex)
+                                    .putLong("updatedAt", viewModel.userProfile.updatedAt)
                                     .apply()
-
-                                viewModel.saveUserProfileToFirestore()
 
                                 navController.popBackStack()
                             }

@@ -29,6 +29,9 @@ class GymViewModel : ViewModel() {
         val level: String,
         val insight: String
     )
+    init {
+        loadCurrentUserAccessData()
+    }
 
     fun analyzeProgress(data: List<Triple<Long, Float, Int>>): AnalysisResult {
 
@@ -199,6 +202,28 @@ class GymViewModel : ViewModel() {
     // Todavía NO se usa para login, lectura ni escritura real.
     private val firebaseAuth: FirebaseAuth = FirebaseAuth.getInstance()
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
+    // 🔐 AUTH BASE — FASE 6.3
+    // Estado mínimo y seguro para autenticación por email/password.
+    var isAuthLoading by mutableStateOf(false)
+        private set
+
+    var authErrorMessage by mutableStateOf<String?>(null)
+        private set
+
+    var authSuccessMessage by mutableStateOf<String?>(null)
+        private set
+
+    val currentUserEmail: String?
+        get() = firebaseAuth.currentUser?.email
+
+    val isUserLoggedIn: Boolean
+        get() = firebaseAuth.currentUser != null
+
+    var userRole by mutableStateOf<String?>(null)
+        private set
+
+    var userGymId by mutableStateOf<String?>(null)
+        private set
     // 🔥 FIREBASE BASE — FASE 6.3 / PASO 3
     // Verificación mínima y segura de disponibilidad de Firebase.
     // No hace login, no escribe datos y no cambia el flujo actual de la app.
@@ -229,6 +254,210 @@ class GymViewModel : ViewModel() {
                     "Firebase no disponible"
             }
         }
+    // 🔐 AUTH BASE — FASE 6.3
+    // Registro básico con email y contraseña.
+    fun registerUser(
+        email: String,
+        password: String,
+        onSuccess: () -> Unit = {},
+        onError: (String) -> Unit = {}
+    ) {
+        val safeEmail = email.trim()
+        val safePassword = password.trim()
+
+        if (safeEmail.isBlank()) {
+            val message = "El correo no puede estar vacío."
+            authErrorMessage = message
+            authSuccessMessage = null
+            onError(message)
+            return
+        }
+
+        if (safePassword.length < 6) {
+            val message = "La contraseña debe tener al menos 6 caracteres."
+            authErrorMessage = message
+            authSuccessMessage = null
+            onError(message)
+            return
+        }
+
+        isAuthLoading = true
+        authErrorMessage = null
+        authSuccessMessage = null
+
+        firebaseAuth
+            .createUserWithEmailAndPassword(safeEmail, safePassword)
+            .addOnCompleteListener { task ->
+                isAuthLoading = false
+
+                if (task.isSuccessful) {
+
+                    val firebaseUser = firebaseAuth.currentUser
+
+                    if (firebaseUser != null) {
+
+                        val uid = firebaseUser.uid
+                        val email = firebaseUser.email ?: ""
+
+                        val userData = hashMapOf(
+                            "email" to email,
+                            "role" to "member",
+                            "gymId" to "gym_iron_001",
+                            "createdAt" to System.currentTimeMillis()
+                        )
+
+                        firestore.collection("users")
+                            .document(uid)
+                            .set(userData, SetOptions.merge())
+                            .addOnSuccessListener {
+                                println("FIREBASE USER OK: Usuario SaaS creado correctamente")
+
+                                loadUserAccessDataFromFirestore(uid) {
+                                    authSuccessMessage = "Usuario registrado correctamente."
+                                    authErrorMessage = null
+                                    onSuccess()
+                                }
+                            }
+                            .addOnFailureListener { e ->
+                                println("FIREBASE USER ERROR: ${e.message}")
+
+                                authErrorMessage = "Registro OK pero fallo guardado en Firestore"
+                                authSuccessMessage = null
+                                onError(e.message ?: "Error desconocido")
+                            }
+
+                    } else {
+                        authErrorMessage = "Usuario creado pero sin UID"
+                        authSuccessMessage = null
+                        onError("Error interno de Firebase")
+                    }
+                } else {
+                    val message = task.exception?.message ?: "No se pudo registrar el usuario."
+                    authErrorMessage = message
+                    authSuccessMessage = null
+                    onError(message)
+                }
+            }
+    }
+
+    // 🔐 AUTH BASE — FASE 6.3
+    // Inicio de sesión básico con email y contraseña.
+    fun loginUser(
+        email: String,
+        password: String,
+        onSuccess: () -> Unit = {},
+        onError: (String) -> Unit = {}
+    ) {
+        val safeEmail = email.trim()
+        val safePassword = password.trim()
+
+        if (safeEmail.isBlank()) {
+            val message = "El correo no puede estar vacío."
+            authErrorMessage = message
+            authSuccessMessage = null
+            onError(message)
+            return
+        }
+
+        if (safePassword.isBlank()) {
+            val message = "La contraseña no puede estar vacía."
+            authErrorMessage = message
+            authSuccessMessage = null
+            onError(message)
+            return
+        }
+
+        isAuthLoading = true
+        authErrorMessage = null
+        authSuccessMessage = null
+
+        firebaseAuth
+            .signInWithEmailAndPassword(safeEmail, safePassword)
+            .addOnCompleteListener { task ->
+                isAuthLoading = false
+
+                if (task.isSuccessful) {
+                    val uid = firebaseAuth.currentUser?.uid
+
+                    if (uid != null) {
+                        loadUserAccessDataFromFirestore(uid) {
+                            authSuccessMessage = "Inicio de sesión correcto."
+                            authErrorMessage = null
+                            onSuccess()
+                        }
+                    } else {
+                        userRole = null
+                        userGymId = null
+                        authSuccessMessage = "Inicio de sesión correcto."
+                        authErrorMessage = null
+                        onSuccess()
+                    }
+                } else {
+                    val message = task.exception?.message ?: "No se pudo iniciar sesión."
+                    authErrorMessage = message
+                    authSuccessMessage = null
+                    onError(message)
+                }
+            }
+    }
+
+    // 🔐 AUTH BASE — FASE 6.3
+    // Cierre de sesión básico y seguro.
+    fun logoutUser() {
+        firebaseAuth.signOut()
+        userRole = null
+        userGymId = null
+        authErrorMessage = null
+        authSuccessMessage = "Sesión cerrada correctamente."
+        isAuthLoading = false
+    }
+
+    fun clearAuthMessages() {
+        authErrorMessage = null
+        authSuccessMessage = null
+    }
+    private fun loadUserAccessDataFromFirestore(
+        uid: String,
+        onComplete: () -> Unit = {}
+    ) {
+        firestore.collection("users")
+            .document(uid)
+            .get()
+            .addOnSuccessListener { document ->
+                if (document.exists()) {
+                    userRole = document.getString("role")
+                    userGymId = document.getString("gymId")
+                    println("FIREBASE ACCESS OK: role=$userRole gymId=$userGymId")
+                } else {
+                    userRole = null
+                    userGymId = null
+                    println("FIREBASE ACCESS WARNING: no existe documento users/$uid")
+                }
+                onComplete()
+            }
+            .addOnFailureListener { e ->
+                userRole = null
+                userGymId = null
+                println("FIREBASE ACCESS ERROR: ${e.message}")
+                onComplete()
+            }
+    }
+
+    fun loadCurrentUserAccessData(onComplete: () -> Unit = {}) {
+        val currentUid = firebaseAuth.currentUser?.uid
+
+        if (currentUid.isNullOrBlank()) {
+            userRole = null
+            userGymId = null
+            onComplete()
+            return
+        }
+
+        loadUserAccessDataFromFirestore(
+            uid = currentUid,
+            onComplete = onComplete
+        )
+    }
     // 🔥 FIREBASE BASE — FASE 6.3 / PASO 4
     // Escritura mínima de prueba en Firestore
     // No afecta usuario, no reemplaza persistencia local
@@ -259,6 +488,10 @@ class GymViewModel : ViewModel() {
             return
         }
 
+        val now = System.currentTimeMillis()
+
+        userProfile = userProfile.copy(updatedAt = now)
+
         val profileData = hashMapOf(
             "idNumber" to userProfile.idNumber,
             "name" to userProfile.name,
@@ -270,7 +503,7 @@ class GymViewModel : ViewModel() {
             "gymId" to userProfile.gymId,
             "gymName" to userProfile.gymName,
             "gymPrimaryColorHex" to userProfile.gymPrimaryColorHex,
-            "updatedAt" to System.currentTimeMillis()
+            "updatedAt" to userProfile.updatedAt
         )
 
         firestore.collection("user_profiles")
@@ -309,6 +542,9 @@ class GymViewModel : ViewModel() {
                     return@addOnSuccessListener
                 }
 
+                val remoteUpdatedAt = document.getLong("updatedAt") ?: 0L
+                val localUpdatedAt = userProfile.updatedAt
+
                 val remoteProfile = UserProfile(
                     idNumber = document.getString("idNumber") ?: "",
                     name = document.getString("name") ?: "",
@@ -319,25 +555,40 @@ class GymViewModel : ViewModel() {
                     goal = document.getString("goal") ?: "",
                     gymId = document.getString("gymId") ?: "",
                     gymName = document.getString("gymName") ?: "",
-                    gymPrimaryColorHex = document.getString("gymPrimaryColorHex") ?: ""
+                    gymPrimaryColorHex = document.getString("gymPrimaryColorHex") ?: "",
+                    updatedAt = remoteUpdatedAt
                 )
 
-                userProfile = remoteProfile
+                val localProfileSeemsEmpty =
+                    userProfile.idNumber.isBlank() &&
+                            userProfile.name.isBlank() &&
+                            userProfile.nickname.isBlank()
 
-                sharedPreferences.edit()
-                    .putString("idNumber", remoteProfile.idNumber)
-                    .putString("name", remoteProfile.name)
-                    .putString("nickname", remoteProfile.nickname)
-                    .putString("imageUri", remoteProfile.imageUri)
-                    .putString("bodyWeight", remoteProfile.bodyWeight)
-                    .putString("height", remoteProfile.height)
-                    .putString("goal", remoteProfile.goal)
-                    .putString("gymId", remoteProfile.gymId)
-                    .putString("gymName", remoteProfile.gymName)
-                    .putString("gymPrimaryColorHex", remoteProfile.gymPrimaryColorHex)
-                    .apply()
+                val shouldUseRemote =
+                    remoteUpdatedAt > localUpdatedAt ||
+                            (remoteUpdatedAt == 0L && localUpdatedAt == 0L && localProfileSeemsEmpty)
 
-                println("FIREBASE PROFILE READ OK: Perfil cargado correctamente para $documentId")
+                if (shouldUseRemote) {
+                    userProfile = remoteProfile
+
+                    sharedPreferences.edit()
+                        .putString("idNumber", remoteProfile.idNumber)
+                        .putString("name", remoteProfile.name)
+                        .putString("nickname", remoteProfile.nickname)
+                        .putString("imageUri", remoteProfile.imageUri)
+                        .putString("bodyWeight", remoteProfile.bodyWeight)
+                        .putString("height", remoteProfile.height)
+                        .putString("goal", remoteProfile.goal)
+                        .putString("gymId", remoteProfile.gymId)
+                        .putString("gymName", remoteProfile.gymName)
+                        .putString("gymPrimaryColorHex", remoteProfile.gymPrimaryColorHex)
+                        .putLong("updatedAt", remoteProfile.updatedAt)
+                        .apply()
+
+                    println("FIREBASE PROFILE READ OK: Perfil remoto aplicado para $documentId")
+                } else {
+                    println("FIREBASE PROFILE READ OK: Se mantiene perfil local para $documentId")
+                }
             }
             .addOnFailureListener { e ->
                 println("FIREBASE PROFILE READ ERROR: ${e.message}")
@@ -433,7 +684,8 @@ class GymViewModel : ViewModel() {
         goal: String,
         gymId: String,
         gymName: String,
-        gymPrimaryColorHex: String
+        gymPrimaryColorHex: String,
+        updatedAt: Long
     ) {
         userProfile = userProfile.copy(
             idNumber = idNumber,
@@ -445,7 +697,8 @@ class GymViewModel : ViewModel() {
             goal = goal,
             gymId = gymId,
             gymName = gymName,
-            gymPrimaryColorHex = gymPrimaryColorHex
+            gymPrimaryColorHex = gymPrimaryColorHex,
+            updatedAt = updatedAt
         )
     }
     fun loadUserProfile(
@@ -458,7 +711,8 @@ class GymViewModel : ViewModel() {
         goal: String,
         gymId: String,
         gymName: String,
-        gymPrimaryColorHex: String
+        gymPrimaryColorHex: String,
+        updatedAt: Long
     ) {
         userProfile = UserProfile(
             idNumber = idNumber,
@@ -470,7 +724,8 @@ class GymViewModel : ViewModel() {
             goal = goal,
             gymId = gymId,
             gymName = gymName,
-            gymPrimaryColorHex = gymPrimaryColorHex
+            gymPrimaryColorHex = gymPrimaryColorHex,
+            updatedAt = updatedAt
         )
     }
     fun startWorkoutFromEvent(dayIndex: Int) {

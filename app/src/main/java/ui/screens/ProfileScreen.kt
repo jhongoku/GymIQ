@@ -21,6 +21,7 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import kotlinx.coroutines.delay
@@ -62,6 +63,17 @@ fun ProfileScreen(
     var bodyWeight by remember { mutableStateOf(profile.bodyWeight) }
     var height by remember { mutableStateOf(profile.height) }
     var goal by remember { mutableStateOf(profile.goal) }
+    var authEmail by remember {
+        mutableStateOf(
+            viewModel.currentUserEmail ?: ""
+        )
+    }
+    var authPassword by remember { mutableStateOf("") }
+    LaunchedEffect(viewModel.currentUserEmail) {
+        if (!viewModel.currentUserEmail.isNullOrBlank()) {
+            authEmail = viewModel.currentUserEmail ?: ""
+        }
+    }
 
     val goalOptions = listOf(
         "Hipertrofia",
@@ -315,6 +327,129 @@ fun ProfileScreen(
         }
         Spacer(modifier = Modifier.height(24.dp))
 
+        Text(
+            text = "Prueba Firebase Auth",
+            color = Color.White
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        TextField(
+            value = authEmail,
+            onValueChange = { authEmail = it },
+            label = { Text("Correo para login") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        TextField(
+            value = authPassword,
+            onValueChange = { authPassword = it },
+            label = { Text("Contraseña") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = if (viewModel.isUserLoggedIn) {
+                "Sesión actual: ${viewModel.currentUserEmail ?: "sin correo"}"
+            } else {
+                "Sesión actual: sin iniciar"
+            },
+            color = Color.White
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        if (viewModel.isAuthLoading) {
+            CircularProgressIndicator()
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
+        viewModel.authErrorMessage?.let { error ->
+            Text(
+                text = error,
+                color = Color.Yellow,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
+        viewModel.authSuccessMessage?.let { success ->
+            Text(
+                text = success,
+                color = Color.White,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
+        Button(
+            onClick = {
+                viewModel.registerUser(
+                    email = authEmail,
+                    password = authPassword
+                )
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Black,
+                contentColor = Color.White
+            )
+        ) {
+            Text("Registrar usuario de prueba")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(
+            onClick = {
+                viewModel.loginUser(
+                    email = authEmail,
+                    password = authPassword
+                )
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Black,
+                contentColor = Color.White
+            )
+        ) {
+            Text("Iniciar sesión")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(
+            onClick = {
+                viewModel.logoutUser()
+                authPassword = ""
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.DarkGray,
+                contentColor = Color.White
+            )
+        ) {
+            Text("Cerrar sesión")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(
+            onClick = {
+                viewModel.clearAuthMessages()
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Gray,
+                contentColor = Color.White
+            )
+        ) {
+            Text("Limpiar mensajes de auth")
+        }
 
         Spacer(modifier = Modifier.height(24.dp))
 
@@ -331,7 +466,8 @@ fun ProfileScreen(
                         goal = goal,
                         gymId = profile.gymId,
                         gymName = profile.gymName,
-                        gymPrimaryColorHex = profile.gymPrimaryColorHex
+                        gymPrimaryColorHex = profile.gymPrimaryColorHex,
+                        updatedAt = System.currentTimeMillis()
                     )
 
                     showSuccessMessage = true
