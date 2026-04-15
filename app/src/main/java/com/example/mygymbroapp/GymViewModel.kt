@@ -221,6 +221,112 @@ class GymViewModel : ViewModel() {
 
     var userGymId by mutableStateOf<String?>(null)
         private set
+    private val currentAppGymId = "gym_iron_001"
+    private val defaultAppUserRole = "member"
+
+    private fun normalizeRole(role: String?): String? {
+        return role?.trim()?.lowercase()
+    }
+
+    private fun normalizeGymId(gymId: String?): String? {
+        return gymId?.trim()
+    }
+
+    fun isCurrentUserFromThisAppGym(): Boolean {
+        return normalizeGymId(userGymId) == currentAppGymId
+    }
+
+    fun isCurrentUserMember(): Boolean {
+        return normalizeRole(userRole) == defaultAppUserRole
+    }
+    fun isCurrentUserGymAdmin(): Boolean {
+        return normalizeRole(userRole) == "gym_admin"
+    }
+
+    fun isCurrentUserSuperAdmin(): Boolean {
+        return normalizeRole(userRole) == "super_admin"
+    }
+
+    fun canCurrentUserManageGymContent(): Boolean {
+        return isCurrentUserGymAdmin() || isCurrentUserSuperAdmin()
+    }
+
+    fun canCurrentUserAccessAdminFeatures(): Boolean {
+        return isCurrentUserSuperAdmin()
+    }
+    fun canCurrentUserUseCurrentGymApp(): Boolean {
+        val currentUid = firebaseAuth.currentUser?.uid
+
+        if (currentUid.isNullOrBlank()) {
+            return true
+        }
+
+        return isCurrentUserFromThisAppGym()
+    }
+
+    fun getCurrentAccessSummary(): String {
+        return "ACCESS ROLE CHECK: " +
+                "member=${isCurrentUserMember()} " +
+                "gymAdmin=${isCurrentUserGymAdmin()} " +
+                "superAdmin=${isCurrentUserSuperAdmin()} " +
+                "sameGym=${isCurrentUserFromThisAppGym()} " +
+                "canUseApp=${canCurrentUserUseCurrentGymApp()} " +
+                "canManageGymContent=${canCurrentUserManageGymContent()} " +
+                "canAccessAdminFeatures=${canCurrentUserAccessAdminFeatures()}"
+    }
+    fun canStartTrainingInCurrentApp(): Boolean {
+        val currentUid = firebaseAuth.currentUser?.uid
+
+        if (currentUid.isNullOrBlank()) {
+            return true
+        }
+
+        val normalizedGymId = normalizeGymId(userGymId)
+
+        return normalizedGymId.isNullOrBlank() || normalizedGymId == currentAppGymId
+    }
+    fun getCurrentAppGymId(): String {
+        return currentAppGymId
+    }
+
+    fun getCurrentAppGymName(): String {
+        return "Gym Iron"
+    }
+
+    fun getCurrentAppGymPrimaryColorHex(): String {
+        return "#D32F2F"
+    }
+    fun shouldForceCurrentAppGymOnProfileSave(): Boolean {
+        val currentUid = firebaseAuth.currentUser?.uid
+
+        if (currentUid.isNullOrBlank()) {
+            return false
+        }
+
+        val normalizedGymId = normalizeGymId(userGymId)
+
+        return normalizedGymId == currentAppGymId
+    }
+    private fun shouldForceCurrentAppGymOnProfileRead(): Boolean {
+        val currentUid = firebaseAuth.currentUser?.uid
+
+        if (currentUid.isNullOrBlank()) {
+            return false
+        }
+
+        val normalizedGymId = normalizeGymId(userGymId)
+
+        return normalizedGymId == currentAppGymId
+    }
+
+    private fun alignProfileToCurrentAppGym(profile: UserProfile): UserProfile {
+        return profile.copy(
+            gymId = currentAppGymId,
+            gymName = getCurrentAppGymName(),
+            gymPrimaryColorHex = getCurrentAppGymPrimaryColorHex()
+        )
+    }
+
     init {
         loadCurrentUserAccessData()
     }
@@ -302,8 +408,8 @@ class GymViewModel : ViewModel() {
 
                         val userData = hashMapOf(
                             "email" to email,
-                            "role" to "member",
-                            "gymId" to "gym_iron_001",
+                            "role" to defaultAppUserRole,
+                            "gymId" to currentAppGymId,
                             "createdAt" to System.currentTimeMillis()
                         )
 
@@ -425,8 +531,8 @@ class GymViewModel : ViewModel() {
 
         val userData = hashMapOf(
             "email" to email,
-            "role" to "member",
-            "gymId" to "gym_iron_001",
+            "role" to defaultAppUserRole,
+            "gymId" to currentAppGymId,
             "createdAt" to System.currentTimeMillis()
         )
 
@@ -451,8 +557,8 @@ class GymViewModel : ViewModel() {
             .get()
             .addOnSuccessListener { document ->
                 if (document.exists()) {
-                    userRole = document.getString("role")
-                    userGymId = document.getString("gymId")
+                    userRole = normalizeRole(document.getString("role"))
+                    userGymId = normalizeGymId(document.getString("gymId"))
                     println("FIREBASE ACCESS OK: role=$userRole gymId=$userGymId")
                 } else {
                     println("FIREBASE ACCESS WARNING: no existe documento users/$uid")
@@ -463,8 +569,8 @@ class GymViewModel : ViewModel() {
                             .get()
                             .addOnSuccessListener { newDocument ->
                                 if (newDocument.exists()) {
-                                    userRole = newDocument.getString("role")
-                                    userGymId = newDocument.getString("gymId")
+                                    userRole = normalizeRole(newDocument.getString("role"))
+                                    userGymId = normalizeGymId(newDocument.getString("gymId"))
                                     println("FIREBASE ACCESS RECOVERED OK: role=$userRole gymId=$userGymId")
                                 } else {
                                     userRole = null
@@ -594,7 +700,7 @@ class GymViewModel : ViewModel() {
                 val remoteUpdatedAt = document.getLong("updatedAt") ?: 0L
                 val localUpdatedAt = userProfile.updatedAt
 
-                val remoteProfile = UserProfile(
+                val rawRemoteProfile = UserProfile(
                     idNumber = document.getString("idNumber") ?: "",
                     name = document.getString("name") ?: "",
                     nickname = document.getString("nickname") ?: "",
@@ -607,6 +713,12 @@ class GymViewModel : ViewModel() {
                     gymPrimaryColorHex = document.getString("gymPrimaryColorHex") ?: "",
                     updatedAt = remoteUpdatedAt
                 )
+
+                val remoteProfile = if (shouldForceCurrentAppGymOnProfileRead()) {
+                    alignProfileToCurrentAppGym(rawRemoteProfile)
+                } else {
+                    rawRemoteProfile
+                }
 
                 val localProfileSeemsEmpty =
                     userProfile.idNumber.isBlank() &&

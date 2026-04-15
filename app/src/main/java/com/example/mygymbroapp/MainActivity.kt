@@ -79,24 +79,29 @@ class MainActivity : ComponentActivity() {
                         gymPrimaryColorHex = savedGymPrimaryColorHex,
                         updatedAt = savedUpdatedAt
                     )
+                    viewModel.loadCurrentUserAccessData {
+                        println(viewModel.getCurrentAccessSummary())
+                    }
 
-                    // 🔥 ASIGNACIÓN LOCAL DE GIMNASIO (TEMPORAL FASE 6.2)
-                    val safeGymId = if (viewModel.userProfile.gymId.isNotBlank()) {
-                        viewModel.userProfile.gymId
-                    } else {
-                        "gym_iron_001"
+                    // 🔥 ASIGNACIÓN LOCAL DE GIMNASIO (FASE 6.4)
+                    val accessGymId = viewModel.userGymId.orEmpty()
+
+                    val safeGymId = when {
+                        viewModel.userProfile.gymId.isNotBlank() -> viewModel.userProfile.gymId
+                        accessGymId.isNotBlank() -> accessGymId
+                        else -> viewModel.getCurrentAppGymId()
                     }
 
                     val safeGymName = if (viewModel.userProfile.gymName.isNotBlank()) {
                         viewModel.userProfile.gymName
                     } else {
-                        "Gym Iron"
+                        viewModel.getCurrentAppGymName()
                     }
 
                     val safeGymPrimaryColorHex = if (viewModel.userProfile.gymPrimaryColorHex.isNotBlank()) {
                         viewModel.userProfile.gymPrimaryColorHex
                     } else {
-                        "#D32F2F"
+                        viewModel.getCurrentAppGymPrimaryColorHex()
                     }
 
                     if (
@@ -192,6 +197,11 @@ class MainActivity : ComponentActivity() {
                                 navController.navigate("setup")
                             },
                             onStartTraining = {
+                                if (!viewModel.canStartTrainingInCurrentApp()) {
+                                    println("ACCESS BLOCKED: entrenamiento bloqueado por gymId no permitido")
+                                    return@HomeScreen
+                                }
+
                                 viewModel.startWorkoutFromEvent(viewModel.selectedDay)
 
                                 navController.navigate("training") {
@@ -258,6 +268,24 @@ class MainActivity : ComponentActivity() {
                         ProfileScreen(
                             viewModel = viewModel,
                             onSave = {
+                                val shouldForceCurrentGym = viewModel.shouldForceCurrentAppGymOnProfileSave()
+
+                                if (shouldForceCurrentGym) {
+                                    viewModel.updateUserProfile(
+                                        idNumber = viewModel.userProfile.idNumber,
+                                        name = viewModel.userProfile.name,
+                                        nickname = viewModel.userProfile.nickname,
+                                        imageUri = viewModel.userProfile.imageUri,
+                                        bodyWeight = viewModel.userProfile.bodyWeight,
+                                        height = viewModel.userProfile.height,
+                                        goal = viewModel.userProfile.goal,
+                                        gymId = viewModel.getCurrentAppGymId(),
+                                        gymName = viewModel.getCurrentAppGymName(),
+                                        gymPrimaryColorHex = viewModel.getCurrentAppGymPrimaryColorHex(),
+                                        updatedAt = viewModel.userProfile.updatedAt
+                                    )
+                                }
+
                                 viewModel.saveUserProfileToFirestore()
 
                                 sharedPreferences.edit()
