@@ -55,6 +55,11 @@ class MainActivity : ComponentActivity() {
                 val savedGymId = sharedPreferences.getString("gymId", "") ?: ""
                 val savedGymName = sharedPreferences.getString("gymName", "") ?: ""
                 val savedGymPrimaryColorHex = sharedPreferences.getString("gymPrimaryColorHex", "") ?: ""
+
+                // 🔥 FASE 6.6: Leer las rutinas guardadas en la memoria local
+                val savedAssignedRoutineId = sharedPreferences.getString("assignedRoutineId", "") ?: ""
+                val savedAssignedRoutineName = sharedPreferences.getString("assignedRoutineName", "") ?: ""
+
                 val savedUpdatedAt = if (sharedPreferences.contains("updatedAt")) {
                     sharedPreferences.getLong("updatedAt", 0L)
                 } else {
@@ -77,6 +82,9 @@ class MainActivity : ComponentActivity() {
                         gymId = savedGymId,
                         gymName = savedGymName,
                         gymPrimaryColorHex = savedGymPrimaryColorHex,
+                        // 🔥 FASE 6.6: Enviarle los datos al ViewModel al iniciar la app
+                        assignedRoutineId = savedAssignedRoutineId,
+                        assignedRoutineName = savedAssignedRoutineName,
                         updatedAt = savedUpdatedAt
                     )
                     viewModel.loadCurrentUserAccessData {
@@ -120,6 +128,9 @@ class MainActivity : ComponentActivity() {
                             gymId = safeGymId,
                             gymName = safeGymName,
                             gymPrimaryColorHex = safeGymPrimaryColorHex,
+                            // 🔥 FASE 6.6: Los parámetros que faltaban
+                            assignedRoutineId = viewModel.userProfile.assignedRoutineId,
+                            assignedRoutineName = viewModel.userProfile.assignedRoutineName,
                             updatedAt = viewModel.userProfile.updatedAt
                         )
 
@@ -282,6 +293,9 @@ class MainActivity : ComponentActivity() {
                                         gymId = viewModel.getCurrentAppGymId(),
                                         gymName = viewModel.getCurrentAppGymName(),
                                         gymPrimaryColorHex = viewModel.getCurrentAppGymPrimaryColorHex(),
+                                        // 🔥 FASE 6.6: Mantener la rutina al guardar
+                                        assignedRoutineId = viewModel.userProfile.assignedRoutineId,
+                                        assignedRoutineName = viewModel.userProfile.assignedRoutineName,
                                         updatedAt = viewModel.userProfile.updatedAt
                                     )
                                 }
@@ -299,6 +313,9 @@ class MainActivity : ComponentActivity() {
                                     .putString("gymId", viewModel.userProfile.gymId)
                                     .putString("gymName", viewModel.userProfile.gymName)
                                     .putString("gymPrimaryColorHex", viewModel.userProfile.gymPrimaryColorHex)
+                                    // 🔥 FASE 6.6: Mantener la rutina en SharedPreferences
+                                    .putString("assignedRoutineId", viewModel.userProfile.assignedRoutineId)
+                                    .putString("assignedRoutineName", viewModel.userProfile.assignedRoutineName)
                                     .putLong("updatedAt", viewModel.userProfile.updatedAt)
                                     .apply()
 

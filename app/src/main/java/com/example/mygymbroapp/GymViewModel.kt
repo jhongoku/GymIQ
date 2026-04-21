@@ -671,6 +671,40 @@ class GymViewModel : ViewModel() {
                 println("FIREBASE PROFILE ERROR: ${e.message}")
             }
     }
+    // 🔥 FASE 6.6: SUBIR HISTORIAL DE ENTRENAMIENTO A LA NUBE
+    fun uploadTrainingSessionToFirestore(completedWorkout: CompletedWorkout) {
+        val uid = firebaseAuth.currentUser?.uid ?: return
+        val idNumber = userProfile.idNumber.ifBlank { uid }
+
+        val sessionId = "session_${System.currentTimeMillis()}"
+
+        // Estructura para que el Admin la lea fácil en React
+        val trainingData = hashMapOf(
+            "userId" to idNumber,
+            "gymId" to userGymId,
+            "dayIndex" to completedWorkout.dayIndex,
+            "timestamp" to completedWorkout.timestamp,
+            "score" to completedWorkout.score,
+            "exercises" to completedWorkout.exercises.map { ex ->
+                hashMapOf(
+                    "name" to ex.name,
+                    "sets" to ex.sets.map { s ->
+                        hashMapOf("weight" to s.weight, "reps" to s.reps)
+                    }
+                )
+            }
+        )
+
+        firestore.collection("user_training_history")
+            .document(sessionId)
+            .set(trainingData)
+            .addOnSuccessListener {
+                println("🚀 CLOUD SYNC: Sesión de entrenamiento subida a Firebase")
+            }
+            .addOnFailureListener { e ->
+                println("❌ CLOUD SYNC ERROR: ${e.message}")
+            }
+    }
 
     fun exportTimelineToJson(): String {
         return gson.toJson(timeline)
@@ -700,6 +734,35 @@ class GymViewModel : ViewModel() {
                 val remoteUpdatedAt = document.getLong("updatedAt") ?: 0L
                 val localUpdatedAt = userProfile.updatedAt
 
+                // 🔥 NUEVO: Leer individualExercises desde Firestore
+                val individualExercisesRaw = document.get("individualExercises") as? List<Map<String, Any>> ?: emptyList()
+
+                val parsedIndividualExercises = individualExercisesRaw.map { exerciseMap ->
+
+                    val name = exerciseMap["name"] as? String ?: ""
+
+                    // 🔥 Firebase web guarda dayIndex, no day
+                    val day = when (val rawDay = exerciseMap["dayIndex"] ?: exerciseMap["day"]) {
+                        is Number -> rawDay.toInt()
+                        else -> 0
+                    }
+
+                    val setsRaw = exerciseMap["sets"] as? List<Map<String, Any>> ?: emptyList()
+
+                    val parsedSets = setsRaw.map { setMap ->
+                        IndividualSet(
+                            weight = (setMap["weight"] as? Number)?.toFloat() ?: 0f,
+                            reps = (setMap["reps"] as? Number)?.toInt() ?: 0
+                        )
+                    }
+
+                    IndividualExercise(
+                        name = name,
+                        day = day,
+                        sets = parsedSets
+                    )
+                }
+
                 val rawRemoteProfile = UserProfile(
                     idNumber = document.getString("idNumber") ?: "",
                     name = document.getString("name") ?: "",
@@ -711,6 +774,12 @@ class GymViewModel : ViewModel() {
                     gymId = document.getString("gymId") ?: "",
                     gymName = document.getString("gymName") ?: "",
                     gymPrimaryColorHex = document.getString("gymPrimaryColorHex") ?: "",
+                    assignedRoutineId = document.getString("assignedRoutineId") ?: "",
+                    assignedRoutineName = document.getString("assignedRoutineName") ?: "",
+
+                    // 🔥 AQUÍ ESTÁ LA CLAVE
+                    individualExercises = parsedIndividualExercises,
+
                     updatedAt = remoteUpdatedAt
                 )
 
@@ -743,12 +812,52 @@ class GymViewModel : ViewModel() {
                         .putString("gymId", remoteProfile.gymId)
                         .putString("gymName", remoteProfile.gymName)
                         .putString("gymPrimaryColorHex", remoteProfile.gymPrimaryColorHex)
+                        // 🔥 FASE 6.6: Guardar rutina en local
+                        .putString("assignedRoutineId", remoteProfile.assignedRoutineId)
+                        .putString("assignedRoutineName", remoteProfile.assignedRoutineName)
                         .putLong("updatedAt", remoteProfile.updatedAt)
                         .apply()
 
                     println("FIREBASE PROFILE READ OK: Perfil remoto aplicado para $documentId")
                 } else {
                     println("FIREBASE PROFILE READ OK: Se mantiene perfil local para $documentId")
+                }
+
+                // 🔥 FASE 6.6: PARCHE DE SINCRONIZACIÓN
+// Si el perfil local no se reemplaza completo por updatedAt,
+// igual debemos traer la rutina asignada y los ejercicios individuales.
+
+                var profileWasPatched = false
+
+                if (
+                    remoteProfile.assignedRoutineId.isNotBlank() &&
+                    remoteProfile.assignedRoutineId != userProfile.assignedRoutineId
+                ) {
+                    userProfile = userProfile.copy(
+                        assignedRoutineId = remoteProfile.assignedRoutineId,
+                        assignedRoutineName = remoteProfile.assignedRoutineName
+                    )
+                    profileWasPatched = true
+                }
+
+                if (remoteProfile.individualExercises.isNotEmpty()) {
+                    userProfile = userProfile.copy(
+                        individualExercises = remoteProfile.individualExercises
+                    )
+                    profileWasPatched = true
+                }
+
+                if (profileWasPatched) {
+                    sharedPreferences.edit()
+                        .putString("assignedRoutineId", userProfile.assignedRoutineId)
+                        .putString("assignedRoutineName", userProfile.assignedRoutineName)
+                        .apply()
+
+                    println("🔄 Perfil sincronizado silenciosamente desde la nube.")
+                }
+
+                if (userProfile.assignedRoutineId.isNotBlank()) {
+                    fetchAndApplyAssignedRoutine()
                 }
             }
             .addOnFailureListener { e ->
@@ -846,6 +955,9 @@ class GymViewModel : ViewModel() {
         gymId: String,
         gymName: String,
         gymPrimaryColorHex: String,
+        // 🔥 FASE 6.6: Nuevos parámetros
+        assignedRoutineId: String,
+        assignedRoutineName: String,
         updatedAt: Long
     ) {
         userProfile = userProfile.copy(
@@ -859,6 +971,9 @@ class GymViewModel : ViewModel() {
             gymId = gymId,
             gymName = gymName,
             gymPrimaryColorHex = gymPrimaryColorHex,
+            // 🔥 FASE 6.6: Guardar en el estado
+            assignedRoutineId = assignedRoutineId,
+            assignedRoutineName = assignedRoutineName,
             updatedAt = updatedAt
         )
     }
@@ -873,6 +988,9 @@ class GymViewModel : ViewModel() {
         gymId: String,
         gymName: String,
         gymPrimaryColorHex: String,
+        // 🔥 FASE 6.6: Nuevos parámetros
+        assignedRoutineId: String,
+        assignedRoutineName: String,
         updatedAt: Long
     ) {
         userProfile = UserProfile(
@@ -886,6 +1004,9 @@ class GymViewModel : ViewModel() {
             gymId = gymId,
             gymName = gymName,
             gymPrimaryColorHex = gymPrimaryColorHex,
+            // 🔥 FASE 6.6: Cargar al estado
+            assignedRoutineId = assignedRoutineId,
+            assignedRoutineName = assignedRoutineName,
             updatedAt = updatedAt
         )
     }
@@ -1247,6 +1368,68 @@ class GymViewModel : ViewModel() {
             else ->
                 "Tu rendimiento se mantiene estable. Puedes aumentar ligeramente la intensidad."
         }
+    }
+
+    // 🔥 FASE 6.6: SINCRONIZACIÓN INTELIGENTE (Solo toca lo "Oficial", respeta lo manual)
+    fun fetchAndApplyAssignedRoutine() {
+        val routineId = userProfile.assignedRoutineId
+
+        // Si no hay rutina asignada por el admin, no hacemos nada para no borrar lo manual
+        if (routineId.isBlank()) return
+
+        firestore.collection("routines").document(routineId).get()
+            .addOnSuccessListener { document ->
+                if (!document.exists()) {
+                    // Si el admin borró la rutina en la web, solo la quitamos de la app
+                    // si NO es una rutina que el usuario creó manualmente.
+                    // Para esta versión, simplemente dejamos de mostrar la del Admin.
+                    return@addOnSuccessListener
+                }
+
+                try {
+                    val dayIndexLong = document.getLong("dayIndex") ?: 0L
+                    val dayIndex = dayIndexLong.toInt()
+                    val exercisesList = document.get("exercises") as? List<Map<String, Any>> ?: emptyList()
+
+                    val parsedExercises = exercisesList.mapNotNull { exMap ->
+                        val exName = exMap["name"] as? String ?: return@mapNotNull null
+                        val setsList = exMap["sets"] as? List<Map<String, Any>> ?: emptyList()
+                        val parsedSets = setsList.map { setMap ->
+                            val weight = (setMap["weight"] as? Number)?.toFloat() ?: 0f
+                            val reps = (setMap["reps"] as? Number)?.toInt() ?: 0
+                            SetData(weight = weight, reps = reps)
+                        }
+                        Exercise(name = exName, sets = parsedSets)
+                    }
+
+                    // 🎯 ACCIÓN QUIRÚRGICA:
+                    // Buscamos si ya existe algo en ese día.
+                    // Si el día de la web es el 1, solo tocamos el día 1.
+                    // Tu "Día 2 manual" se queda totalmente a salvo porque no coincide el index.
+
+                    val existingIndex = timeline.indexOfFirst { it.dayIndex == dayIndex }
+
+                    if (existingIndex != -1) {
+                        // Reemplazamos SOLO ese día específico
+                        timeline[existingIndex] = timeline[existingIndex].copy(
+                            exercises = parsedExercises.toMutableList()
+                        )
+                    } else {
+                        // Si el día estaba vacío, lo creamos
+                        timeline.add(
+                            WeekEvent(
+                                dayIndex = dayIndex,
+                                type = EventType.TRAINING,
+                                exercises = parsedExercises.toMutableList()
+                            )
+                        )
+                    }
+                    println("✅ SYNC: Día ${dayIndex + 1} actualizado. Tus otros días manuales están a salvo.")
+
+                } catch (e: Exception) {
+                    println("❌ SYNC ERROR: ${e.message}")
+                }
+            }
     }
 
 }

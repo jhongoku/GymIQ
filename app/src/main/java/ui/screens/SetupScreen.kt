@@ -136,10 +136,10 @@ fun SetupScreen(
     var deleteRequest by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val isPremiumUser = viewModel.isPremiumUser
 
-    val currentDayExerciseCount = viewModel.timeline
-        .find { it.dayIndex == selectedDay }
-        ?.exercises
-        ?.size ?: 0
+    val currentDayEvent = viewModel.timeline.find { it.dayIndex == selectedDay }
+    val currentDayExercises = currentDayEvent?.exercises ?: emptyList()
+
+    val currentDayExerciseCount = currentDayExercises.size
 
     val isEditingExistingExercise = insertIndex != -1
 
@@ -163,6 +163,46 @@ fun SetupScreen(
     val cardBackgroundColor = Color(0xFFF2F2F7)
     val inputBackgroundColor = Color.White
 
+    LaunchedEffect(viewModel.userProfile.individualExercises) {
+        val remoteExercises = viewModel.userProfile.individualExercises
+
+        if (remoteExercises.isEmpty()) return@LaunchedEffect
+
+        val groupedByDay = remoteExercises.groupBy { it.day }
+
+        groupedByDay.forEach { (dayIndex, exercisesForDay) ->
+
+            val parsedExercises = exercisesForDay.map { individualExercise ->
+                Exercise(
+                    name = individualExercise.name,
+                    sets = individualExercise.sets.map { individualSet ->
+                        SetData(
+                            weight = individualSet.weight,
+                            reps = individualSet.reps
+                        )
+                    }
+                )
+            }
+
+            val existingEventIndex = viewModel.timeline.indexOfFirst { it.dayIndex == dayIndex }
+
+            if (existingEventIndex != -1) {
+                viewModel.timeline[existingEventIndex] = viewModel.timeline[existingEventIndex].copy(
+                    type = EventType.TRAINING,
+                    exercises = parsedExercises.toMutableList()
+                )
+            } else {
+                viewModel.timeline.add(
+                    WeekEvent(
+                        dayIndex = dayIndex,
+                        type = EventType.TRAINING,
+                        exercises = parsedExercises.toMutableList()
+                    )
+                )
+            }
+        }
+    }
+
     LaunchedEffect(series) {
 
         while (weights.size < series) {
@@ -175,13 +215,16 @@ fun SetupScreen(
             repetitions.removeAt(repetitions.lastIndex)
         }
     }
-    LaunchedEffect(selectedDay) {
+    LaunchedEffect(selectedDay, viewModel.timeline.size, viewModel.userProfile.individualExercises) {
 
-        val dayPlan = weeklyPlan.days[selectedDay]
+        val dayExercises = viewModel.timeline
+            .find { it.dayIndex == selectedDay }
+            ?.exercises
+            ?: emptyList()
 
-        if (dayPlan.exercises.isNotEmpty()) {
+        if (dayExercises.isNotEmpty()) {
 
-            val lastExercise = dayPlan.exercises.last()
+            val lastExercise = dayExercises.last()
 
             exerciseName = lastExercise.name
 
@@ -400,21 +443,19 @@ fun SetupScreen(
                 }
             }
         }
-        val currentDayPlan = weeklyPlan.days[selectedDay]
-
         val autoRecommendations = getAutoRecommendationForDay(
             viewModel.workoutHistory,
-            currentDayPlan.exercises
+            currentDayExercises
         )
 
-        if (currentDayPlan != null && currentDayPlan.exercises.isNotEmpty()) {
+        if (currentDayExercises.isNotEmpty()) {
 
             Text(
                 text = "Ejercicios del día:",
                 color = primaryTextColor
             )
 
-            currentDayPlan.exercises.forEach {
+            currentDayExercises.forEach {
                 Text(
                     text = "- ${it.name}",
                     color = primaryTextColor

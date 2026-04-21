@@ -467,6 +467,9 @@ fun ProfileScreen(
                         gymId = profile.gymId,
                         gymName = profile.gymName,
                         gymPrimaryColorHex = profile.gymPrimaryColorHex,
+                        // 🔥 FASE 6.6: Mantener la rutina intacta al editar el perfil
+                        assignedRoutineId = profile.assignedRoutineId,
+                        assignedRoutineName = profile.assignedRoutineName,
                         updatedAt = System.currentTimeMillis()
                     )
 
