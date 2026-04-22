@@ -187,9 +187,34 @@ fun SetupScreen(
             val existingEventIndex = viewModel.timeline.indexOfFirst { it.dayIndex == dayIndex }
 
             if (existingEventIndex != -1) {
-                viewModel.timeline[existingEventIndex] = viewModel.timeline[existingEventIndex].copy(
+                val existingEvent = viewModel.timeline[existingEventIndex]
+
+                val existingExercises = existingEvent.exercises.toMutableList()
+
+                parsedExercises.forEach { remoteExercise ->
+
+                    val alreadyExists = existingExercises.any { localExercise ->
+                        val sameName =
+                            localExercise.name.trim().equals(remoteExercise.name.trim(), ignoreCase = true)
+
+                        val sameSets =
+                            localExercise.sets.size == remoteExercise.sets.size &&
+                                    localExercise.sets.zip(remoteExercise.sets).all { (localSet, remoteSet) ->
+                                        localSet.weight == remoteSet.weight &&
+                                                localSet.reps == remoteSet.reps
+                                    }
+
+                        sameName && sameSets
+                    }
+
+                    if (!alreadyExists) {
+                        existingExercises.add(remoteExercise)
+                    }
+                }
+
+                viewModel.timeline[existingEventIndex] = existingEvent.copy(
                     type = EventType.TRAINING,
-                    exercises = parsedExercises.toMutableList()
+                    exercises = existingExercises
                 )
             } else {
                 viewModel.timeline.add(
@@ -222,23 +247,9 @@ fun SetupScreen(
             ?.exercises
             ?: emptyList()
 
-        if (dayExercises.isNotEmpty()) {
+        // 🔥 SOLO LIMPIAR FORMULARIO SI NO ESTÁS EDITANDO
+        if (insertIndex == -1) {
 
-            val lastExercise = dayExercises.last()
-
-            exerciseName = lastExercise.name
-
-            weights.clear()
-            repetitions.clear()
-
-            lastExercise.sets.forEach {
-                weights.add(it.weight.toString())
-                repetitions.add(it.reps.toString())
-            }
-
-            series = lastExercise.sets.size.coerceAtLeast(1)
-
-        } else {
             exerciseName = ""
             weights.clear()
             repetitions.clear()
@@ -443,11 +454,6 @@ fun SetupScreen(
                 }
             }
         }
-        val autoRecommendations = getAutoRecommendationForDay(
-            viewModel.workoutHistory,
-            currentDayExercises
-        )
-
         if (currentDayExercises.isNotEmpty()) {
 
             Text(
@@ -460,52 +466,6 @@ fun SetupScreen(
                     text = "- ${it.name}",
                     color = primaryTextColor
                 )
-            }
-        }
-
-
-        // 🔥 RECOMENDACIONES AUTOMÁTICAS DEL DÍA
-        if (autoRecommendations.isNotEmpty()) {
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = "🧠 Recomendaciones del día",
-                style = MaterialTheme.typography.titleMedium,
-                color = primaryTextColor
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            autoRecommendations.forEach { (name, rec) ->
-
-                Text(
-                    text = "💪 $name",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = primaryTextColor
-                )
-
-                Text(
-                    text = "Último registro: ${rec.lastWeight.toInt()}kg x ${rec.lastReps}",
-                    color = primaryTextColor
-                )
-
-                Text(
-                    text = "Sugerido:",
-                    color = primaryTextColor
-                )
-
-                Text(
-                    text = "→ ${rec.suggestedWeight.toInt()}kg x ${rec.lastReps}-${rec.suggestedReps}",
-                    color = primaryTextColor
-                )
-
-                Text(
-                    text = "→ o ${rec.lastWeight.toInt()}kg x ${rec.suggestedReps}",
-                    color = primaryTextColor
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
             }
         }
 
