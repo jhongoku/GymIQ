@@ -23,6 +23,7 @@ import com.example.mygymbroapp.ui.screens.SetupScreen
 import com.example.mygymbroapp.ui.screens.StrengthCalculatorScreen
 import com.example.mygymbroapp.ui.screens.SplashScreen
 import com.example.mygymbroapp.ui.screens.TrainingScreen
+import com.example.mygymbroapp.ui.screens.CommunityScreen
 import com.example.mygymbroapp.ui.screens.ProfileScreen
 import com.example.mygymbroapp.ui.theme.MyGymBroAppTheme
 
@@ -227,6 +228,9 @@ class MainActivity : ComponentActivity() {
                             },
                             onOpenStrengthCalculator = {
                                 navController.navigate("strength_calculator")
+                            },
+                            onOpenCommunity = {
+                                navController.navigate("community")
                             }
                         )
                     }
@@ -319,6 +323,14 @@ class MainActivity : ComponentActivity() {
                                     .putLong("updatedAt", viewModel.userProfile.updatedAt)
                                     .apply()
 
+                                navController.popBackStack()
+                            }
+                        )
+                    }
+                    composable("community") {
+                        CommunityScreen(
+                            viewModel = viewModel,
+                            onBack = {
                                 navController.popBackStack()
                             }
                         )

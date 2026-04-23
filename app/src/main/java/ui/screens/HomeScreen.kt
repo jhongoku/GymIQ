@@ -5,7 +5,9 @@ import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
@@ -41,7 +43,8 @@ fun HomeScreen(
     onStartTraining: () -> Unit,
     onViewProgress: () -> Unit,
     onOpenProfile: () -> Unit,
-    onOpenStrengthCalculator: () -> Unit
+    onOpenStrengthCalculator: () -> Unit,
+    onOpenCommunity: () -> Unit
 ) {
 
     val config = viewModel.appConfig
@@ -69,10 +72,11 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(gymColor)
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Spacer(modifier = Modifier.height(32.dp))
 
         if (profileBitmap != null) {
             Image(
@@ -116,6 +120,32 @@ fun HomeScreen(
                 color = Color.White
             )
         }
+
+        val rankDisplay = getRankDisplay(profile.rank)
+        if (rankDisplay.isNotBlank()) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = rankDisplay,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White
+            )
+        }
+
+        val rankWarningText = when (profile.rankWarning) {
+            "week1" -> "⚠️ Tu rango está en peligro, entrena esta semana"
+            "week2" -> "🔻 Has bajado de rango, reactiva tu llama"
+            "month1" -> "❄️ Tu fuego se está apagando, vuelve a entrenar"
+            else -> null
+        }
+        if (rankWarningText != null) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = rankWarningText,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color(0xFFFF9800)
+            )
+        }
+
         val isProfileComplete = profile.nickname.isNotBlank() &&
                 profile.idNumber.isNotBlank()
 
@@ -246,5 +276,20 @@ fun HomeScreen(
         ) {
             Text("Calculadora 1RM")
         }
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        Button(
+            onClick = { onOpenCommunity() },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Black,
+                contentColor = Color.White
+            )
+        ) {
+            Text("🏆 Comunidad")
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
     }
 }

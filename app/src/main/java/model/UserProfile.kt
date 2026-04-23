@@ -33,5 +33,9 @@ data class UserProfile(
     // 🔥 NUEVO: Rutinas individuales desde Firebase
     val individualExercises: List<IndividualExercise> = emptyList(),
 
-    val updatedAt: Long = 0L
+    val updatedAt: Long = 0L,
+
+    val rank: String = "",
+    val rankPoints: Int = 0,
+    val rankWarning: String = ""
 )

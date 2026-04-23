@@ -186,6 +186,18 @@ class GymViewModel : ViewModel() {
     var userProfile by mutableStateOf(UserProfile())
         private set
 
+    var gymStories by mutableStateOf<List<GymStory>>(emptyList())
+        private set
+
+    var gymStoriesReactions by mutableStateOf<Map<String, Map<String, Int>>>(emptyMap())
+        private set
+
+    var gymStoriesUserReactions by mutableStateOf<Map<String, String>>(emptyMap())
+        private set
+
+    var gymRanking by mutableStateOf<List<RankingEntry>>(emptyList())
+        private set
+
     var timeline = mutableStateListOf<WeekEvent>()
         private set
     var workoutHistory = mutableStateListOf<CompletedWorkout>()
@@ -776,11 +788,11 @@ class GymViewModel : ViewModel() {
                     gymPrimaryColorHex = document.getString("gymPrimaryColorHex") ?: "",
                     assignedRoutineId = document.getString("assignedRoutineId") ?: "",
                     assignedRoutineName = document.getString("assignedRoutineName") ?: "",
-
-                    // 🔥 AQUÍ ESTÁ LA CLAVE
                     individualExercises = parsedIndividualExercises,
-
-                    updatedAt = remoteUpdatedAt
+                    updatedAt = remoteUpdatedAt,
+                    rank = document.getString("rank") ?: "",
+                    rankPoints = (document.getLong("rankPoints") ?: 0L).toInt(),
+                    rankWarning = document.getString("rankWarning") ?: ""
                 )
 
                 val remoteProfile = if (shouldForceCurrentAppGymOnProfileRead()) {
@@ -1429,6 +1441,111 @@ class GymViewModel : ViewModel() {
                 } catch (e: Exception) {
                     println("❌ SYNC ERROR: ${e.message}")
                 }
+            }
+    }
+
+    fun loadCommunityData() {
+        val gymId = userProfile.gymId.ifBlank { getCurrentAppGymId() }
+        loadGymStories(gymId)
+        loadGymRanking(gymId)
+    }
+
+    private fun loadGymStories(gymId: String) {
+        val now = com.google.firebase.Timestamp.now()
+        gymStories = emptyList()
+        gymStoriesReactions = emptyMap()
+        gymStoriesUserReactions = emptyMap()
+
+        firestore.collection("gym_stories")
+            .whereEqualTo("gymId", gymId)
+            .get()
+            .addOnSuccessListener { documents ->
+                val stories = documents.map { doc ->
+                    GymStory(
+                        id = doc.id,
+                        gymId = doc.getString("gymId") ?: "",
+                        imageUrl = doc.getString("imageUrl") ?: "",
+                        message = doc.getString("message") ?: "",
+                        expiresAt = doc.getTimestamp("expiresAt")?.toDate()?.time ?: 0L
+                    )
+                }
+                gymStories = stories
+                stories.forEach { loadStoryReactions(it.id) }
+            }
+            .addOnFailureListener { e ->
+                println("COMMUNITY STORIES ERROR: ${e.message}")
+                gymStories = emptyList()
+            }
+    }
+
+    private fun loadStoryReactions(storyId: String) {
+        val currentUid = firebaseAuth.currentUser?.uid
+
+        firestore.collection("gym_stories")
+            .document(storyId)
+            .collection("likes")
+            .get()
+            .addOnSuccessListener { documents ->
+                val reactions = mutableMapOf<String, Int>()
+                var foundUserReaction: String? = null
+
+                documents.forEach { doc ->
+                    val emoji = doc.getString("emoji") ?: return@forEach
+                    reactions[emoji] = (reactions[emoji] ?: 0) + 1
+                    if (currentUid != null && doc.id == currentUid) {
+                        foundUserReaction = emoji
+                    }
+                }
+
+                gymStoriesReactions = gymStoriesReactions + (storyId to reactions.toMap())
+                if (foundUserReaction != null) {
+                    gymStoriesUserReactions = gymStoriesUserReactions + (storyId to foundUserReaction!!)
+                }
+            }
+            .addOnFailureListener { e ->
+                println("STORY REACTIONS ERROR: ${e.message}")
+            }
+    }
+
+    fun addStoryReaction(storyId: String, emoji: String) {
+        val uid = firebaseAuth.currentUser?.uid ?: return
+
+        firestore.collection("gym_stories")
+            .document(storyId)
+            .collection("likes")
+            .document(uid)
+            .set(hashMapOf("emoji" to emoji))
+            .addOnSuccessListener {
+                gymStoriesUserReactions = gymStoriesUserReactions + (storyId to emoji)
+                loadStoryReactions(storyId)
+            }
+            .addOnFailureListener { e ->
+                println("ADD REACTION ERROR: ${e.message}")
+            }
+    }
+
+    private fun loadGymRanking(gymId: String) {
+        gymRanking = emptyList()
+
+        firestore.collection("user_profiles")
+            .whereEqualTo("gymId", gymId)
+            .get()
+            .addOnSuccessListener { documents ->
+                val entries = documents.mapNotNull { doc ->
+                    val nickname = doc.getString("nickname") ?: ""
+                    if (nickname.isBlank()) return@mapNotNull null
+                    RankingEntry(
+                        idNumber = doc.getString("idNumber") ?: doc.id,
+                        nickname = nickname,
+                        rank = doc.getString("rank") ?: "",
+                        rankPoints = (doc.getLong("rankPoints") ?: 0L).toInt()
+                    )
+                }.sortedByDescending { it.rankPoints }
+                gymRanking = entries
+            }
+            .addOnFailureListener { e ->
+                println("RANKING ERROR: ${e.message}")
+                gymRanking = emptyList()
             }
     }
 
