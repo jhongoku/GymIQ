@@ -24,6 +24,7 @@ import com.example.mygymbroapp.ui.screens.StrengthCalculatorScreen
 import com.example.mygymbroapp.ui.screens.SplashScreen
 import com.example.mygymbroapp.ui.screens.TrainingScreen
 import com.example.mygymbroapp.ui.screens.CommunityScreen
+import com.example.mygymbroapp.ui.screens.OnboardingScreen
 import com.example.mygymbroapp.ui.screens.ProfileScreen
 import com.example.mygymbroapp.ui.theme.MyGymBroAppTheme
 
@@ -56,6 +57,7 @@ class MainActivity : ComponentActivity() {
                 val savedGymId = sharedPreferences.getString("gymId", "") ?: ""
                 val savedGymName = sharedPreferences.getString("gymName", "") ?: ""
                 val savedGymPrimaryColorHex = sharedPreferences.getString("gymPrimaryColorHex", "") ?: ""
+                val savedGymLogoUrl = sharedPreferences.getString("gymLogoUrl", "") ?: ""
 
                 // 🔥 FASE 6.6: Leer las rutinas guardadas en la memoria local
                 val savedAssignedRoutineId = sharedPreferences.getString("assignedRoutineId", "") ?: ""
@@ -70,6 +72,9 @@ class MainActivity : ComponentActivity() {
                 val savedWorkoutHistoryJson = sharedPreferences.getString("workout_history_json", "") ?: ""
                 val firebaseDebugTestDone = sharedPreferences.getBoolean("firebase_debug_test_done", false)
                 val isProfileReady = remember { mutableStateOf(false) }
+                val isOnboardingDone = remember {
+                    mutableStateOf(sharedPreferences.getString("gymId", "").isNullOrBlank().not())
+                }
 
                 LaunchedEffect(Unit) {
                     viewModel.loadUserProfile(
@@ -83,7 +88,7 @@ class MainActivity : ComponentActivity() {
                         gymId = savedGymId,
                         gymName = savedGymName,
                         gymPrimaryColorHex = savedGymPrimaryColorHex,
-                        // 🔥 FASE 6.6: Enviarle los datos al ViewModel al iniciar la app
+                        gymLogoUrl = savedGymLogoUrl,
                         assignedRoutineId = savedAssignedRoutineId,
                         assignedRoutineName = savedAssignedRoutineName,
                         updatedAt = savedUpdatedAt
@@ -188,8 +193,43 @@ class MainActivity : ComponentActivity() {
 
                 NavHost(
                     navController = navController,
-                    startDestination = "splash"
+                    startDestination = if (isOnboardingDone.value) "splash" else "onboarding"
                 ) {
+                    composable("onboarding") {
+                        OnboardingScreen(
+                            viewModel = viewModel,
+                            onGymConfirmed = { gymId, gymName, gymPrimaryColorHex, gymLogoUrl ->
+                                sharedPreferences.edit()
+                                    .putString("gymId", gymId)
+                                    .putString("gymName", gymName)
+                                    .putString("gymPrimaryColorHex", gymPrimaryColorHex)
+                                    .putString("gymLogoUrl", gymLogoUrl)
+                                    .apply()
+
+                                viewModel.updateUserProfile(
+                                    idNumber = viewModel.userProfile.idNumber,
+                                    name = viewModel.userProfile.name,
+                                    nickname = viewModel.userProfile.nickname,
+                                    imageUri = viewModel.userProfile.imageUri,
+                                    bodyWeight = viewModel.userProfile.bodyWeight,
+                                    height = viewModel.userProfile.height,
+                                    goal = viewModel.userProfile.goal,
+                                    gymId = gymId,
+                                    gymName = gymName,
+                                    gymPrimaryColorHex = gymPrimaryColorHex,
+                                    gymLogoUrl = gymLogoUrl,
+                                    assignedRoutineId = viewModel.userProfile.assignedRoutineId,
+                                    assignedRoutineName = viewModel.userProfile.assignedRoutineName,
+                                    updatedAt = System.currentTimeMillis()
+                                )
+
+                                isOnboardingDone.value = true
+                                navController.navigate("splash") {
+                                    popUpTo("onboarding") { inclusive = true }
+                                }
+                            }
+                        )
+                    }
                     composable("splash") {
                         if (isProfileReady.value) {
                             SplashScreen(

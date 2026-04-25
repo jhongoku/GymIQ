@@ -25,6 +25,7 @@ data class UserProfile(
     val gymId: String = "",
     val gymName: String = "",
     val gymPrimaryColorHex: String = "",
+    val gymLogoUrl: String = "",
 
     // 🔥 FASE 6.6
     val assignedRoutineId: String = "",

@@ -1,6 +1,7 @@
 package com.example.mygymbroapp.ui.screens
 
 import androidx.compose.foundation.Image
+import coil.compose.AsyncImage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -56,7 +60,7 @@ fun SplashScreen(
     }
 
     val subtitleToShow = if (profile.gymName.isNotBlank()) {
-        "Powered by GymIQ"
+        "${profile.gymName} Powered by GymIQ"
     } else {
         "Tu asistente de entrenamiento"
     }
@@ -76,18 +80,26 @@ fun SplashScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        val logoResToShow = if (profile.gymId == "gym_iron_001") {
-            R.drawable.logo_gym_iron
-        } else {
-            appConfig.defaultLogoRes
-        }
+        val logoUrlToShow = if (profile.gymLogoUrl.isNotBlank()) {
+            profile.gymLogoUrl
+        } else null
 
-        Image(
-            painter = painterResource(id = logoResToShow),
-            contentDescription = "Logo GymIQ",
-            modifier = Modifier.size(180.dp),
-            contentScale = ContentScale.Fit
-        )
+        if (logoUrlToShow != null) {
+            AsyncImage(
+                model = logoUrlToShow,
+                contentDescription = "Logo del gimnasio",
+                modifier = Modifier.size(180.dp),
+                contentScale = ContentScale.Fit,
+                error = painterResource(id = appConfig.defaultLogoRes)
+            )
+        } else {
+            Image(
+                painter = painterResource(id = appConfig.defaultLogoRes),
+                contentDescription = "Logo GymIQ",
+                modifier = Modifier.size(180.dp),
+                contentScale = ContentScale.Fit
+            )
+        }
 
         Spacer(modifier = Modifier.height(24.dp))
 

@@ -301,6 +301,63 @@ class GymViewModel : ViewModel() {
         return currentAppGymId
     }
 
+    var onboardingGym by mutableStateOf<Map<String, String>?>(null)
+        private set
+
+    var isSearchingGym by mutableStateOf(false)
+        private set
+
+    var gymSearchError by mutableStateOf<String?>(null)
+        private set
+
+    fun searchGymByCode(
+        code: String,
+        onSuccess: (Map<String, String>) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val safeCode = code.trim().uppercase()
+
+        if (safeCode.isBlank()) {
+            gymSearchError = "Ingresa un código válido."
+            onError("Ingresa un código válido.")
+            return
+        }
+
+        isSearchingGym = true
+        gymSearchError = null
+
+        firestore.collection("gyms")
+            .whereEqualTo("gymCode", safeCode)
+            .get()
+            .addOnSuccessListener { documents ->
+                isSearchingGym = false
+                if (documents.isEmpty) {
+                    gymSearchError = "No se encontró ningún gimnasio con ese código."
+                    onError("No se encontró ningún gimnasio con ese código.")
+                } else {
+                    val doc = documents.documents[0]
+                    val gymData = mapOf(
+                        "gymId" to doc.id,
+                        "gymName" to (doc.getString("name") ?: ""),
+                        "gymPrimaryColorHex" to (doc.getString("primaryColor") ?: "#D32F2F"),
+                        "gymLogoUrl" to (doc.getString("logoUrl") ?: "")
+                    )
+                    onboardingGym = gymData
+                    onSuccess(gymData)
+                }
+            }
+            .addOnFailureListener { e ->
+                isSearchingGym = false
+                gymSearchError = "Error al buscar el gimnasio."
+                onError("Error al buscar el gimnasio.")
+            }
+    }
+
+    fun clearGymSearch() {
+        onboardingGym = null
+        gymSearchError = null
+    }
+
     fun getCurrentAppGymName(): String {
         return "Gym Iron"
     }
@@ -670,6 +727,7 @@ class GymViewModel : ViewModel() {
             "gymId" to userProfile.gymId,
             "gymName" to userProfile.gymName,
             "gymPrimaryColorHex" to userProfile.gymPrimaryColorHex,
+            "gymLogoUrl" to userProfile.gymLogoUrl,
             "updatedAt" to userProfile.updatedAt
         )
 
@@ -786,6 +844,7 @@ class GymViewModel : ViewModel() {
                     gymId = document.getString("gymId") ?: "",
                     gymName = document.getString("gymName") ?: "",
                     gymPrimaryColorHex = document.getString("gymPrimaryColorHex") ?: "",
+                    gymLogoUrl = document.getString("gymLogoUrl") ?: "",
                     assignedRoutineId = document.getString("assignedRoutineId") ?: "",
                     assignedRoutineName = document.getString("assignedRoutineName") ?: "",
                     individualExercises = parsedIndividualExercises,
@@ -975,7 +1034,7 @@ class GymViewModel : ViewModel() {
         gymId: String,
         gymName: String,
         gymPrimaryColorHex: String,
-        // 🔥 FASE 6.6: Nuevos parámetros
+        gymLogoUrl: String = "",
         assignedRoutineId: String,
         assignedRoutineName: String,
         updatedAt: Long
@@ -991,7 +1050,7 @@ class GymViewModel : ViewModel() {
             gymId = gymId,
             gymName = gymName,
             gymPrimaryColorHex = gymPrimaryColorHex,
-            // 🔥 FASE 6.6: Guardar en el estado
+            gymLogoUrl = gymLogoUrl,
             assignedRoutineId = assignedRoutineId,
             assignedRoutineName = assignedRoutineName,
             updatedAt = updatedAt
@@ -1008,7 +1067,7 @@ class GymViewModel : ViewModel() {
         gymId: String,
         gymName: String,
         gymPrimaryColorHex: String,
-        // 🔥 FASE 6.6: Nuevos parámetros
+        gymLogoUrl: String,
         assignedRoutineId: String,
         assignedRoutineName: String,
         updatedAt: Long
@@ -1024,7 +1083,7 @@ class GymViewModel : ViewModel() {
             gymId = gymId,
             gymName = gymName,
             gymPrimaryColorHex = gymPrimaryColorHex,
-            // 🔥 FASE 6.6: Cargar al estado
+            gymLogoUrl = gymLogoUrl,
             assignedRoutineId = assignedRoutineId,
             assignedRoutineName = assignedRoutineName,
             updatedAt = updatedAt
@@ -1466,7 +1525,6 @@ class GymViewModel : ViewModel() {
 
         firestore.collection("gym_stories")
             .whereEqualTo("gymId", gymId)
-            .whereGreaterThan("expiresAt", com.google.firebase.Timestamp.now())
             .get()
             .addOnSuccessListener { documents ->
                 val stories = documents.map { doc ->
