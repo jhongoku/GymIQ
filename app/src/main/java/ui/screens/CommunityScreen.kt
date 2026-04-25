@@ -209,7 +209,7 @@ private fun StoryCard(
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                listOf("👍", "🔥", "💪", "⚡").forEach { emoji ->
+                listOf("👍", "🔥", "💪", "⚡", "😞").forEach { emoji ->
                     val count = reactions[emoji] ?: 0
                     val isSelected = userReaction == emoji
 

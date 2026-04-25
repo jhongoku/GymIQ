@@ -792,7 +792,8 @@ class GymViewModel : ViewModel() {
                     updatedAt = remoteUpdatedAt,
                     rank = document.getString("rank") ?: "",
                     rankPoints = (document.getLong("rankPoints") ?: 0L).toInt(),
-                    rankWarning = document.getString("rankWarning") ?: ""
+                    rankWarning = document.getString("rankWarning") ?: "",
+                    membershipEndDate = document.getTimestamp("membershipEndDate")?.toDate()?.time,
                 )
 
                 val remoteProfile = if (shouldForceCurrentAppGymOnProfileRead()) {
@@ -855,6 +856,13 @@ class GymViewModel : ViewModel() {
                 if (remoteProfile.individualExercises.isNotEmpty()) {
                     userProfile = userProfile.copy(
                         individualExercises = remoteProfile.individualExercises
+                    )
+                    profileWasPatched = true
+                }
+
+                if (remoteProfile.membershipEndDate != null) {
+                    userProfile = userProfile.copy(
+                        membershipEndDate = remoteProfile.membershipEndDate
                     )
                     profileWasPatched = true
                 }
@@ -1458,6 +1466,7 @@ class GymViewModel : ViewModel() {
 
         firestore.collection("gym_stories")
             .whereEqualTo("gymId", gymId)
+            .whereGreaterThan("expiresAt", com.google.firebase.Timestamp.now())
             .get()
             .addOnSuccessListener { documents ->
                 val stories = documents.map { doc ->

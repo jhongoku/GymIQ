@@ -38,7 +38,7 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
                 val viewModel: GymViewModel = viewModel()
                 LaunchedEffect(Unit) {
-                    viewModel.deactivatePremium()
+                    viewModel.activatePremium()
                 }
 
 

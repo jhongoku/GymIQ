@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mygymbroapp.GymViewModel
 import android.graphics.Color.parseColor
@@ -50,6 +52,50 @@ fun HomeScreen(
     val config = viewModel.appConfig
     val profile = viewModel.userProfile
     val gymColor = parseGymColorOrDefault(profile.gymPrimaryColorHex)
+    val membershipEndDate = profile.membershipEndDate
+    val isMembershipExpired = if (membershipEndDate != null && membershipEndDate > 0L) {
+        val now = System.currentTimeMillis()
+        membershipEndDate < now
+    } else false
+
+    if (isMembershipExpired) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(gymColor)
+                .padding(32.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "🔒",
+                fontSize = 64.sp
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+            Text(
+                text = "Membresía vencida",
+                style = MaterialTheme.typography.headlineSmall,
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = "Tu membresía ha vencido. Comunícate con tu gimnasio para renovarla y continuar entrenando.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.85f),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(32.dp))
+            Text(
+                text = profile.gymName.ifBlank { "Tu gimnasio" },
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        return
+    }
     val hasProfileData = profile.idNumber.isNotBlank() ||
             profile.name.isNotBlank() ||
             profile.nickname.isNotBlank()
@@ -131,11 +177,33 @@ fun HomeScreen(
             )
         }
 
+        val membershipEndDate = profile.membershipEndDate
+        val membershipBannerText: String? = if (membershipEndDate != null && membershipEndDate > 0L) {
+            val now = System.currentTimeMillis()
+            val diffMillis = membershipEndDate - now
+            val diffDays = (diffMillis / (1000 * 60 * 60 * 24)).toInt()
+            when {
+                diffDays < 0 -> null
+                diffDays == 0 -> "⚠️ Tu membresía vence hoy. Habla con tu gimnasio para renovar."
+                diffDays <= 5 -> "⚠️ Tu membresía vence en $diffDays días. Habla con tu gimnasio para renovar."
+                else -> null
+            }
+        } else null
         val rankWarningText = when (profile.rankWarning) {
             "week1" -> "⚠️ Tu rango está en peligro, entrena esta semana"
             "week2" -> "🔻 Has bajado de rango, reactiva tu llama"
             "month1" -> "❄️ Tu fuego se está apagando, vuelve a entrenar"
             else -> null
+        }
+        if (membershipBannerText != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = membershipBannerText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color(0xFFFF9800),
+                fontWeight = FontWeight.Bold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
         }
         if (rankWarningText != null) {
             Spacer(modifier = Modifier.height(4.dp))

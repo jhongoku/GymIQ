@@ -37,5 +37,6 @@ data class UserProfile(
 
     val rank: String = "",
     val rankPoints: Int = 0,
-    val rankWarning: String = ""
+    val rankWarning: String = "",
+    val membershipEndDate: Long? = null
 )
