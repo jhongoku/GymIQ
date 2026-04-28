@@ -103,7 +103,7 @@ class MainActivity : ComponentActivity() {
                     val safeGymId = when {
                         viewModel.userProfile.gymId.isNotBlank() -> viewModel.userProfile.gymId
                         accessGymId.isNotBlank() -> accessGymId
-                        else -> viewModel.getCurrentAppGymId()
+                        else -> viewModel.userProfile.gymId.ifBlank { viewModel.userGymId.orEmpty() }
                     }
 
                     val safeGymName = if (viewModel.userProfile.gymName.isNotBlank()) {
@@ -147,6 +147,20 @@ class MainActivity : ComponentActivity() {
                             .apply()
                     }
 
+                    viewModel.onLogoutRequested = {
+                        sharedPreferences.edit()
+                            .remove("idNumber")
+                            .remove("name")
+                            .remove("nickname")
+                            .remove("imageUri")
+                            .remove("bodyWeight")
+                            .remove("height")
+                            .remove("goal")
+                            .remove("assignedRoutineId")
+                            .remove("assignedRoutineName")
+                            .remove("updatedAt")
+                            .apply()
+                    }
                     isProfileReady.value = true
                     if (viewModel.userProfile.idNumber.isNotBlank()) {
                         viewModel.loadUserProfileFromFirestore(
@@ -334,7 +348,7 @@ class MainActivity : ComponentActivity() {
                                         bodyWeight = viewModel.userProfile.bodyWeight,
                                         height = viewModel.userProfile.height,
                                         goal = viewModel.userProfile.goal,
-                                        gymId = viewModel.getCurrentAppGymId(),
+                                        gymId = viewModel.userProfile.gymId,
                                         gymName = viewModel.getCurrentAppGymName(),
                                         gymPrimaryColorHex = viewModel.getCurrentAppGymPrimaryColorHex(),
                                         // 🔥 FASE 6.6: Mantener la rutina al guardar

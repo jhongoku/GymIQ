@@ -233,7 +233,12 @@ class GymViewModel : ViewModel() {
 
     var userGymId by mutableStateOf<String?>(null)
         private set
-    private val currentAppGymId = "gym_iron_001"
+    private val currentAppGymId: String
+        get() = _resolveCurrentGymId()
+
+    private fun _resolveCurrentGymId(): String {
+        return userProfile.gymId.ifBlank { userGymId.orEmpty() }
+    }
     private val defaultAppUserRole = "member"
 
     private fun normalizeRole(role: String?): String? {
@@ -294,11 +299,11 @@ class GymViewModel : ViewModel() {
         }
 
         val normalizedGymId = normalizeGymId(userGymId)
+        val profileGymId = normalizeGymId(userProfile.gymId)
 
-        return normalizedGymId.isNullOrBlank() || normalizedGymId == currentAppGymId
-    }
-    fun getCurrentAppGymId(): String {
-        return currentAppGymId
+        return normalizedGymId.isNullOrBlank() ||
+               normalizedGymId == currentAppGymId ||
+               profileGymId == normalizedGymId
     }
 
     var onboardingGym by mutableStateOf<Map<String, String>?>(null)
@@ -359,11 +364,11 @@ class GymViewModel : ViewModel() {
     }
 
     fun getCurrentAppGymName(): String {
-        return "Gym Iron"
+        return userProfile.gymName.ifBlank { "" }
     }
 
     fun getCurrentAppGymPrimaryColorHex(): String {
-        return "#D32F2F"
+        return userProfile.gymPrimaryColorHex.ifBlank { "#D32F2F" }
     }
     fun shouldForceCurrentAppGymOnProfileSave(): Boolean {
         val currentUid = firebaseAuth.currentUser?.uid
@@ -475,10 +480,12 @@ class GymViewModel : ViewModel() {
                         val uid = firebaseUser.uid
                         val email = firebaseUser.email ?: ""
 
+                        val profileGymId = userProfile.gymId.ifBlank { currentAppGymId }
+
                         val userData = hashMapOf(
                             "email" to email,
                             "role" to defaultAppUserRole,
-                            "gymId" to currentAppGymId,
+                            "gymId" to profileGymId,
                             "createdAt" to System.currentTimeMillis()
                         )
 
@@ -577,6 +584,8 @@ class GymViewModel : ViewModel() {
             }
     }
 
+    var onLogoutRequested: (() -> Unit)? = null
+
     // 🔐 AUTH BASE — FASE 6.3
     // Cierre de sesión básico y seguro.
     fun logoutUser() {
@@ -586,6 +595,8 @@ class GymViewModel : ViewModel() {
         authErrorMessage = null
         authSuccessMessage = "Sesión cerrada correctamente."
         isAuthLoading = false
+        userProfile = UserProfile()
+        onLogoutRequested?.invoke()
     }
 
     fun clearAuthMessages() {
@@ -1015,6 +1026,62 @@ class GymViewModel : ViewModel() {
 
             timeline.add(newEvent)
         }
+        syncTimelineToFirestore()
+    }
+
+    private fun syncTimelineToFirestore() {
+        println("SYNC DEBUG: idNumber='${userProfile.idNumber}' uid='${firebaseAuth.currentUser?.uid}' timelineSize=${timeline.size}")
+        val documentId = userProfile.idNumber.trim().ifBlank {
+            firebaseAuth.currentUser?.uid ?: ""
+        }
+
+        if (documentId.isBlank()) {
+            println("SYNC EXERCISES: No hay idNumber ni uid disponible.")
+            return
+        }
+
+        val allExercises = mutableListOf<Map<String, Any>>()
+
+        timeline.forEach { event ->
+            event.exercises.forEach { exercise ->
+                val setsData = exercise.sets.map { set ->
+                    mapOf(
+                        "weight" to set.weight,
+                        "reps" to set.reps
+                    )
+                }
+                allExercises.add(
+                    mapOf(
+                        "name" to exercise.name,
+                        "dayIndex" to event.dayIndex,
+                        "sets" to setsData
+                    )
+                )
+            }
+        }
+
+        println("SYNC EXERCISES: Intentando sincronizar ${allExercises.size} ejercicios para $documentId")
+
+        // Primero intentamos actualizar, si falla intentamos con set merge
+        firestore.collection("user_profiles")
+            .document(documentId)
+            .update("individualExercises", allExercises)
+            .addOnSuccessListener {
+                println("✅ SYNC EXERCISES OK: ${allExercises.size} ejercicios sincronizados para $documentId")
+            }
+            .addOnFailureListener { e ->
+                println("❌ SYNC EXERCISES UPDATE FAILED: ${e.message} — intentando con set merge")
+                // Si el documento no existe, lo creamos
+                firestore.collection("user_profiles")
+                    .document(documentId)
+                    .set(mapOf("individualExercises" to allExercises), com.google.firebase.firestore.SetOptions.merge())
+                    .addOnSuccessListener {
+                        println("✅ SYNC EXERCISES SET OK: ${allExercises.size} ejercicios creados para $documentId")
+                    }
+                    .addOnFailureListener { e2 ->
+                        println("❌ SYNC EXERCISES ERROR FINAL: ${e2.message}")
+                    }
+            }
     }
 
     fun resetTrainingState() {
@@ -1182,6 +1249,7 @@ class GymViewModel : ViewModel() {
                         score = analysisResult.score
                     )
                 )
+                uploadTrainingSessionToFirestore(workoutHistory.last())
 
                 println("HISTORIAL SIZE: ${workoutHistory.size}")
                 println(getComparisonData(selectedDay))
@@ -1512,7 +1580,7 @@ class GymViewModel : ViewModel() {
     }
 
     fun loadCommunityData() {
-        val gymId = userProfile.gymId.ifBlank { getCurrentAppGymId() }
+        val gymId = currentAppGymId
         loadGymStories(gymId)
         loadGymRanking(gymId)
     }

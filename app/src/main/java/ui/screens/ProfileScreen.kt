@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.mygymbroapp.GymViewModel
 import android.graphics.Color.parseColor
+import androidx.activity.compose.BackHandler
 
 private fun parseGymColorOrDefault(colorHex: String): Color {
     return try {
@@ -92,7 +93,12 @@ fun ProfileScreen(
     val isFormValid = isIdNumberValid && isNicknameValid
 
     var showSuccessMessage by remember { mutableStateOf(false) }
+    var isCedulaVerified by remember { mutableStateOf(profile.idNumber.isNotBlank()) }
+    var isVerifyingCedula by remember { mutableStateOf(false) }
+    var cedulaVerificationError by remember { mutableStateOf<String?>(null) }
     val coroutineScope = rememberCoroutineScope()
+    var hasUnsavedChanges by remember { mutableStateOf(false) }
+    var autoSaveMessage by remember { mutableStateOf<String?>(null) }
 
     val context = LocalContext.current
 
@@ -113,6 +119,110 @@ fun ProfileScreen(
 
             selectedImageUri = uri.toString()
         }
+    }
+
+    fun autoSaveProfile() {
+        if (!isCedulaVerified) return
+        if (!hasUnsavedChanges) return
+        if (idNumber.isBlank() || nickname.isBlank()) return
+
+        viewModel.updateUserProfile(
+            idNumber = idNumber,
+            name = name,
+            nickname = nickname,
+            imageUri = selectedImageUri,
+            bodyWeight = bodyWeight,
+            height = height,
+            goal = goal,
+            gymId = profile.gymId,
+            gymName = profile.gymName,
+            gymPrimaryColorHex = profile.gymPrimaryColorHex,
+            assignedRoutineId = profile.assignedRoutineId,
+            assignedRoutineName = profile.assignedRoutineName,
+            updatedAt = System.currentTimeMillis()
+        )
+
+        viewModel.saveUserProfileToFirestore()
+        hasUnsavedChanges = false
+        autoSaveMessage = "✅ Perfil guardado automáticamente"
+
+        coroutineScope.launch {
+            delay(3000)
+            autoSaveMessage = null
+        }
+    }
+
+    fun verifyCedula() {
+        val cedula = idNumber.trim()
+        if (cedula.isBlank()) {
+            cedulaVerificationError = "⚠️ Ingresa tu cédula para continuar."
+            return
+        }
+
+        isVerifyingCedula = true
+        cedulaVerificationError = null
+
+        val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+        val currentGymId = profile.gymId.ifBlank { viewModel.userProfile.gymId }
+
+        db.collection("user_profiles")
+            .document(cedula)
+            .get()
+            .addOnSuccessListener { document ->
+                isVerifyingCedula = false
+
+                if (!document.exists()) {
+                    cedulaVerificationError = "⚠️ Tu cédula no está registrada en este gimnasio. Contacta al administrador."
+                    isCedulaVerified = false
+                    return@addOnSuccessListener
+                }
+
+                val docGymId = document.getString("gymId") ?: ""
+                val membershipStatus = document.getString("membershipStatus") ?: ""
+                val membershipEndDate = document.getTimestamp("membershipEndDate")?.toDate()
+                val now = java.util.Date()
+
+                val isMembershipActive = membershipStatus == "active" &&
+                    membershipEndDate != null &&
+                    membershipEndDate.after(now)
+
+                if (docGymId != currentGymId) {
+                    cedulaVerificationError = "⚠️ Tu cédula no está registrada en este gimnasio. Contacta al administrador."
+                    isCedulaVerified = false
+                    return@addOnSuccessListener
+                }
+
+                if (!isMembershipActive) {
+                    cedulaVerificationError = "⚠️ Tu membresía no está activa. Contacta al administrador para renovarla."
+                    isCedulaVerified = false
+                    return@addOnSuccessListener
+                }
+
+                isCedulaVerified = true
+                cedulaVerificationError = null
+                hasUnsavedChanges = true
+                coroutineScope.launch {
+                    delay(500)
+                    autoSaveProfile()
+                }
+            }
+            .addOnFailureListener {
+                isVerifyingCedula = false
+                cedulaVerificationError = "⚠️ No se pudo verificar tu cédula. Intenta de nuevo."
+                isCedulaVerified = false
+            }
+    }
+
+    LaunchedEffect(name, nickname, bodyWeight, height, goal) {
+        if (!isCedulaVerified) return@LaunchedEffect
+        if (!hasUnsavedChanges) return@LaunchedEffect
+        delay(3000)
+        autoSaveProfile()
+    }
+
+    BackHandler(enabled = hasUnsavedChanges) {
+        autoSaveProfile()
+        onSave()
     }
 
     Column(
@@ -192,16 +302,43 @@ fun ProfileScreen(
 
         TextField(
             value = idNumber,
-            onValueChange = { idNumber = it },
+            onValueChange = {
+                idNumber = it
+                isCedulaVerified = false
+                cedulaVerificationError = null
+            },
             label = { Text("Cédula") },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !isCedulaVerified
         )
 
-        if (idNumber.isBlank()) {
-            Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(8.dp))
+
+        if (!isCedulaVerified) {
+            Button(
+                onClick = { verifyCedula() },
+                enabled = idNumber.isNotBlank() && !isVerifyingCedula,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Black,
+                    contentColor = Color.White
+                )
+            ) {
+                Text(if (isVerifyingCedula) "Verificando..." else "Verificar cédula")
+            }
+
+            cedulaVerificationError?.let { error ->
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = error,
+                    color = Color.Yellow,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        } else {
             Text(
-                text = idNumberError,
-                color = Color.Red,
+                text = "✅ Cédula verificada",
+                color = Color.White,
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -210,18 +347,26 @@ fun ProfileScreen(
 
         TextField(
             value = name,
-            onValueChange = { name = it },
+            onValueChange = {
+                name = it
+                hasUnsavedChanges = true
+            },
             label = { Text("Nombre") },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            enabled = isCedulaVerified
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         TextField(
             value = nickname,
-            onValueChange = { nickname = it },
+            onValueChange = {
+                nickname = it
+                hasUnsavedChanges = true
+            },
             label = { Text("Nombre Formal") },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            enabled = isCedulaVerified
         )
 
         if (nickname.isBlank()) {
@@ -237,18 +382,26 @@ fun ProfileScreen(
 
         TextField(
             value = bodyWeight,
-            onValueChange = { bodyWeight = it },
+            onValueChange = {
+                bodyWeight = it
+                hasUnsavedChanges = true
+            },
             label = { Text("Peso corporal (kg)") },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            enabled = isCedulaVerified
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         TextField(
             value = height,
-            onValueChange = { height = it },
+            onValueChange = {
+                height = it
+                hasUnsavedChanges = true
+            },
             label = { Text("Altura (cm)") },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            enabled = isCedulaVerified
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -262,6 +415,7 @@ fun ProfileScreen(
                 value = goal,
                 onValueChange = {},
                 readOnly = true,
+                enabled = isCedulaVerified,
                 label = { Text("Objetivo", color = Color.Black) },
                 placeholder = { Text("Selecciona un objetivo") },
                 trailingIcon = {
@@ -294,6 +448,7 @@ fun ProfileScreen(
                         text = { Text(option) },
                         onClick = {
                             goal = option
+                            hasUnsavedChanges = true
                             goalExpanded = false
                         }
                     )
@@ -327,135 +482,136 @@ fun ProfileScreen(
         }
         Spacer(modifier = Modifier.height(24.dp))
 
-        Text(
-            text = "Prueba Firebase Auth",
-            color = Color.White
-        )
+        Spacer(modifier = Modifier.height(24.dp))
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        TextField(
-            value = authEmail,
-            onValueChange = { authEmail = it },
-            label = { Text("Correo para login") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        TextField(
-            value = authPassword,
-            onValueChange = { authPassword = it },
-            label = { Text("Contraseña") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Text(
-            text = if (viewModel.isUserLoggedIn) {
-                "Sesión actual: ${viewModel.currentUserEmail ?: "sin correo"}"
-            } else {
-                "Sesión actual: sin iniciar"
-            },
-            color = Color.White
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        if (viewModel.isAuthLoading) {
-            CircularProgressIndicator()
-            Spacer(modifier = Modifier.height(12.dp))
-        }
-
-        viewModel.authErrorMessage?.let { error ->
+        if (!viewModel.isUserLoggedIn) {
             Text(
-                text = error,
-                color = Color.Yellow,
-                modifier = Modifier.fillMaxWidth()
+                text = "Cuenta",
+                color = Color.White
             )
-            Spacer(modifier = Modifier.height(8.dp))
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            TextField(
+                value = authEmail,
+                onValueChange = { authEmail = it },
+                label = { Text("Correo electrónico") },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = isCedulaVerified
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            TextField(
+                value = authPassword,
+                onValueChange = { authPassword = it },
+                label = { Text("Contraseña") },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = isCedulaVerified
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            if (viewModel.isAuthLoading) {
+                CircularProgressIndicator()
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+
+            viewModel.authErrorMessage?.let { error ->
+                Text(text = error, color = Color.Yellow, modifier = Modifier.fillMaxWidth())
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            viewModel.authSuccessMessage?.let { success ->
+                Text(text = success, color = Color.White, modifier = Modifier.fillMaxWidth())
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            Button(
+                onClick = {
+                    viewModel.registerUser(email = authEmail, password = authPassword)
+                },
+                enabled = isCedulaVerified,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Black,
+                    contentColor = Color.White
+                )
+            ) {
+                Text("Crear cuenta")
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Button(
+                onClick = {
+                    viewModel.loginUser(email = authEmail, password = authPassword)
+                },
+                enabled = isCedulaVerified,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Black,
+                    contentColor = Color.White
+                )
+            ) {
+                Text("Iniciar sesión")
+            }
+
+        } else {
+            if (viewModel.isUserLoggedIn) {
+                Text(
+                    text = "Sesión activa: ${viewModel.currentUserEmail ?: ""}",
+                    color = Color.White
+                )
+            } else {
+                Text(
+                    text = "Sesión cerrada correctamente.",
+                    color = Color.White
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Button(
+                onClick = {
+                    viewModel.logoutUser()
+                    authPassword = ""
+                    authEmail = ""
+                    idNumber = ""
+                    name = ""
+                    nickname = ""
+                    selectedImageUri = null
+                    bodyWeight = ""
+                    height = ""
+                    goal = ""
+                    isCedulaVerified = false
+                    cedulaVerificationError = null
+                },
+                enabled = isCedulaVerified,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.DarkGray,
+                    contentColor = Color.White
+                )
+            ) {
+                Text("Cerrar sesión")
+            }
         }
 
-        viewModel.authSuccessMessage?.let { success ->
+        autoSaveMessage?.let { message ->
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = success,
+                text = message,
                 color = Color.White,
                 modifier = Modifier.fillMaxWidth()
             )
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-
-        Button(
-            onClick = {
-                viewModel.registerUser(
-                    email = authEmail,
-                    password = authPassword
-                )
-            },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.Black,
-                contentColor = Color.White
-            )
-        ) {
-            Text("Registrar usuario de prueba")
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Button(
-            onClick = {
-                viewModel.loginUser(
-                    email = authEmail,
-                    password = authPassword
-                )
-            },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.Black,
-                contentColor = Color.White
-            )
-        ) {
-            Text("Iniciar sesión")
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Button(
-            onClick = {
-                viewModel.logoutUser()
-                authPassword = ""
-            },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.DarkGray,
-                contentColor = Color.White
-            )
-        ) {
-            Text("Cerrar sesión")
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Button(
-            onClick = {
-                viewModel.clearAuthMessages()
-            },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.Gray,
-                contentColor = Color.White
-            )
-        ) {
-            Text("Limpiar mensajes de auth")
         }
 
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
             onClick = {
-                if (isFormValid) {
+                if (isFormValid && isCedulaVerified) {
                     viewModel.updateUserProfile(
                         idNumber = idNumber,
                         name = name,
@@ -467,7 +623,6 @@ fun ProfileScreen(
                         gymId = profile.gymId,
                         gymName = profile.gymName,
                         gymPrimaryColorHex = profile.gymPrimaryColorHex,
-                        // 🔥 FASE 6.6: Mantener la rutina intacta al editar el perfil
                         assignedRoutineId = profile.assignedRoutineId,
                         assignedRoutineName = profile.assignedRoutineName,
                         updatedAt = System.currentTimeMillis()
@@ -482,7 +637,7 @@ fun ProfileScreen(
                     }
                 }
             },
-            enabled = isFormValid,
+            enabled = isFormValid && isCedulaVerified,
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color.Black,

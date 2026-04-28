@@ -45,11 +45,6 @@ fun SplashScreen(
     viewModel: GymViewModel,
     onSplashFinished: () -> Unit
 ) {
-    LaunchedEffect(Unit) {
-        delay(1800)
-        onSplashFinished()
-    }
-
     val profile by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { viewModel.userProfile } }
     val appConfig = AppConfig()
 
@@ -73,6 +68,19 @@ fun SplashScreen(
         )
     )
 
+    val logoUrlToShow = if (profile.gymLogoUrl.isNotBlank()) {
+        profile.gymLogoUrl
+    } else null
+
+    var logoLoaded by remember { mutableStateOf(logoUrlToShow == null) }
+
+    LaunchedEffect(logoLoaded) {
+        if (logoLoaded) {
+            delay(1800)
+            onSplashFinished()
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -80,17 +88,15 @@ fun SplashScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        val logoUrlToShow = if (profile.gymLogoUrl.isNotBlank()) {
-            profile.gymLogoUrl
-        } else null
-
         if (logoUrlToShow != null) {
             AsyncImage(
                 model = logoUrlToShow,
                 contentDescription = "Logo del gimnasio",
                 modifier = Modifier.size(180.dp),
                 contentScale = ContentScale.Fit,
-                error = painterResource(id = appConfig.defaultLogoRes)
+                error = painterResource(id = appConfig.defaultLogoRes),
+                onSuccess = { logoLoaded = true },
+                onError = { logoLoaded = true }
             )
         } else {
             Image(
