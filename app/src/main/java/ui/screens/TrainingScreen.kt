@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.mygymbroapp.model.WorkoutData
+import com.example.mygymbroapp.ui.screens.GymThemeBackground
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.clickable
@@ -37,7 +38,32 @@ fun TrainingScreen(
     val activeWorkout = viewModel.activeWorkout
 
     if (activeWorkout == null) {
-        Text("No hay entrenamiento activo")
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xFFD32F2F)),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "No hay entrenamiento activo",
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(
+                    onClick = { navController.navigate("home") {
+                        popUpTo("home") { inclusive = true }
+                    }},
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Black,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("Volver al inicio")
+                }
+            }
+        }
         return
     }
 
@@ -74,15 +100,21 @@ fun TrainingScreen(
 
 
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(gymPrimaryColor)
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+    Box(modifier = Modifier.fillMaxSize()) {
+        GymThemeBackground(
+            primaryColor = viewModel.userProfile.gymPrimaryColorHex,
+            secondaryColor = viewModel.userProfile.gymSecondaryColorHex,
+            tertiaryColor = viewModel.userProfile.gymTertiaryColorHex,
+            themeStyle = viewModel.userProfile.gymThemeStyle
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
 
-    ) {
+        ) {
         // 🔥 BOTÓN AJUSTAR ENTRENAMIENTO (FASE 1)
         Button(
             onClick = { isEditMode = !isEditMode },
@@ -566,5 +598,6 @@ fun TrainingScreen(
             )
         }
 
+    }
     }
 }

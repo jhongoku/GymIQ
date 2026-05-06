@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import coil.compose.AsyncImage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +29,7 @@ import com.example.mygymbroapp.GymViewModel
 import com.example.mygymbroapp.R
 import kotlinx.coroutines.delay
 import com.example.mygymbroapp.model.AppConfig
+import com.example.mygymbroapp.ui.screens.GymThemeBackground
 
 private fun parseHexColorOrFallback(colorHex: String, fallback: Color): Color {
     return try {
@@ -74,6 +76,11 @@ fun SplashScreen(
 
     var logoLoaded by remember { mutableStateOf(logoUrlToShow == null) }
 
+    LaunchedEffect(Unit) {
+        delay(5000)
+        onSplashFinished()
+    }
+
     LaunchedEffect(logoLoaded) {
         if (logoLoaded) {
             delay(1800)
@@ -81,29 +88,27 @@ fun SplashScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(splashBackgroundColor),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        GymThemeBackground(
+            primaryColor = viewModel.userProfile.gymPrimaryColorHex,
+            secondaryColor = viewModel.userProfile.gymSecondaryColorHex,
+            tertiaryColor = viewModel.userProfile.gymTertiaryColorHex,
+            themeStyle = viewModel.userProfile.gymThemeStyle
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         if (logoUrlToShow != null) {
             AsyncImage(
                 model = logoUrlToShow,
                 contentDescription = "Logo del gimnasio",
                 modifier = Modifier.size(180.dp),
                 contentScale = ContentScale.Fit,
-                error = painterResource(id = appConfig.defaultLogoRes),
                 onSuccess = { logoLoaded = true },
                 onError = { logoLoaded = true }
-            )
-        } else {
-            Image(
-                painter = painterResource(id = appConfig.defaultLogoRes),
-                contentDescription = "Logo GymIQ",
-                modifier = Modifier.size(180.dp),
-                contentScale = ContentScale.Fit
             )
         }
 
@@ -130,5 +135,6 @@ fun SplashScreen(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary
         )
+    }
     }
 }

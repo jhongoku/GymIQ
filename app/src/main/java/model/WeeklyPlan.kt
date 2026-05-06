@@ -2,7 +2,9 @@ package com.example.mygymbroapp.model
 
 data class Exercise(
     val name: String,
-    val sets: List<SetData>
+    val sets: List<SetData>,
+    val muscleGroup: String = "",
+    val station: String = ""
 )
 
 data class DayPlan(

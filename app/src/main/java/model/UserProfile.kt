@@ -22,9 +22,13 @@ data class UserProfile(
     val bodyWeight: String = "",
     val height: String = "",
     val goal: String = "",
+    val gender: String = "",
     val gymId: String = "",
     val gymName: String = "",
     val gymPrimaryColorHex: String = "",
+    val gymSecondaryColorHex: String = "",
+    val gymTertiaryColorHex: String = "",
+    val gymThemeStyle: String = "",
     val gymLogoUrl: String = "",
 
     // 🔥 FASE 6.6

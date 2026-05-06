@@ -21,6 +21,7 @@ import coil.compose.AsyncImage
 import com.example.mygymbroapp.GymViewModel
 import com.example.mygymbroapp.model.GymStory
 import com.example.mygymbroapp.model.RankingEntry
+import com.example.mygymbroapp.ui.screens.GymThemeBackground
 
 private fun parseGymColorOrDefault(colorHex: String): Color {
     return try {
@@ -39,6 +40,7 @@ fun CommunityScreen(
     val profile = viewModel.userProfile
     val gymColor = parseGymColorOrDefault(profile.gymPrimaryColorHex)
     val stories = viewModel.gymStories
+    val notices = viewModel.gymNotices
     val ranking = viewModel.gymRanking
     val reactions = viewModel.gymStoriesReactions
     val userReactions = viewModel.gymStoriesUserReactions
@@ -47,11 +49,17 @@ fun CommunityScreen(
         viewModel.loadCommunityData()
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(gymColor)
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        GymThemeBackground(
+            primaryColor = viewModel.userProfile.gymPrimaryColorHex,
+            secondaryColor = viewModel.userProfile.gymSecondaryColorHex,
+            tertiaryColor = viewModel.userProfile.gymTertiaryColorHex,
+            themeStyle = viewModel.userProfile.gymThemeStyle
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+        ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -80,6 +88,65 @@ fun CommunityScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
         ) {
+            item {
+                Text(
+                    text = "📢 Avisos del Gimnasio",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(vertical = 12.dp)
+                )
+            }
+
+            if (notices.isEmpty()) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No hay avisos publicados",
+                            color = Color.White.copy(alpha = 0.75f),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            } else {
+                items(notices) { notice ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color(0xFFFFF8E1)
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp)
+                        ) {
+                            Text(
+                                text = notice.text,
+                                color = Color(0xFF333333),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = java.text.SimpleDateFormat(
+                                    "dd/MM/yyyy",
+                                    java.util.Locale.getDefault()
+                                ).format(java.util.Date(notice.createdAt)),
+                                color = Color(0xFF888888),
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+            }
+
+            item { Spacer(modifier = Modifier.height(4.dp)) }
+
             item {
                 Text(
                     text = "Historias del Gym",
@@ -156,6 +223,7 @@ fun CommunityScreen(
 
             item { Spacer(modifier = Modifier.height(32.dp)) }
         }
+    }
     }
 }
 

@@ -14,3 +14,10 @@ data class RankingEntry(
     val rank: String = "",
     val rankPoints: Int = 0
 )
+
+data class GymNotice(
+    val id: String = "",
+    val gymId: String = "",
+    val text: String = "",
+    val createdAt: Long = 0L
+)

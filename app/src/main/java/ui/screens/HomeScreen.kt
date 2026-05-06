@@ -46,7 +46,11 @@ fun HomeScreen(
     onViewProgress: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenStrengthCalculator: () -> Unit,
-    onOpenCommunity: () -> Unit
+    onOpenCommunity: () -> Unit,
+    onOpenSetupV2: () -> Unit,
+    onOpenTrainingV2: () -> Unit,
+    onOpenComparisonV2: () -> Unit,
+    onOpenStrengthCalculatorV2: () -> Unit,
 ) {
 
     val config = viewModel.appConfig
@@ -114,14 +118,20 @@ fun HomeScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(gymColor)
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        GymThemeBackground(
+            primaryColor = profile.gymPrimaryColorHex,
+            secondaryColor = profile.gymSecondaryColorHex,
+            tertiaryColor = profile.gymTertiaryColorHex,
+            themeStyle = profile.gymThemeStyle
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         Spacer(modifier = Modifier.height(32.dp))
 
         if (profileBitmap != null) {
@@ -305,6 +315,58 @@ fun HomeScreen(
             Text("Ingresar rutina")
         }
 
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = { onOpenSetupV2() },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF6A1B9A),
+                contentColor = Color.White
+            )
+        ) {
+            Text("🧪 Probar Setup V2")
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = { onOpenTrainingV2() },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF1565C0),
+                contentColor = Color.White
+            )
+        ) {
+            Text("🧪 Probar Training V2")
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = { onOpenComparisonV2() },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF00695C),
+                contentColor = Color.White
+            )
+        ) {
+            Text("🧪 Probar Comparison V2")
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = { onOpenStrengthCalculatorV2() },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF6A1B9A),
+                contentColor = Color.White
+            )
+        ) {
+            Text("🧪 Probar Calculadora V2")
+        }
+
         Spacer(modifier = Modifier.height(18.dp))
 
         Button(
@@ -359,5 +421,6 @@ fun HomeScreen(
         }
 
         Spacer(modifier = Modifier.height(32.dp))
+        }
     }
 }

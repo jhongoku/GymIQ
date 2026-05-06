@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.mygymbroapp.GymViewModel
+import com.example.mygymbroapp.ui.screens.GymThemeBackground
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -119,13 +120,19 @@ fun ComparisonScreen(
     val gymSecondaryColor = Color.Black
     val primaryTextColor = Color.White
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(gymPrimaryColor)
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp)
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        GymThemeBackground(
+            primaryColor = viewModel.userProfile.gymPrimaryColorHex,
+            secondaryColor = viewModel.userProfile.gymSecondaryColorHex,
+            tertiaryColor = viewModel.userProfile.gymTertiaryColorHex,
+            themeStyle = viewModel.userProfile.gymThemeStyle
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp)
+        ) {
 
         Text(
             text = "Comparación de entrenamientos",
@@ -851,8 +858,7 @@ fun ComparisonScreen(
                         text = "Entrena al menos 2 veces este ejercicio para ver análisis inteligente 🧠",
                         color = primaryTextColor
                     )
-                }
-                if (selectedData.size >= 2) {
+                } else if (selectedData.size >= 2) {
 
                     val analysis = viewModel.analyzeProgress(selectedData)
                     val weeklyScore = calculateWeeklyScore(selectedData)
@@ -920,6 +926,7 @@ fun ComparisonScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
         }
+    }
     }
 }
 

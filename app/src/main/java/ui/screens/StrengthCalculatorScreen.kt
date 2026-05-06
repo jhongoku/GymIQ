@@ -1,6 +1,7 @@
 package com.example.mygymbroapp.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,10 +29,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mygymbroapp.GymViewModel
 import com.example.mygymbroapp.model.StrengthExerciseCatalog
+import com.example.mygymbroapp.ui.screens.GymThemeBackground
 
 @Composable
-fun StrengthCalculatorScreen() {
+fun StrengthCalculatorScreen(
+    viewModel: GymViewModel = viewModel()
+) {
     var selectedExercise by remember { mutableStateOf("") }
     var weightInput by remember { mutableStateOf("") }
     var repsInput by remember { mutableStateOf("") }
@@ -106,14 +112,20 @@ fun StrengthCalculatorScreen() {
         disabledIndicatorColor = Color.Gray
     )
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(gymPrimaryColor)
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Top
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        GymThemeBackground(
+            primaryColor = viewModel.userProfile.gymPrimaryColorHex,
+            secondaryColor = viewModel.userProfile.gymSecondaryColorHex,
+            tertiaryColor = viewModel.userProfile.gymTertiaryColorHex,
+            themeStyle = viewModel.userProfile.gymThemeStyle
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Top
+        ) {
         Text(
             text = "Calculadora de fuerza (1RM)",
             style = MaterialTheme.typography.headlineSmall,
@@ -419,5 +431,6 @@ fun StrengthCalculatorScreen() {
                 }
             }
         }
+    }
     }
 }

@@ -172,6 +172,27 @@ class GymViewModel : ViewModel() {
         defaultLogoRes = R.drawable.ic_launcher_foreground,
         defaultPrimaryColorHex = "#000000"
     )
+    // 🔥 CATÁLOGO MUSCULAR — Preparado para reemplazar por lectura Firestore a futuro
+    var muscleStationCatalog by mutableStateOf<Map<String, List<String>>>(
+        mapOf(
+            "Pecho" to listOf("Banco Plano","Banco Inclinado","Banco Declinado","Contractora de pecho","Peso corporal"),
+            "Cuello" to listOf("Lastre","Peso corporal"),
+            "Deltoides" to listOf("Polea Multipower","Mancuerna","Barra","Maquina Smith","Hammer"),
+            "Hombro" to listOf("Polea Multipower","Mancuerna","Barra","Maquina Smith","Hammer"),
+            "Biceps" to listOf("Mancuerna","Polea Multipower","Banco Predicador","Maquina Predicador"),
+            "Triceps" to listOf("Mancuerna","Polea Multipower","Maq.Triceps Frontal","Maq.triceps Sobre la Cabeza"),
+            "Antebrazo" to listOf("Barra","Mancuerna"),
+            "Abdomen" to listOf("Ab Wheel","Polea Multipower","Maquina Abdominales","Banco Declinado","Balon Suizo","Peso corporal"),
+            "Espalda" to listOf("Hammer","Estacion de Dominadas","Maq Dominadas Asistidas","Barra","Banda Elastica","Peso corporal"),
+            "Gluteo" to listOf("Hip Thrust","Maq.Patada de gluteo de pie","Maq.Patada de gluteo arrodillado","Banco","Peso Corporal"),
+            "Cuadriceps" to listOf("Sentadilla Pendulo","Prensa de 45","Extensor","Smith","Haka","Prensa Pendular","Prensa Unilateral","Prensa Horizontal"),
+            "Abductor" to listOf("Maquina"),
+            "Aductor" to listOf("Maquina"),
+            "Femoral" to listOf("Estacion Femoral de Pie","Estacion Femoral de Sentado","Estacion Femoral de Tumbado","Curl Nordico"),
+            "Gemelos" to listOf("Elevacion Gemelos de Pie","Elevacion Gemelos de Sentado")
+        )
+    )
+        private set
     // 🔐 MONETIZACIÓN — ESTADO PREMIUM (FASE 4.3)
     var isPremiumUser by mutableStateOf(false)
         private set
@@ -187,6 +208,9 @@ class GymViewModel : ViewModel() {
         private set
 
     var gymStories by mutableStateOf<List<GymStory>>(emptyList())
+        private set
+
+    var gymNotices by mutableStateOf<List<GymNotice>>(emptyList())
         private set
 
     var gymStoriesReactions by mutableStateOf<Map<String, Map<String, Int>>>(emptyMap())
@@ -405,36 +429,7 @@ class GymViewModel : ViewModel() {
         loadCurrentUserAccessData()
     }
 
-    // 🔥 FIREBASE BASE — FASE 6.3 / PASO 3
-    // Verificación mínima y segura de disponibilidad de Firebase.
-    // No hace login, no escribe datos y no cambia el flujo actual de la app.
-        fun debugCheckFirebaseAvailability(): String {
-            val authReady = try {
-                firebaseAuth.app != null
-            } catch (e: Exception) {
-                false
-            }
-    
-            val firestoreReady = try {
-                firestore.app != null
-            } catch (e: Exception) {
-                false
-            }
-    
-            return when {
-                authReady && firestoreReady ->
-                    "FirebaseAuth y FirebaseFirestore están disponibles"
-    
-                authReady && !firestoreReady ->
-                    "FirebaseAuth disponible, FirebaseFirestore no disponible"
-    
-                !authReady && firestoreReady ->
-                    "FirebaseFirestore disponible, FirebaseAuth no disponible"
-    
-                else ->
-                    "Firebase no disponible"
-            }
-        }
+
     // 🔐 AUTH BASE — FASE 6.3
     // Registro básico con email y contraseña.
     fun registerUser(
@@ -693,25 +688,7 @@ class GymViewModel : ViewModel() {
             onComplete = onComplete
         )
     }
-    // 🔥 FIREBASE BASE — FASE 6.3 / PASO 4
-    // Escritura mínima de prueba en Firestore
-    // No afecta usuario, no reemplaza persistencia local
-    fun debugWriteTestToFirestore() {
 
-        val testData = hashMapOf(
-            "message" to "GymIQ Firebase test OK",
-            "timestamp" to System.currentTimeMillis()
-        )
-
-        firestore.collection("debug_test")
-            .add(testData)
-            .addOnSuccessListener { documentReference ->
-                println("FIREBASE OK: Documento creado con ID ${documentReference.id}")
-            }
-            .addOnFailureListener { e ->
-                println("FIREBASE ERROR: ${e.message}")
-            }
-    }
     // 🔥 FIREBASE BASE — FASE 6.3 / PASO 5
     // Guarda el perfil actual en Firestore sin reemplazar la persistencia local.
     fun saveUserProfileToFirestore() {
@@ -735,6 +712,7 @@ class GymViewModel : ViewModel() {
             "bodyWeight" to userProfile.bodyWeight,
             "height" to userProfile.height,
             "goal" to userProfile.goal,
+            "gender" to userProfile.gender,
             "gymId" to userProfile.gymId,
             "gymName" to userProfile.gymName,
             "gymPrimaryColorHex" to userProfile.gymPrimaryColorHex,
@@ -769,6 +747,8 @@ class GymViewModel : ViewModel() {
             "exercises" to completedWorkout.exercises.map { ex ->
                 hashMapOf(
                     "name" to ex.name,
+                    "muscleGroup" to ex.muscleGroup,
+                    "station" to ex.station,
                     "sets" to ex.sets.map { s ->
                         hashMapOf("weight" to s.weight, "reps" to s.reps)
                     }
@@ -844,6 +824,10 @@ class GymViewModel : ViewModel() {
                     )
                 }
 
+                val gymSecondaryColorHex = document.getString("secondaryColor") ?: ""
+                val gymTertiaryColorHex = document.getString("tertiaryColor") ?: ""
+                val gymThemeStyle = document.getString("themeStyle") ?: ""
+
                 val rawRemoteProfile = UserProfile(
                     idNumber = document.getString("idNumber") ?: "",
                     name = document.getString("name") ?: "",
@@ -852,9 +836,13 @@ class GymViewModel : ViewModel() {
                     bodyWeight = document.getString("bodyWeight") ?: "",
                     height = document.getString("height") ?: "",
                     goal = document.getString("goal") ?: "",
+                    gender = document.getString("gender") ?: "",
                     gymId = document.getString("gymId") ?: "",
                     gymName = document.getString("gymName") ?: "",
                     gymPrimaryColorHex = document.getString("gymPrimaryColorHex") ?: "",
+                    gymSecondaryColorHex = gymSecondaryColorHex,
+                    gymTertiaryColorHex = gymTertiaryColorHex,
+                    gymThemeStyle = gymThemeStyle,
                     gymLogoUrl = document.getString("gymLogoUrl") ?: "",
                     assignedRoutineId = document.getString("assignedRoutineId") ?: "",
                     assignedRoutineName = document.getString("assignedRoutineName") ?: "",
@@ -979,11 +967,84 @@ class GymViewModel : ViewModel() {
         workoutHistory.addAll(savedHistory)
     }
 
+    fun injectTestWorkoutHistory() {
+        val baseTime = System.currentTimeMillis()
+        val oneDayMillis = 86400000L
+
+        val testWorkouts = listOf(
+            CompletedWorkout(
+                dayIndex = 0,
+                timestamp = baseTime - (oneDayMillis * 3),
+                score = 70,
+                exercises = listOf(
+                    com.example.mygymbroapp.model.Exercise(
+                        name = "Press de Banca Plano",
+                        sets = listOf(
+                            com.example.mygymbroapp.model.SetData(60f, 8),
+                            com.example.mygymbroapp.model.SetData(60f, 8),
+                            com.example.mygymbroapp.model.SetData(60f, 7)
+                        )
+                    )
+                )
+            ),
+            CompletedWorkout(
+                dayIndex = 0,
+                timestamp = baseTime - (oneDayMillis * 2),
+                score = 75,
+                exercises = listOf(
+                    com.example.mygymbroapp.model.Exercise(
+                        name = "Press de Banca Plano",
+                        sets = listOf(
+                            com.example.mygymbroapp.model.SetData(62.5f, 8),
+                            com.example.mygymbroapp.model.SetData(62.5f, 8),
+                            com.example.mygymbroapp.model.SetData(62.5f, 8)
+                        )
+                    )
+                )
+            ),
+            CompletedWorkout(
+                dayIndex = 0,
+                timestamp = baseTime - oneDayMillis,
+                score = 80,
+                exercises = listOf(
+                    com.example.mygymbroapp.model.Exercise(
+                        name = "Press de Banca Plano",
+                        sets = listOf(
+                            com.example.mygymbroapp.model.SetData(65f, 8),
+                            com.example.mygymbroapp.model.SetData(65f, 8),
+                            com.example.mygymbroapp.model.SetData(65f, 9)
+                        )
+                    )
+                )
+            ),
+            CompletedWorkout(
+                dayIndex = 0,
+                timestamp = baseTime,
+                score = 85,
+                exercises = listOf(
+                    com.example.mygymbroapp.model.Exercise(
+                        name = "Press de Banca Plano",
+                        sets = listOf(
+                            com.example.mygymbroapp.model.SetData(67.5f, 8),
+                            com.example.mygymbroapp.model.SetData(67.5f, 9),
+                            com.example.mygymbroapp.model.SetData(67.5f, 9)
+                        )
+                    )
+                )
+            )
+        )
+
+        workoutHistory.clear()
+        workoutHistory.addAll(testWorkouts)
+    }
+
     fun addOrUpdateEvent(
         selectedDay: Int,
         exerciseName: String,
         workoutSets: List<SetData>,
-        insertIndex: Int
+        insertIndex: Int,
+        muscleGroup: String = "",
+        station: String = ""
     ) {
 
         if (exerciseName.isBlank()) return
@@ -991,7 +1052,9 @@ class GymViewModel : ViewModel() {
         val filteredSets = workoutSets.filter { it.reps > 0 || it.weight > 0f }
         val newExercise = Exercise(
             name = exerciseName,
-            sets = filteredSets
+            sets = filteredSets,
+            muscleGroup = muscleGroup,
+            station = station
         )
 
         val existingEventIndex = timeline.indexOfFirst {
@@ -1061,6 +1124,7 @@ class GymViewModel : ViewModel() {
         }
 
         println("SYNC EXERCISES: Intentando sincronizar ${allExercises.size} ejercicios para $documentId")
+        saveGymRoutineToSubcollection()
 
         // Primero intentamos actualizar, si falla intentamos con set merge
         firestore.collection("user_profiles")
@@ -1098,6 +1162,7 @@ class GymViewModel : ViewModel() {
         bodyWeight: String,
         height: String,
         goal: String,
+        gender: String,
         gymId: String,
         gymName: String,
         gymPrimaryColorHex: String,
@@ -1114,6 +1179,7 @@ class GymViewModel : ViewModel() {
             bodyWeight = bodyWeight,
             height = height,
             goal = goal,
+            gender = gender,
             gymId = gymId,
             gymName = gymName,
             gymPrimaryColorHex = gymPrimaryColorHex,
@@ -1131,6 +1197,7 @@ class GymViewModel : ViewModel() {
         bodyWeight: String,
         height: String,
         goal: String,
+        gender: String,
         gymId: String,
         gymName: String,
         gymPrimaryColorHex: String,
@@ -1147,6 +1214,7 @@ class GymViewModel : ViewModel() {
             bodyWeight = bodyWeight,
             height = height,
             goal = goal,
+            gender = gender,
             gymId = gymId,
             gymName = gymName,
             gymPrimaryColorHex = gymPrimaryColorHex,
@@ -1579,10 +1647,160 @@ class GymViewModel : ViewModel() {
             }
     }
 
+    fun saveGymRoutineToSubcollection() {
+        val idNumber = userProfile.idNumber.trim()
+        val gymId = userProfile.gymId.trim()
+
+        if (idNumber.isBlank() || gymId.isBlank()) {
+            println("GYM ROUTINE SAVE: idNumber o gymId vacío, no se guarda.")
+            return
+        }
+
+        val allExercises = mutableListOf<Map<String, Any>>()
+
+        timeline.forEach { event ->
+            event.exercises.forEach { exercise ->
+                val setsData = exercise.sets.map { set ->
+                    mapOf("weight" to set.weight, "reps" to set.reps)
+                }
+                allExercises.add(
+                    mapOf(
+                        "name" to exercise.name,
+                        "dayIndex" to event.dayIndex,
+                        "sets" to setsData
+                    )
+                )
+            }
+        }
+
+        val routineData = hashMapOf(
+            "gymId" to gymId,
+            "individualExercises" to allExercises,
+            "updatedAt" to System.currentTimeMillis()
+        )
+
+        firestore.collection("user_profiles")
+            .document(idNumber)
+            .collection("gym_routines")
+            .document(gymId)
+            .set(routineData, com.google.firebase.firestore.SetOptions.merge())
+            .addOnSuccessListener {
+                println("✅ GYM ROUTINE SAVE OK: rutina guardada para $idNumber en gym $gymId")
+            }
+            .addOnFailureListener { e ->
+                println("❌ GYM ROUTINE SAVE ERROR: ${e.message}")
+            }
+    }
+
+    fun loadGymRoutineFromSubcollection(
+        idNumber: String,
+        gymId: String,
+        onComplete: () -> Unit = {}
+    ) {
+        if (idNumber.isBlank() || gymId.isBlank()) {
+            println("GYM ROUTINE LOAD: idNumber o gymId vacío, no se carga.")
+            onComplete()
+            return
+        }
+
+        firestore.collection("user_profiles")
+            .document(idNumber)
+            .collection("gym_routines")
+            .document(gymId)
+            .get()
+            .addOnSuccessListener { document ->
+                if (!document.exists()) {
+                    println("GYM ROUTINE LOAD: No existe rutina para $idNumber en gym $gymId")
+                    onComplete()
+                    return@addOnSuccessListener
+                }
+
+                val exercisesRaw = document.get("individualExercises") as? List<Map<String, Any>> ?: emptyList()
+
+                val parsedExercises = exercisesRaw.map { exMap ->
+                    val name = exMap["name"] as? String ?: ""
+                    val dayIndex = when (val raw = exMap["dayIndex"]) {
+                        is Number -> raw.toInt()
+                        else -> 0
+                    }
+                    val setsRaw = exMap["sets"] as? List<Map<String, Any>> ?: emptyList()
+                    val parsedSets = setsRaw.map { setMap ->
+                        IndividualSet(
+                            weight = (setMap["weight"] as? Number)?.toFloat() ?: 0f,
+                            reps = (setMap["reps"] as? Number)?.toInt() ?: 0
+                        )
+                    }
+                    IndividualExercise(name = name, day = dayIndex, sets = parsedSets)
+                }
+
+                userProfile = userProfile.copy(individualExercises = parsedExercises)
+                println("✅ GYM ROUTINE LOAD OK: ${parsedExercises.size} ejercicios cargados para $idNumber en gym $gymId")
+                onComplete()
+            }
+            .addOnFailureListener { e ->
+                println("❌ GYM ROUTINE LOAD ERROR: ${e.message}")
+                onComplete()
+            }
+    }
+
+    fun loadGymThemeFromFirestore(gymId: String) {
+        if (gymId.isBlank()) return
+
+        firestore.collection("gyms")
+            .document(gymId)
+            .get()
+            .addOnSuccessListener { document ->
+                if (!document.exists()) return@addOnSuccessListener
+
+                val secondaryColor = document.getString("secondaryColor") ?: ""
+                val tertiaryColor = document.getString("tertiaryColor") ?: ""
+                val themeStyle = document.getString("themeStyle") ?: ""
+
+                if (secondaryColor.isNotBlank() || tertiaryColor.isNotBlank() || themeStyle.isNotBlank()) {
+                    userProfile = userProfile.copy(
+                        gymSecondaryColorHex = secondaryColor,
+                        gymTertiaryColorHex = tertiaryColor,
+                        gymThemeStyle = themeStyle
+                    )
+                    println("✅ GYM THEME LOADED: secondary=$secondaryColor tertiary=$tertiaryColor style=$themeStyle")
+                }
+            }
+            .addOnFailureListener { e ->
+                println("❌ GYM THEME LOAD ERROR: ${e.message}")
+            }
+    }
+
     fun loadCommunityData() {
         val gymId = currentAppGymId
         loadGymStories(gymId)
+        loadGymNotices(gymId)
         loadGymRanking(gymId)
+    }
+
+    private fun loadGymNotices(gymId: String) {
+        gymNotices = emptyList()
+
+        firestore.collection("gym_notices")
+            .whereEqualTo("gymId", gymId)
+            .get()
+            .addOnSuccessListener { documents ->
+                val notices = documents.map { doc ->
+                    val createdAt = try {
+                        doc.getTimestamp("createdAt")?.toDate()?.time ?: 0L
+                    } catch (e: Exception) { 0L }
+                    GymNotice(
+                        id = doc.id,
+                        gymId = doc.getString("gymId") ?: "",
+                        text = doc.getString("text") ?: "",
+                        createdAt = createdAt
+                    )
+                }.sortedByDescending { it.createdAt }
+                gymNotices = notices
+            }
+            .addOnFailureListener { e ->
+                println("GYM NOTICES ERROR: ${e.message}")
+                gymNotices = emptyList()
+            }
     }
 
     private fun loadGymStories(gymId: String) {

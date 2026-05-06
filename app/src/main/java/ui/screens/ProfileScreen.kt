@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.example.mygymbroapp.GymViewModel
 import android.graphics.Color.parseColor
 import androidx.activity.compose.BackHandler
+import com.example.mygymbroapp.ui.screens.GymThemeBackground
 
 private fun parseGymColorOrDefault(colorHex: String): Color {
     return try {
@@ -64,6 +65,7 @@ fun ProfileScreen(
     var bodyWeight by remember { mutableStateOf(profile.bodyWeight) }
     var height by remember { mutableStateOf(profile.height) }
     var goal by remember { mutableStateOf(profile.goal) }
+    var gender by remember { mutableStateOf(profile.gender) }
     var authEmail by remember {
         mutableStateOf(
             viewModel.currentUserEmail ?: ""
@@ -134,6 +136,7 @@ fun ProfileScreen(
             bodyWeight = bodyWeight,
             height = height,
             goal = goal,
+            gender = gender,
             gymId = profile.gymId,
             gymName = profile.gymName,
             gymPrimaryColorHex = profile.gymPrimaryColorHex,
@@ -172,7 +175,7 @@ fun ProfileScreen(
                 isVerifyingCedula = false
 
                 if (!document.exists()) {
-                    cedulaVerificationError = "⚠️ Tu cédula no está registrada en este gimnasio. Contacta al administrador."
+                    cedulaVerificationError = "Tu cédula aún no está registrada. Habla con tu gimnasio para que te activen el acceso."
                     isCedulaVerified = false
                     return@addOnSuccessListener
                 }
@@ -187,7 +190,7 @@ fun ProfileScreen(
                     membershipEndDate.after(now)
 
                 if (docGymId != currentGymId) {
-                    cedulaVerificationError = "⚠️ Tu cédula no está registrada en este gimnasio. Contacta al administrador."
+                    cedulaVerificationError = "Tu cédula aún no está registrada. Habla con tu gimnasio para que te activen el acceso."
                     isCedulaVerified = false
                     return@addOnSuccessListener
                 }
@@ -216,8 +219,13 @@ fun ProfileScreen(
     LaunchedEffect(name, nickname, bodyWeight, height, goal) {
         if (!isCedulaVerified) return@LaunchedEffect
         if (!hasUnsavedChanges) return@LaunchedEffect
-        delay(3000)
-        autoSaveProfile()
+        val job = launch {
+            delay(3000)
+            if (isCedulaVerified && hasUnsavedChanges) {
+                autoSaveProfile()
+            }
+        }
+        job.invokeOnCompletion { }
     }
 
     BackHandler(enabled = hasUnsavedChanges) {
@@ -225,15 +233,21 @@ fun ProfileScreen(
         onSave()
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(gymColor)
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        GymThemeBackground(
+            primaryColor = viewModel.userProfile.gymPrimaryColorHex,
+            secondaryColor = viewModel.userProfile.gymSecondaryColorHex,
+            tertiaryColor = viewModel.userProfile.gymTertiaryColorHex,
+            themeStyle = viewModel.userProfile.gymThemeStyle
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
 
         Text(
             text = "Perfil de usuario",
@@ -456,6 +470,51 @@ fun ProfileScreen(
             }
         }
 
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = "Género",
+            color = Color.White,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Button(
+                onClick = {
+                    gender = "Hombre"
+                    hasUnsavedChanges = true
+                },
+                modifier = Modifier.weight(1f),
+                enabled = isCedulaVerified,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (gender == "Hombre") Color.Black else Color(0xFF9E9E9E),
+                    contentColor = Color.White
+                )
+            ) {
+                Text("Hombre")
+            }
+
+            Button(
+                onClick = {
+                    gender = "Mujer"
+                    hasUnsavedChanges = true
+                },
+                modifier = Modifier.weight(1f),
+                enabled = isCedulaVerified,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (gender == "Mujer") Color.Black else Color(0xFF9E9E9E),
+                    contentColor = Color.White
+                )
+            ) {
+                Text("Mujer")
+            }
+        }
+
         Spacer(modifier = Modifier.height(32.dp))
         val recommendationText = when (goal) {
             "Hipertrofia" -> "💪 Prioriza volumen progresivo y buena recuperación"
@@ -620,6 +679,7 @@ fun ProfileScreen(
                         bodyWeight = bodyWeight,
                         height = height,
                         goal = goal,
+                        gender = gender,
                         gymId = profile.gymId,
                         gymName = profile.gymName,
                         gymPrimaryColorHex = profile.gymPrimaryColorHex,
@@ -654,5 +714,6 @@ fun ProfileScreen(
                 color = Color.White
             )
         }
+    }
     }
 }

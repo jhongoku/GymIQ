@@ -92,35 +92,7 @@ fun getExerciseRecommendation(
         suggestedReps = suggestedReps
     )
 }
-fun getAutoRecommendationForDay(
-    history: List<CompletedWorkout>,
-    exercises: List<Exercise>
-): List<Pair<String, Recommendation>> {
 
-    val result = mutableListOf<Pair<String, Recommendation>>()
-
-    exercises.forEach { exercise ->
-
-        val recommendation = getExerciseRecommendation(
-            history,
-            exercise.name
-        )
-
-        // 🔥 SOLO DESDE EL TERCER ENTRENAMIENTO
-        val count = history.count { workout ->
-            workout.exercises.any {
-                it.name.trim().lowercase()
-                    .contains(exercise.name.trim().lowercase())
-            }
-        }
-
-        if (recommendation != null && count >= 3) {
-            result.add(Pair(exercise.name, recommendation))
-        }
-    }
-
-    return result
-}
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SetupScreen(
